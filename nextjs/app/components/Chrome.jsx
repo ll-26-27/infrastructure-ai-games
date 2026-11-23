@@ -11,6 +11,7 @@ export const sections = [
   { slug: "inspirations", title: "Inspirations", short: "Inspirations", copy: "Ideas from thinkers, the history of war, conquest and building games, visions of AI taking over, and a gallery of games." },
   { slug: "timeline", title: "Timeline", short: "Timeline", copy: "Real breakdowns up to today, then what people have predicted AI will do." },
   { slug: "challenges", title: "Challenges", short: "Challenges", copy: "Today's tasks: make a piece of a game, or as many pieces as you can." },
+  { slug: "break-the-datacentre", title: "Break the data centre", short: "Break the data centre", copy: "Stop a data centre being built; if you can't, take a job inside and break it as the impostor on the night shift.", route: true },
   { slug: "countdown", title: "Your game", short: "Countdown", copy: "The game you design today is being built. It opens Monday, November 30, at 12:45." },
 ];
 

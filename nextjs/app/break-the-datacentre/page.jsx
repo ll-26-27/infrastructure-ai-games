@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { SiteFooter, SiteHeader } from "../components/Chrome.jsx";
+import BreakGame from "./BreakGame.jsx";
+import { ACTIONS, EVENTS } from "./rules.mjs";
+import "./break.css";
+
+export const metadata = { title: "Break the data centre" };
+
+const href = (rec) => `/database/world/${rec[0]}#${rec[1]}`;
+
+// The records part two is built from (part one's are read from the rules).
+const inside = [
+  ["energy", "electricity-grid", "The electricity grid", "the main power feed"],
+  ["datacentres", "cooling", "Cooling", "the chilled-water loop"],
+  ["datacentres", "data-centre-water-use", "Data centre water use", "the cooling tower fan"],
+  ["energy", "onsite-gas-for-data-centres", "On-site gas power for data centres", "the backup generator"],
+  ["risks", "an-outage", "An outage", "the fibre uplink"],
+  ["people", "security-teams", "Security teams", "the guards"],
+  ["people", "hackers", "Hackers", "you, inside"],
+];
+
+const mechanics = [
+  ["Action Points", "/mechanics#action-selection", "three a turn in part one"],
+  ["Chance Elements", "/mechanics#schell-mechanic-elements", "every lobbying and legal action is a roll, and public support improves the odds"],
+  ["Deadline", "/mechanics#turns--time", "eight turns to stop the build"],
+  ["Variable Phase Order", "/mechanics#turns--time", "losing part one sends you to a different game, part two"],
+  ["Jumping", "/mechanics#space--movement", "the platforming inside the data centre"],
+  ["Real-Time / No Turns", "/mechanics#turns--time", "part two runs in real time"],
+  ["Secret Traitor", "/mechanics#hidden-info--deduction", "you are the impostor on the night shift"],
+  ["Social Deduction", "/mechanics#hidden-info--deduction", "the shift's vote when suspicion hits 100%"],
+  ["Asymmetric Gameplay", "/mechanics#player-powers--asymmetry", "an activist outside, a saboteur inside"],
+];
+
+const ideas = [
+  ["Susan Leigh Star", "/cards/star", "infrastructure becomes visible when it breaks: the whole game is about making a building nobody looks at break"],
+  ["Charles Perrow", "/cards/perrow", "tight coupling: the five sabotaged systems fail into each other at the end"],
+  ["Langdon Winner", "/cards/winner", "the decisions that matter are made before the building exists, in zoning, permits and power rules, which is where part one takes place"],
+];
+
+export default function BreakTheDataCentre() {
+  return (
+    <>
+      <SiteHeader current="break-the-datacentre" />
+      <main id="main" className="home-shell bd-shell">
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span>Break the data centre</span></nav>
+        <header className="home-heading">
+          <p className="eyebrow">A game in two parts</p>
+          <h1>Break the data centre</h1>
+        </header>
+        <p className="bd-intro">Data centres are going up everywhere. First you try to stop one from outside, with the tools neighbours really use: council votes, lawsuits, permit challenges, tax fights and grid rules. If the calculus goes against you and the building opens, the game changes: you are inside, on the night shift, an impostor among the technicians, and you have to break it from within.</p>
+
+        <BreakGame />
+
+        <section className="bd-sources">
+          <h2>What the game is built from</h2>
+          <div className="bd-cols">
+            <div>
+              <h3>Part one: the actions</h3>
+              <ul>{ACTIONS.map((a) => <li key={a.id}><strong>{a.name}</strong>: <Link href={href(a.rec)}>{a.rec[2]}</Link></li>)}</ul>
+              <h3>Part one: the event cards</h3>
+              <ul>{EVENTS.filter((e) => e.rec).map((e) => <li key={e.name}><strong>{e.name}</strong>: <Link href={href(e.rec)}>{e.rec[2]}</Link></li>)}</ul>
+            </div>
+            <div>
+              <h3>Part two: inside</h3>
+              <ul>{inside.map(([c, id, title, what]) => <li key={id}><strong>{what[0].toUpperCase() + what.slice(1)}</strong>: <Link href={href([c, id])}>{title}</Link></li>)}</ul>
+              <h3>Mechanics</h3>
+              <ul>{mechanics.map(([name, link, how]) => <li key={name}><Link href={link}>{name}</Link>: {how}</li>)}</ul>
+              <h3>Ideas</h3>
+              <ul>{ideas.map(([name, link, how]) => <li key={name}><Link href={link}>{name}</Link>: {how}</li>)}</ul>
+            </div>
+          </div>
+          <p className="bd-note">The actions and events are simplified from real cases in the database; the odds and numbers are the game&apos;s, not measurements. The game borrows the running and jumping of platform games and the hidden saboteur of social deduction games, with its own characters and art.</p>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

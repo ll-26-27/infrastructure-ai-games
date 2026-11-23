@@ -17,6 +17,8 @@ const inside = [
   ["risks", "an-outage", "An outage", "the fibre uplink"],
   ["people", "security-teams", "Security teams", "the guards"],
   ["people", "hackers", "Hackers", "you, inside"],
+  ["compute", "nvidia", "Nvidia", "your disguise: you dress like the chip boss, so nobody questions you"],
+  ["compute", "nvidia-gb200-nvl72", "Nvidia GB200 NVL72 rack", "the server racks in the hall"],
 ];
 
 const mechanics = [
@@ -24,9 +26,11 @@ const mechanics = [
   ["Chance Elements", "/mechanics#schell-mechanic-elements", "every lobbying and legal action is a roll, and public support improves the odds"],
   ["Deadline", "/mechanics#turns--time", "eight turns to stop the build"],
   ["Variable Phase Order", "/mechanics#turns--time", "losing part one sends you to a different game, part two"],
-  ["Jumping", "/mechanics#space--movement", "the platforming inside the data centre"],
+  ["Jumping", "/mechanics#space--movement", "the 3D platforming inside the data centre: trenches, crates, stairs and gantries"],
+  ["Movement", "/mechanics#space--movement", "you walk the aisles of a 3D hall, between and around the racks"],
   ["Real-Time / No Turns", "/mechanics#turns--time", "part two runs in real time"],
   ["Secret Traitor", "/mechanics#hidden-info--deduction", "you are the impostor on the night shift"],
+  ["Hidden Movement", "/mechanics#hidden-info--deduction", "the guards can't see through racks, so you sabotage out of their line of sight"],
   ["Social Deduction", "/mechanics#hidden-info--deduction", "the shift's vote when suspicion hits 100%"],
   ["Asymmetric Gameplay", "/mechanics#player-powers--asymmetry", "an activist outside, a saboteur inside"],
 ];
@@ -47,7 +51,7 @@ export default function BreakTheDataCentre() {
           <p className="eyebrow">A game in two parts</p>
           <h1>Break the data centre</h1>
         </header>
-        <p className="bd-intro">Data centres are going up everywhere. First you try to stop one from outside, with the tools neighbours really use: council votes, lawsuits, permit challenges, tax fights and grid rules. If the calculus goes against you and the building opens, the game changes: you are inside, on the night shift, an impostor among the technicians, and you have to break it from within.</p>
+        <p className="bd-intro">Data centres are going up everywhere. First you try to stop one from outside, with the tools neighbours really use: council votes, lawsuits, permit challenges, tax fights and grid rules. If the calculus goes against you and the building opens, the game changes: you walk into a 3D server hall dressed as the chip boss, an impostor on the night shift, and you have to break it from within. Both parts start with a tutorial that walks you through every step.</p>
 
         <BreakGame />
 

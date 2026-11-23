@@ -135,3 +135,7 @@ export function endTurn(s, rand = Math.random) {
   const outcome = n.build >= 100 ? "built" : n.turn > TURNS ? "stopped" : null;
   return { s: n, ev, advance, outcome };
 }
+
+// Flyers lie around the town: walking over one adds 1 support. New ones are put out every turn.
+export const FLYERS_PER_TURN = 3;
+export const pickFlyer = (s) => ({ ...s, support: Math.min(100, s.support + 1) });

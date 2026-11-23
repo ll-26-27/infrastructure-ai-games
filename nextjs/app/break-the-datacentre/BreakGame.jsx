@@ -1,39 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
+import Boardroom3D from "./Boardroom3D.jsx";
 import Inside3D from "./Inside3D.jsx";
-import { ACTIONS, AP_PER_TURN, BASE_ADVANCE, START, STAGES, TURNS, act, canDo, chance, endTurn } from "./rules.mjs";
-import { Meter, Screen, Steps } from "./ui.jsx";
-
-const recHref = (rec) => `/database/world/${rec[0]}#${rec[1]}`;
+import Town3D from "./Town3D.jsx";
+import { AP_PER_TURN, FLYERS_PER_TURN, START, TURNS } from "./rules.mjs";
+import { Screen, Steps } from "./ui.jsx";
 
 export default function BreakGame() {
-  const [phase, setPhase] = useState("intro"); // intro, build, built, stopped, inside, caught, broken
+  // intro, build, built, stopped, inside, caught, broken, boardroom, dismantled, boardlost
+  const [phase, setPhase] = useState("intro");
   const [s, setS] = useState(START);
-  const [log, setLog] = useState([]);
+  const [, setLog] = useState([]);
   const [run, setRun] = useState(0);
-  const [tutorial, setTutorial] = useState(true); // the walkthroughs run until you finish or skip them once
+  const [tuts, setTuts] = useState({ town: true, hall: true, board: true }); // each tutorial runs until you finish or skip it once
+  const [resolved, setResolved] = useState(false); // resisted the deals in the private lounge
 
-  const begin = () => { setS(START); setLog([]); setPhase("build"); };
-  const goInside = () => { setRun((r) => r + 1); setPhase("inside"); };
+  const begin = () => { setS(START); setLog([]); setRun((r) => r + 1); setPhase("build"); };
+  const go = (p) => { setRun((r) => r + 1); setPhase(p); };
+  const end = useCallback((p) => setPhase(p), []);
+  const doneTown = useCallback(() => setTuts((x) => ({ ...x, town: false })), []);
+  const doneHall = useCallback(() => setTuts((x) => ({ ...x, hall: false })), []);
+  const doneBoard = useCallback(() => setTuts((x) => ({ ...x, board: false })), []);
 
   return (
     <div className="bd-game">
       {phase === "intro" && (
         <Screen eyebrow="Part one" title="Stop the build" tone="cyan">
-          <p>A company has bought land at the edge of town for a hyperscale data centre. You are on the neighbours&apos; side. Here is how part one works:</p>
+          <p>A company has bought land at the south edge of town for a hyperscale data centre. You live here, you are on the neighbours&apos; side, and you have a sign. Here is how part one works:</p>
           <Steps items={[
-            ["1. Watch the build bar.", `It starts at ${START.build}% and climbs every turn: land, permits, power, water, then construction. At 100% the data centre opens.`],
-            ["2. Spend your action points.", `You get ${AP_PER_TURN} a turn. Each action card says what it costs and what it does.`],
-            ["3. Read the odds.", "Some actions always work. Others are gambles, and the card shows your chance. The more public support you have, the better the odds."],
-            ["4. End the turn.", "An event card from the builders' side is drawn, and then the build moves forward."],
-            [`5. Last ${TURNS} turns.`, `If the build is still under 100% after turn ${TURNS}, the backers pull out and you win. If it reaches 100%, part two starts: you go inside.`],
+            ["1. Walk around town.", "W A S D or the arrow keys. Space jumps. The building site is behind the fence to the south: watch it grow."],
+            ["2. Pick up flyers.", `Walk over the spinning sheets of paper. Each is +1 public support. ${FLYERS_PER_TURN} new ones appear every turn.`],
+            ["3. Go into buildings.", `Walk to a glowing door and press E: the neighbours' houses, the newspaper, the town hall, the courthouse, the statehouse, the energy regulator and more. Each one is a different action. You get ${AP_PER_TURN} action points a turn.`],
+            ["4. Gamble.", "Some actions always work. Others are gambles: a needle swings across your odds. The more support you have, the bigger the green zone. You'll see the crowd in the square grow, too."],
+            ["5. End the turn at the clock tower.", "An event card from the builders' side is drawn, then the site grows."],
+            [`6. Last ${TURNS} turns.`, `If the build is still under 100% after turn ${TURNS}, the backers pull out and you win. If it reaches 100%, part two starts: you go inside.`],
           ]} />
-          <p className="bd-small">A guided walkthrough opens on your first turn. You can reopen it any time with “How to play”.</p>
+          <p className="bd-small">A tutorial walks you through it in the town. On a phone or tablet, use the buttons under the game.</p>
           <button className="bd-btn" onClick={begin}>Start</button>
         </Screen>
       )}
-      {phase === "build" && <Build s={s} setS={setS} log={log} setLog={setLog} setPhase={setPhase} tutorial={tutorial} />}
+      {phase === "build" && <Town3D key={run} s={s} setS={setS} setLog={setLog} setPhase={end} tutorial={tuts.town} onTutorialDone={doneTown} />}
       {phase === "stopped" && (
         <Screen eyebrow="You won part one" title="The site stays a field" tone="ok">
           <p>Eight turns and the building never finished. The backers move their money to another county, where the fight starts again. Most real projects that are stopped are stopped like this: by delay, at the local level (see <a href="/database/world/people#data-center-watch">Data Center Watch</a>).</p>
@@ -52,11 +59,11 @@ export default function BreakGame() {
             ["5. Stay out of the flashlights.", "Guards can walk right past you: you look like the boss. But if a guard's light falls on you while you are sabotaging, suspicion rises fast. Server racks block their view."],
             ["6. Win or get voted out.", "Break all five and the hall overheats and goes dark. If suspicion reaches 100%, the shift calls a meeting and votes you out."],
           ]} />
-          <p className="bd-small">A tutorial walks you through the first sabotage inside. On a phone or tablet, use the buttons under the game.</p>
-          <button className="bd-btn" onClick={goInside}>Walk in</button>
+          <p className="bd-small">There is a secret way to win, too, if you can find the lift. A tutorial walks you through the first sabotage inside.</p>
+          <button className="bd-btn" onClick={() => go("inside")}>Walk in</button>
         </Screen>
       )}
-      {phase === "inside" && <Inside3D key={run} onEnd={setPhase} tutorial={tutorial} onTutorialDone={() => setTutorial(false)} />}
+      {phase === "inside" && <Inside3D key={run} onEnd={end} tutorial={tuts.hall} onTutorialDone={doneHall} />}
       {phase === "caught" && (
         <Screen eyebrow="Emergency meeting" title="The night shift votes you out" tone="error">
           <p>A guard saw you with a hand in the cable tray. The shift meets in the break room and votes: the boss in the leather jacket was the impostor. Security escorts you out, and the patch crew fixes everything you broke by morning.</p>
@@ -65,7 +72,7 @@ export default function BreakGame() {
             ["Tip:", "stand so a server rack is between you and the guard. Racks block their view."],
             ["Tip:", "let go of E the moment a flashlight turns red. Suspicion only rises while they see you working, and it slowly falls again."],
           ]} />
-          <div className="bd-row"><button className="bd-btn" onClick={goInside}>Try the night shift again</button><button className="bd-btn is-ghost" onClick={begin}>Start over from part one</button></div>
+          <div className="bd-row"><button className="bd-btn" onClick={() => go("inside")}>Try the night shift again</button><button className="bd-btn is-ghost" onClick={begin}>Start over from part one</button></div>
         </Screen>
       )}
       {phase === "broken" && (
@@ -75,102 +82,25 @@ export default function BreakGame() {
           <button className="bd-btn" onClick={begin}>Play again</button>
         </Screen>
       )}
-    </div>
-  );
-}
-
-// The walkthrough for part one: each step points at one part of the board.
-const COACH = [
-  { at: "status", title: "Your goal", text: `Keep the build under 100% until the end of turn ${TURNS}. Then the backers give up and you win.` },
-  { at: "build", title: "The build bar (pink)", text: `This is how close the data centre is to opening. Each white mark is a stage: land, permits, power, water, built. It climbs every time you end a turn. The sentence under the bars tells you exactly how far it will climb.` },
-  { at: "support", title: "Public support (cyan)", text: "How many people are on your side. It doesn't stop the build by itself, but it raises the odds of every gamble. Some actions need a lot of it." },
-  { at: "actions", title: "Action cards", text: `Each card costs action points (AP), and some cost money ($). You have ${AP_PER_TURN} AP a turn. “Always works” cards are safe; cards with a % are gambles. A good opening: build support for a turn or two, then gamble when your odds are higher.` },
-  { at: "end", title: "End the turn", text: "When you have spent your AP (or want to save money), end the turn. An event card from the builders' side is drawn, and then the build moves forward. You get 1 more dollar every turn." },
-  { at: "log", title: "What happened", text: "Every action and event shows up here, newest first, with a link to the real case it comes from in the database. Now try it: pick your first action." },
-];
-
-function hint(s, nextAdvance) {
-  if (s.build + nextAdvance >= 100) return "Warning: at this pace the build finishes when you end this turn. A lawsuit or a council vote is your best chance now.";
-  if (s.turn === TURNS) return "Last turn. Spend everything.";
-  if (s.ap === 0) return "You are out of action points. End the turn.";
-  if (s.support < 30) return "Your odds are low. Organize the neighbours or publish the water numbers to raise support before you gamble.";
-  if (s.support >= 40 && !s.slow && s.ap === AP_PER_TURN) return "Support is high enough to lobby for bring-your-own-power rules: if it works, the build slows every turn for the rest of the game.";
-  if (s.funds >= 3 && s.ap >= 2) return "You can afford to go to court. If it works, building stops for a whole turn.";
-  return "Every gamble is better with more support. Choose what to spend your AP on, then end the turn.";
-}
-
-function Build({ s, setS, log, setLog, setPhase, tutorial }) {
-  const [coach, setCoach] = useState(tutorial ? 0 : null);
-  const refs = { status: useRef(null), build: useRef(null), support: useRef(null), actions: useRef(null), end: useRef(null), log: useRef(null) };
-  const stage = [...STAGES].reverse().find(([at]) => s.build >= at)?.[1] || "Land for sale";
-  const nextAdvance = s.freeze ? 0 : Math.max(2, BASE_ADVANCE - s.slow);
-  const step = coach === null ? null : COACH[coach];
-
-  useEffect(() => {
-    if (step) refs[step.at].current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [coach]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const focus = (key) => (step?.at === key ? " is-focus" : "");
-
-  const take = (a) => {
-    const r = act(s, a);
-    setS(r.s);
-    setLog((l) => [{ ...r.line, turn: s.turn }, ...l]);
-  };
-  const end = () => {
-    const r = endTurn(s);
-    setS(r.s);
-    setLog((l) => [{ name: `Event: ${r.ev.name}`, text: `${r.ev.msg} The build moves ${r.advance} points.`, ok: null, turn: s.turn, event: true, rec: r.ev.rec }, ...l]);
-    if (r.outcome) setPhase(r.outcome);
-  };
-
-  return (
-    <div className="bd-build">
-      <div className={`bd-status${focus("status")}`} ref={refs.status}>
-        <div className="bd-turn">Turn <strong>{Math.min(s.turn, TURNS)}</strong> of {TURNS}<span>Action points: <strong>{s.ap}</strong> of {AP_PER_TURN}</span><span>Funds: <strong>${s.funds}</strong></span><button className="bd-link" onClick={() => setCoach(0)}>How to play</button></div>
-        <div className={`bd-focusable${focus("build")}`} ref={refs.build}><Meter label={`Build · ${stage}`} value={s.build} tone="pink" marks={STAGES} /></div>
-        <div className={`bd-focusable${focus("support")}`} ref={refs.support}><Meter label="Public support" value={s.support} tone="cyan" /></div>
-        <p className="bd-calc">
-          When you end this turn the build moves <strong>{nextAdvance}</strong> points{s.slow ? ` (slowed by ${s.slow})` : ""}{s.freeze ? ", frozen by the court" : ""}, plus whatever the event card does.
-          {s.penalty ? ` The federal order makes local actions ${s.penalty} points less likely for ${s.penaltyTurns} more turn${s.penaltyTurns === 1 ? "" : "s"}.` : ""}
-        </p>
-        <p className="bd-hint"><span>Next step</span> {hint(s, nextAdvance)}</p>
-      </div>
-      <div className={`bd-actions${focus("actions")}`} ref={refs.actions}>
-        {ACTIONS.map((a) => {
-          const ok = canDo(a, s);
-          const why = s.ap < a.ap ? "not enough AP" : s.funds < a.cost ? "not enough money" : a.needs && s.support < a.needs ? `needs support ${a.needs}` : "";
-          return (
-            <button key={a.id} className="bd-action" disabled={!ok} onClick={() => take(a)}>
-              <span className="bd-action-top"><strong>{a.name}</strong><span>{a.ap} AP{a.cost ? ` · $${a.cost}` : ""}</span></span>
-              <span className="bd-action-does">{a.does}</span>
-              <span className="bd-action-odds">{a.base ? `${chance(a, s)}% chance` : "Always works"}{why ? ` · ${why}` : ""}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className={`bd-row bd-focusable${focus("end")}`} ref={refs.end}><button className="bd-btn" onClick={end}>End turn {s.ap ? `(${s.ap} AP unspent)` : ""}</button></div>
-      <ol className={`bd-log bd-focusable${focus("log")}`} ref={refs.log}>
-        {!log.length && <li className="bd-log-empty">Nothing has happened yet. Your actions and the event cards will appear here.</li>}
-        {log.map((l, i) => (
-          <li key={log.length - i} className={l.event ? "is-event" : l.ok === true ? "is-ok" : l.ok === false ? "is-fail" : ""}>
-            <span className="bd-log-head">Turn {l.turn} · {l.name}{l.ok === true ? " · it worked" : l.ok === false ? " · it failed" : ""}</span>
-            {l.text}
-            {l.rec && <> <a href={recHref(l.rec)}>{l.rec[2]}</a></>}
-          </li>
-        ))}
-      </ol>
-      {step && (
-        <div className="bd-coach" role="dialog" aria-label="How to play">
-          <p className="eyebrow">How to play · {coach + 1} of {COACH.length}</p>
-          <h3>{step.title}</h3>
-          <p>{step.text}</p>
-          <div className="bd-row">
-            {coach > 0 && <button className="bd-btn is-ghost" onClick={() => setCoach(coach - 1)}>Back</button>}
-            {coach < COACH.length - 1 ? <button className="bd-btn" onClick={() => setCoach(coach + 1)}>Next</button> : <button className="bd-btn" onClick={() => setCoach(null)}>Got it</button>}
-            <button className="bd-link" onClick={() => setCoach(null)}>Skip</button>
-          </div>
-        </div>
+      {phase === "boardroom" && <Boardroom3D key={run} onEnd={end} resolved={resolved} setResolved={setResolved} tutorial={tuts.board} onTutorialDone={doneBoard} />}
+      {phase === "dismantled" && (
+        <Screen eyebrow="You won the secret way" title="The board votes to dismantle it" tone="ok">
+          <p>Six hands go up. The company will take the data centre apart, sell the chips and give the land back. Nobody cut a single wire: you talked a room into it, using the town&apos;s own arguments about water, power, courts and neighbours.</p>
+          <p>Langdon Winner argues that technologies carry politics, and that the decisions that matter are often made before anyone outside the room hears about them (<a href="/cards/winner">the Winner card</a>). This ending puts the decision back in the room where it was made. It is a fiction: the board, the company and the vote are invented for the game.</p>
+          {resolved ? <p className="bd-small">You also found the private lounge and resisted every deal in it. Not everyone does.</p> : <p className="bd-small">There was a secret inside the secret: did you find the private lounge?</p>}
+          <button className="bd-btn" onClick={begin}>Play again</button>
+        </Screen>
+      )}
+      {phase === "boardlost" && (
+        <Screen eyebrow="The board votes" title="They keep the data centre" tone="error">
+          <p>You ran out of arguments before you had all six. The chair thanks you for your time, and security walks you back down to the server hall.</p>
+          <Steps items={[
+            ["Tip:", "read each member's worry carefully. One of the three arguments answers it directly, and that one is far more likely to work."],
+            ["Tip:", "a member who says “ask me again” liked your argument. Try the same one once more."],
+            ["Tip:", "look for the gold-lined panel in the east wall. If you resist what's behind it, every argument gets stronger."],
+          ]} />
+          <div className="bd-row"><button className="bd-btn" onClick={() => go("boardroom")}>Try the boardroom again</button><button className="bd-btn is-ghost" onClick={() => go("inside")}>Back to the server hall</button></div>
+        </Screen>
       )}
     </div>
   );

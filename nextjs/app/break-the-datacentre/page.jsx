@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../components/Chrome.jsx";
 import BreakGame from "./BreakGame.jsx";
+import { ARGS, OFFERS } from "./board.mjs";
 import { ACTIONS, EVENTS } from "./rules.mjs";
 import "./break.css";
 
@@ -33,6 +34,12 @@ const mechanics = [
   ["Hidden Movement", "/mechanics#hidden-info--deduction", "the guards can't see through racks, so you sabotage out of their line of sight"],
   ["Social Deduction", "/mechanics#hidden-info--deduction", "the shift's vote when suspicion hits 100%"],
   ["Asymmetric Gameplay", "/mechanics#player-powers--asymmetry", "an activist outside, a saboteur inside"],
+  ["Open World", "/mechanics#space--movement", "part one is a town you walk around freely, going into buildings to act"],
+  ["Pick-Up and Deliver", "/mechanics#space--movement", "flyers to collect around the town, each worth a point of support"],
+  ["Negotiation", "/mechanics#social--negotiation", "the boardroom: each member has a worry, and the right argument answers it"],
+  ["Dialogue Tree", "/mechanics#social--negotiation", "three arguments to choose from, and the member's reply"],
+  ["Voting", "/mechanics#social--negotiation", "the board's vote at the end"],
+  ["Avoiding Unkillable Objects", "/mechanics#challenge--difficulty", "the private lounge: dodge every deal for 20 seconds"],
 ];
 
 const ideas = [
@@ -51,7 +58,7 @@ export default function BreakTheDataCentre() {
           <p className="eyebrow">A game in two parts</p>
           <h1>Break the data centre</h1>
         </header>
-        <p className="bd-intro">Data centres are going up everywhere. First you try to stop one from outside, with the tools neighbours really use: council votes, lawsuits, permit challenges, tax fights and grid rules. If the calculus goes against you and the building opens, the game changes: you walk into a 3D server hall dressed as the chip boss, an impostor on the night shift, and you have to break it from within. Both parts start with a tutorial that walks you through every step.</p>
+        <p className="bd-intro">Data centres are going up everywhere. First you walk around a 3D town and try to stop one from outside, with the tools neighbours really use: council votes, lawsuits, permit challenges, tax fights and grid rules. You can watch the site rise behind the fence every turn. If the calculus goes against you and the building opens, the game changes: you walk into a 3D server hall dressed as the chip boss, an impostor on the night shift, and you have to break it from within. Both parts start with a tutorial that walks you through every step. And there is a secret: a lift to the boardroom, where you can talk the company into taking the whole thing apart, if you can resist what is in the private lounge.</p>
 
         <BreakGame />
 
@@ -67,13 +74,17 @@ export default function BreakTheDataCentre() {
             <div>
               <h3>Part two: inside</h3>
               <ul>{inside.map(([c, id, title, what]) => <li key={id}><strong>{what[0].toUpperCase() + what.slice(1)}</strong>: <Link href={href([c, id])}>{title}</Link></li>)}</ul>
+              <h3>The secret boardroom: the arguments</h3>
+              <ul>{Object.values(ARGS).map((a) => <li key={a.rec[1]}><Link href={href(a.rec)}>{a.rec[2]}</Link></li>)}</ul>
+              <h3>The private lounge: the deals</h3>
+              <ul>{OFFERS.filter((o) => o.rec).map((o) => <li key={o.text}><strong>{o.text}</strong>: <Link href={href(o.rec)}>{o.rec[2]}</Link></li>)}</ul>
               <h3>Mechanics</h3>
               <ul>{mechanics.map(([name, link, how]) => <li key={name}><Link href={link}>{name}</Link>: {how}</li>)}</ul>
               <h3>Ideas</h3>
               <ul>{ideas.map(([name, link, how]) => <li key={name}><Link href={link}>{name}</Link>: {how}</li>)}</ul>
             </div>
           </div>
-          <p className="bd-note">The actions and events are simplified from real cases in the database; the odds and numbers are the game&apos;s, not measurements. The game borrows the running and jumping of platform games and the hidden saboteur of social deduction games, with its own characters and art.</p>
+          <p className="bd-note">The actions and events are simplified from real cases in the database; the odds and numbers are the game&apos;s, not measurements. The game borrows the running and jumping of platform games and the hidden saboteur of social deduction games, with its own characters and art. The board, the company, its vote and the lounge are fiction; the arguments made in the boardroom come from the records listed above.</p>
         </section>
       </main>
       <SiteFooter />

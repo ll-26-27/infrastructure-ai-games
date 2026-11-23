@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { makeBoss, makeGuard, mat, part } from "./kit3d.js";
 import { Meter } from "./ui.jsx";
 
 // ---------- The level: a server hall 60 m long, 20 m wide. x runs down the hall, z across it, y up. ----------
@@ -28,6 +29,8 @@ box(25, 30, 2.6, 3, 5.5, 9.5, "gantry");
 box(46, 51, 4.6, 5, -9.5, -5.5, "gantry");
 // The raised floor where the fibre comes in.
 box(55.5, 59.5, 0, 0.6, -2, 2, "dais");
+// The lift to the executive floor, in the far right corner. It is not on the checklist.
+const LIFT = { x: 59.2, z: 9.1 };
 
 const STATIONS = [
   { x: 12, y: 0, z: -7, label: "Cut the main power feed", short: "Power feed", rec: "The electricity grid" },
@@ -59,95 +62,8 @@ const TUTORIAL = [
   { title: "Guards", text: "See the guard with the yellow flashlight? You look like the boss, so they ignore you while you walk. But if the light falls on you while you hold E, it turns red and suspicion (top right) rises fast. Racks block their view. Walk on down the hall.", done: (g) => g.maxX > 16.5 },
   { title: "Cable trench", text: "A cable trench is ahead. Run at it and press Space to jump across. If you fall in, you go back and someone hears the crash (suspicion +10).", done: (g) => g.maxX > 21 },
   { title: "Climb", text: "The cooling loop is up on the pipe gantry in the right aisle. Climb the two crates one jump at a time, then walk along the gantry and hold E at the beacon.", done: (g) => g.stations[1].done },
-  { title: "On your own", text: "Three to go: the generator under the end of the gantry, the cooling tower fan at the top of the stairs past the next trench, and the fibre uplink at the far end of the hall. Follow the beacons.", done: (g) => g.stations.every((s) => s.done) },
+  { title: "On your own", text: "Three to go: the generator under the end of the gantry, the cooling tower fan at the top of the stairs past the next trench, and the fibre uplink at the far end of the hall. Follow the beacons. (People say the lift in the far right corner goes up to the boardroom.)", done: (g) => g.stations.every((s) => s.done) },
 ];
-
-// ---------- Models, built from boxes ----------
-
-// Lambert materials are cheap to draw, so the game runs on slower laptops and phones too.
-const mat = (color, o = {}) => { const { roughness, metalness, ...rest } = o; return new THREE.MeshLambertMaterial({ color, ...rest }); };
-function part(group, w, h, d, material, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  m.position.set(x, y, z);
-  group.add(m);
-  return m;
-}
-function limb(group, w, h, d, material, x, y, z) {
-  // A limb that swings from its top end.
-  const pivot = new THREE.Group();
-  pivot.position.set(x, y, z);
-  part(pivot, w, h, d, material, 0, -h / 2, 0);
-  group.add(pivot);
-  return pivot;
-}
-
-// You: grey hair swept back, dark-rimmed glasses, a black leather jacket over a black T-shirt, dark jeans.
-function makeBoss() {
-  const g = new THREE.Group();
-  const leather = new THREE.MeshPhongMaterial({ color: 0x0c0c0d, specular: 0x555555, shininess: 70 }); // shiny, like leather
-  const tee = mat(0x1d1d1f, { roughness: 0.95 });
-  const jeans = mat(0x252c3a);
-  const skin = mat(0xd8a47a);
-  const hair = mat(0xbfc1c4, { roughness: 0.6 });
-  const frame = mat(0x050505, { roughness: 0.3 });
-  const shoes = mat(0x111111, { roughness: 0.4 });
-  const legs = [limb(g, 0.19, 0.82, 0.22, jeans, -0.11, 0.86, 0), limb(g, 0.19, 0.82, 0.22, jeans, 0.11, 0.86, 0)];
-  legs.forEach((l) => part(l, 0.21, 0.1, 0.3, shoes, 0, -0.84, 0.04));
-  part(g, 0.46, 0.6, 0.26, tee, 0, 1.15, 0); // T-shirt
-  part(g, 0.2, 0.6, 0.3, leather, -0.17, 1.15, 0); // jacket, left side
-  part(g, 0.2, 0.6, 0.3, leather, 0.17, 1.15, 0); // jacket, right side
-  part(g, 0.56, 0.6, 0.06, leather, 0, 1.15, -0.13); // jacket, back
-  part(g, 0.56, 0.16, 0.32, leather, 0, 0.9, 0); // jacket hem
-  const lapelL = part(g, 0.1, 0.24, 0.04, leather, -0.09, 1.34, 0.16); lapelL.rotation.z = -0.35;
-  const lapelR = part(g, 0.1, 0.24, 0.04, leather, 0.09, 1.34, 0.16); lapelR.rotation.z = 0.35;
-  part(g, 0.16, 0.08, 0.16, skin, 0, 1.49, 0); // neck
-  const arms = [limb(g, 0.17, 0.6, 0.19, leather, -0.37, 1.43, 0), limb(g, 0.17, 0.6, 0.19, leather, 0.37, 1.43, 0)];
-  arms.forEach((a) => part(a, 0.14, 0.13, 0.15, skin, 0, -0.66, 0));
-  const head = new THREE.Group();
-  head.position.set(0, 1.7, 0);
-  g.add(head);
-  part(head, 0.34, 0.36, 0.33, skin, 0, 0, 0);
-  part(head, 0.37, 0.1, 0.36, hair, 0, 0.21, -0.01); // top
-  part(head, 0.33, 0.06, 0.08, hair, 0, 0.25, 0.12); // the swept-back front
-  part(head, 0.37, 0.28, 0.06, hair, 0, 0.06, -0.17); // back
-  part(head, 0.04, 0.18, 0.28, hair, -0.18, 0.09, -0.02); // sides
-  part(head, 0.04, 0.18, 0.28, hair, 0.18, 0.09, -0.02);
-  // Glasses: two rims, a bridge and the arms.
-  [-0.08, 0.08].forEach((x) => {
-    part(head, 0.13, 0.025, 0.02, frame, x, 0.06, 0.175); part(head, 0.13, 0.025, 0.02, frame, x, -0.02, 0.175);
-    part(head, 0.02, 0.08, 0.02, frame, x - 0.055, 0.02, 0.175); part(head, 0.02, 0.08, 0.02, frame, x + 0.055, 0.02, 0.175);
-    part(head, 0.05, 0.04, 0.01, mat(0x101010), x, 0.02, 0.168); // eyes behind the lenses
-  });
-  part(head, 0.04, 0.02, 0.02, frame, 0, 0.05, 0.175);
-  part(head, 0.01, 0.025, 0.2, frame, -0.17, 0.05, 0.08); part(head, 0.01, 0.025, 0.2, frame, 0.17, 0.05, 0.08);
-  part(head, 0.1, 0.02, 0.01, mat(0x8a5a44), 0, -0.1, 0.168); // a small smile
-  return { g, legs, arms, head };
-}
-
-function makeGuard() {
-  const g = new THREE.Group();
-  const navy = mat(0x22345e), dark = mat(0x141c33), skin = mat(0xb98563), light = mat(0xffe08a, { emissive: 0xffd84a, emissiveIntensity: 1 });
-  const legs = [limb(g, 0.19, 0.82, 0.22, dark, -0.11, 0.86, 0), limb(g, 0.19, 0.82, 0.22, dark, 0.11, 0.86, 0)];
-  part(g, 0.5, 0.64, 0.28, navy, 0, 1.16, 0);
-  part(g, 0.14, 0.08, 0.02, mat(0xffd84a), 0.12, 1.32, 0.15); // badge
-  const arms = [limb(g, 0.16, 0.6, 0.18, navy, -0.34, 1.44, 0), limb(g, 0.16, 0.6, 0.18, navy, 0.34, 1.44, 0)];
-  arms[1].rotation.x = -1.2;
-  part(arms[1], 0.08, 0.08, 0.24, light, 0, -0.6, 0.1); // flashlight
-  part(g, 0.32, 0.34, 0.3, skin, 0, 1.7, 0);
-  part(g, 0.36, 0.1, 0.34, dark, 0, 1.9, 0); // cap
-  part(g, 0.3, 0.03, 0.16, dark, 0, 1.86, 0.22); // brim
-  // The flashlight beam: a cone pointing forward from the guard's eyes.
-  const r = SIGHT * Math.tan((38 * Math.PI) / 180);
-  const geo = new THREE.ConeGeometry(r, SIGHT, 32, 1, true);
-  geo.rotateX(-Math.PI / 2);
-  geo.translate(0, 0, SIGHT / 2);
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-  const beam = new THREE.Mesh(geo, beamMat);
-  beam.position.set(0, 1.55, 0.2);
-  beam.rotation.x = 0.12;
-  g.add(beam);
-  return { g, legs, arms, beam, beamMat };
-}
 
 // The front of a GB200-style rack: rows of small lights.
 function rackTexture() {
@@ -256,6 +172,11 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
     // Pipes running along the gantry.
     for (let k = 0; k < 3; k++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 5, 12), mat(0x5fe1e6, { metalness: 0.6, roughness: 0.3 })); p.rotation.z = Math.PI / 2; p.position.set(27.5, 3.25 + (k === 2 ? 0.4 : 0), 9.2 - k * 0.45); scene.add(p); }
 
+    // The lift doors and a small sign.
+    const liftDoor = mat(0x8c8f96, { emissive: 0x202020 });
+    part(scene, 0.06, 2.4, 0.7, liftDoor, 59.96, 1.2, LIFT.z - 0.36); part(scene, 0.06, 2.4, 0.7, liftDoor, 59.96, 1.2, LIFT.z + 0.36);
+    part(scene, 0.04, 0.2, 0.5, mat(0xffd84a, { emissive: 0x806000 }), 59.94, 2.7, LIFT.z);
+
     // The systems to sabotage, with their beacons.
     const stations = STATIONS.map((st) => {
       const g = new THREE.Group();
@@ -326,6 +247,8 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
       stations.forEach((st, i) => { if (!st.done && Math.hypot(st.x - p.x, st.z - p.z) < 1.5 && Math.abs(st.y - p.y) < 0.35 && p.ground) g.near = i; });
       const at = g.near >= 0 ? stations[g.near] : null;
       const working = !!(k.e && at);
+      const atLift = p.ground && p.y < 0.1 && Math.hypot(p.x - LIFT.x, p.z - LIFT.z) < 1.3;
+      if (atLift && k.e && !ended) { ended = true; cb.current.onEnd("boardroom"); }
 
       // Walk (not while working), with a little slide.
       let tx = 0, tz = 0;
@@ -400,7 +323,7 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
       }
       msgT = Math.max(0, msgT - dt);
       shake = Math.max(0, shake - dt);
-      return { at, working, done, seen };
+      return { at, working, done, seen, atLift };
     }
 
     function draw({ working, done }) {
@@ -470,7 +393,7 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
         lastHud = now;
         setHud({
           done: st.done, list: stations.map((x) => x.done), sus: Math.round(sus), tut: tut.current, cascade: cascade > 0, seen: st.seen,
-          prompt: st.at ? (st.working ? `${st.at.label}… keep holding E` : `Hold E: ${st.at.label} (${st.at.rec})`) : "",
+          prompt: st.at ? (st.working ? `${st.at.label}… keep holding E` : `Hold E: ${st.at.label} (${st.at.rec})`) : st.atLift ? "Press E: take the lift to the executive floor" : "",
           msg: msgT > 0 ? msg : "",
         });
       }

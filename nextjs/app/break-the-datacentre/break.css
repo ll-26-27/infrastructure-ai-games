@@ -105,3 +105,29 @@
 .bd-dpad button:nth-child(4) { grid-column: 3; grid-row: 2; }
 .bd-pad .bd-jump { flex: 1; }
 @media (max-width: 760px) { .bd-tut { position: static; width: auto; margin-top: 10px; } .bd-checklist { font-size: 11px; padding: 6px 8px; } }
+
+/* --- part one in 3D, the boardroom and the lounge --- */
+.bd-townbar { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--wash); }
+.bd-pop { position: absolute; z-index: 3; top: 50%; left: 50%; width: min(520px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; transform: translate(-50%, -50%); padding: 18px 20px; border: 1px solid var(--cyan); border-radius: 14px; background: rgba(18, 20, 18, .96); box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+.bd-pop.is-event { border-color: var(--orange); } .bd-pop.is-event .eyebrow { color: var(--orange); }
+.bd-pop.is-ok { border-color: var(--ok); } .bd-pop.is-ok .eyebrow { color: var(--ok); }
+.bd-pop.is-help { width: min(640px, calc(100% - 24px)); }
+.bd-pop .eyebrow { color: var(--cyan); }
+.bd-pop h3 { margin: 6px 0 8px; font-size: 21px; line-height: 1.3; }
+.bd-pop p { margin: 0 0 8px; color: var(--muted); line-height: 1.5; font-size: 15px; }
+.bd-pop a { color: var(--ink); }
+.bd-pop .bd-row { margin-top: 12px; }
+.bd-pop-odds { color: var(--yellow) !important; font-weight: 600; }
+.bd-pop-rec { font-size: 13.5px !important; }
+.bd-pop-why { color: var(--error) !important; }
+.bd-btn:disabled { opacity: .4; cursor: not-allowed; }
+.bd-roll { position: relative; height: 22px; margin: 10px 0 8px; border-radius: 999px; background: rgba(255, 138, 128, .35); overflow: hidden; }
+.bd-roll i { position: absolute; inset: 0 auto 0 0; background: rgba(127, 199, 135, .75); }
+.bd-roll b { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: var(--ink); box-shadow: 0 0 8px #fff; }
+.bd-choices { display: grid; gap: 8px; margin: 10px 0; }
+.bd-choice { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 10px 12px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); color: var(--ink); font: inherit; font-size: 14.5px; line-height: 1.45; cursor: pointer; }
+.bd-choice:hover { border-color: var(--cyan); background: var(--hover); }
+.bd-choice span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--cyan); color: #0a1a1a; font-weight: 800; }
+.bd-timer { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(255, 216, 74, .92); color: #1d0b2e; font-weight: 800; letter-spacing: .04em; }
+.bd-runaway.is-vote { color: var(--ok); text-shadow: 0 0 30px rgba(127, 199, 135, .7); }
+@media (max-width: 760px) { .bd-pop { position: fixed; top: auto; bottom: 12px; left: 50%; transform: translateX(-50%); max-height: 70vh; } }

@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const units = [["days", 86400], ["hours", 3600], ["minutes", 60], ["seconds", 1]];
 
-export default function Countdown({ target }) {
+// Until the target time this is a clock. After it, the clock gives way to the games.
+export default function Countdown({ target, games = [], note }) {
   const end = new Date(target).getTime();
   const [now, setNow] = useState(null);
   useEffect(() => {
@@ -13,7 +15,23 @@ export default function Countdown({ target }) {
     return () => clearInterval(timer);
   }, []);
   const when = new Date(target).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
-  if (now !== null && now >= end) return <p className="cd-open">It's ready.</p>;
+  if (now !== null && now >= end) {
+    return (
+      <>
+        <p className="cd-open">{games.length ? "Your games are ready." : "It's ready."}</p>
+        {games.length > 0 && (
+          <nav className="cd-games" aria-label="The games">
+            {games.map(({ href, title, copy }) => (
+              <Link key={href} className="cd-game" href={href}>
+                <strong>{title}</strong>
+                <span>{copy}</span>
+              </Link>
+            ))}
+          </nav>
+        )}
+      </>
+    );
+  }
   let left = Math.max(0, Math.floor((end - (now ?? end)) / 1000));
   return (
     <>
@@ -30,6 +48,7 @@ export default function Countdown({ target }) {
         })}
       </div>
       <p className="cd-when">Opens {when}</p>
+      {note && <p className="cd-note">{note}</p>}
     </>
   );
 }

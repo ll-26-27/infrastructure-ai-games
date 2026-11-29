@@ -18,7 +18,7 @@ export default function Countdown({ target, games = [], note }) {
   if (now !== null && now >= end) {
     return (
       <>
-        <p className="cd-open">{games.length ? "Your games are ready." : "It's ready."}</p>
+        <h1>{games.length ? "Your games are ready." : "It's ready."}</h1>
         {games.length > 0 && (
           <nav className="cd-games" aria-label="The games">
             {games.map(({ href, title, copy }) => (
@@ -35,6 +35,7 @@ export default function Countdown({ target, games = [], note }) {
   let left = Math.max(0, Math.floor((end - (now ?? end)) / 1000));
   return (
     <>
+      <h1>Your game is being built.</h1>
       <div className="cd-clock" role="timer" aria-label={`Opens ${when}`}>
         {units.map(([label, size]) => {
           const value = Math.floor(left / size);

@@ -32,3 +32,7 @@
 .cd-game strong { color: #39ff6a; font-size: 19px; line-height: 1.2; }
 .cd-game span { color: #d8dad2; font-size: 14px; line-height: 1.5; }
 .cd-game:hover, .cd-game:focus-visible { background: rgba(57, 255, 106, .14); border-color: #39ff6a; }
+
+/* On the front page the countdown fills the first screen and the rest of the kit follows it. */
+section.cd { min-height: calc(100vh - 64px); }
+.home-heading .home-title { max-width: 900px; margin: 14px 0 0; font-size: clamp(30px, 4.4vw, 52px); font-weight: 850; line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }

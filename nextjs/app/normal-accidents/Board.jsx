@@ -1,6 +1,6 @@
 "use client";
 
-import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, askedOf, buildOf, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
+import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, askedOf, dstOf, srcOf, buildOf, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
 
 const R = 46; // a part's radius on the board
 
@@ -50,11 +50,11 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
         <marker id="na-arrow-loose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className="na-arrowhead-loose" /></marker>
       </defs>
       {game.couplings.map((c) => {
-        const d = curve(byId[c.from], byId[c.to]);
+        const d = curve(byId[srcOf(c)], byId[dstOf(c)]);
         const grown = GROWTH.some((x) => key(x) === key(c));
         return (
-          <g key={key(c)} className={`na-coupling ${c.loose ? "is-loose" : "is-tight"} ${grown ? "is-grown" : ""} ${onCoupling && clickableCoupling(c) ? "is-clickable" : ""}`} onClick={onCoupling ? () => onCoupling(c) : undefined}>
-            <title>{`${label(c.from)} → ${label(c.to)}: ${c.rel}. ${c.loose ? "Loose: a hit along it is absorbed." : "Tight: a hit along it goes through."}`}</title>
+          <g key={key(c)} className={`na-coupling ${c.loose ? "is-loose" : "is-tight"} ${grown ? "is-grown" : ""} ${c.reversed ? "is-reversed" : ""} ${onCoupling && clickableCoupling(c) ? "is-clickable" : ""}`} onClick={onCoupling ? () => onCoupling(c) : undefined}>
+            <title>{`${label(srcOf(c))} → ${label(dstOf(c))}${c.reversed ? " (turned around this round)" : ""}: ${c.rel}. ${c.loose ? "Loose: a hit along it is absorbed." : "Tight: a hit along it goes through."}`}</title>
             <path d={d} className="na-hit-area" />
             <path d={d} className="na-line" markerEnd={`url(#na-arrow-${c.loose ? "loose" : "tight"})`} />
           </g>
@@ -68,6 +68,7 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
           <g key={p.id} className={cls} transform={`translate(${p.x},${p.y})`} onClick={onPart ? () => onPart(p.id) : undefined}>
             <title>{`${p.title}: ${p.description}`}</title>
             <circle r={R} className="na-disc" />
+            {game.oldLayer === p.id && !game.oldLayerUsed && <g transform={`translate(${-R + 10},${-R + 8})`} className="na-oldlayer"><circle r="11" /><text y="4">≡</text></g>}
             {game.devices[p.id] && <g transform={`translate(${R - 10},${-R + 8})`} className="na-device"><circle r="11" /><text y="4">+</text></g>}
             <text y={-6} className="na-label">{words.length > 1 && p.label.length > 12 ? <>
               <tspan x="0" dy="-0.2em">{words.slice(0, -1).join(" ")}</tspan><tspan x="0" dy="1.15em">{words.slice(-1)}</tspan>

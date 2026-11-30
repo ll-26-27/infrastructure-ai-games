@@ -65,9 +65,9 @@ export const LENSES = [
   { id: "method", name: "Method", piles: ["session-02-category-07", "session-03-category-04"], idea: "infrastructural-inversion", thinker: "Bowker, as Star cites him",
     power: "Infrastructural inversion: bring what is hidden forward. Look in the bag for free; a black marble that isn't built in is found and fixed." },
   { id: "materiality", name: "Materiality", piles: ["session-03-category-02", "session-01-category-04"], idea: "mattern-deep-time-of-media-infrastructure", thinker: "Mattern",
-    power: "The deep time of infrastructure: what is made of metal, cable and fuel outlasts the rest. Repair gas power, the grid, the cables or the data centre for free." },
+    power: "Deep time: the new is laid over older layers. This round, the older layer under one physical part (gas power, the grid, the cables or the data centre) takes the first hit on it, and adds nothing to the bag." },
   { id: "institution", name: "Institution", piles: ["session-02-category-05"], idea: "disposition", thinker: "Easterling",
-    power: "Disposition: change what the arrangement is disposed to do. Loosen one coupling for free (it still costs speed while it is loose)." },
+    power: "Disposition: what an arrangement does, whatever it is said to be for. Turn one tight coupling around for this round, so a failure travels along it the other way." },
   { id: "representation", name: "Representation", piles: ["session-02-category-06"], idea: "poetics-of-infrastructure", thinker: "Larkin",
     power: "The poetics of infrastructure: built to be seen. Put on a show for the investors, +1 speed this round." },
   { id: "theory", name: "Theory", piles: ["session-03-category-01", "session-01-category-02", "session-02-category-02"], idea: "autonomous-technology", thinker: "Winner",
@@ -91,7 +91,7 @@ export const PROPOSALS = {
 };
 
 export const MAX_HEALTH = 4;
-export const ACTIONS_PER_TURN = 5;
+export const ACTIONS_PER_TURN = 6;
 export const REPAIR_COST = 1; // one point of health back
 export const RESTART_COST = 2; // a part that is down comes back with one point
 export const SLACK_COST = 2; // loosen a coupling
@@ -131,6 +131,9 @@ export const demandFor = (round) => 3 + Math.floor(round / 4);
 export const askedOf = (game) => demandFor(game.round) - (game.lensUsed?.theory ? 1 : 0);
 
 export const key = (c) => `${c.from}>${c.to}`;
+// Which way a failure travels along a coupling: from `from` to `to`, unless the Institution lens has turned it around.
+export const srcOf = (c) => (c.reversed ? c.to : c.from);
+export const dstOf = (c) => (c.reversed ? c.from : c.to);
 export const isAttack = (event) => event.trigger === "player" || event.trigger === "both";
 
 // A small seeded random number generator (mulberry32). The state is a number kept in the game.
@@ -276,17 +279,13 @@ export function repair(game, id, { lens = null } = {}) {
   if (!canAct(game) || !PART_IDS.includes(id)) return game;
   const down = game.health[id] <= 0;
   if (game.health[id] >= MAX_HEALTH) return game;
-  if (lens === "materiality") {
-    if (!has(game, "lenses") || !game.lenses.includes("materiality") || game.lensUsed.materiality || !PARTS.find((p) => p.id === id).physical) return game;
-    const g = clone(game); heal(g, id); g.lensUsed.materiality = true; return g;
-  }
   const cost = down ? RESTART_COST : REPAIR_COST;
   if (game.actions < cost) return game;
   const g = clone(game); heal(g, id); g.actions -= cost; return g;
 }
 
-// Loosen a tight coupling (2 actions, or free with the Institution lens), or tighten a loose one again (free).
-export function toggleSlack(game, k, { lens = null } = {}) {
+// Loosen a tight coupling (2 actions), or tighten a loose one again (free).
+export function toggleSlack(game, k) {
   if (!canAct(game) || !has(game, "slack")) return game;
   const c = game.couplings.find((x) => key(x) === k);
   if (!c) return game;
@@ -294,14 +293,10 @@ export function toggleSlack(game, k, { lens = null } = {}) {
   const gc = g.couplings.find((x) => key(x) === k);
   if (c.loose) { gc.loose = false; return g; }
   if (looseCount(game) >= MAX_SLACK) return game;
-  if (lens === "institution") {
-    if (!has(game, "lenses") || !game.lenses.includes("institution") || game.lensUsed.institution) return game;
-    g.lensUsed.institution = true;
-  } else {
-    if (game.actions < SLACK_COST) return game;
-    g.actions -= SLACK_COST;
-  }
+  if (game.actions < SLACK_COST) return game;
+  g.actions -= SLACK_COST;
   gc.loose = true;
+  gc.reversed = false;
   return g;
 }
 
@@ -334,8 +329,25 @@ export function inspect(game, { lens = null } = {}) {
   return g;
 }
 
-export function useLens(game, lens) {
+// The lenses' free moves. Materiality takes a physical part (`part`); Institution takes a tight coupling (`coupling`,
+// its key). Method's is `inspect(game, { lens: "method" })`.
+export function useLens(game, lens, { part = null, coupling = null } = {}) {
   if (!canAct(game) || !has(game, "lenses") || !game.lenses.includes(lens) || game.lensUsed[lens]) return game;
+  // Materiality, with Mattern's deep time: the new is laid over older layers. This round, the older layer under one
+  // physical part takes the first hit on it, and, being old, adds nothing to the bag.
+  if (lens === "materiality") {
+    if (!PARTS.find((p) => p.id === part)?.physical) return game;
+    const g = clone(game); g.lensUsed.materiality = true; g.oldLayer = part; g.oldLayerUsed = false; return g;
+  }
+  // Institution, with Easterling's disposition: what an arrangement does, whatever it is said to be for. Turn one
+  // tight coupling around for this round, so a failure travels along it the other way.
+  if (lens === "institution") {
+    const c = game.couplings.find((x) => key(x) === coupling);
+    if (!c || c.loose) return game;
+    const g = clone(game); g.lensUsed.institution = true;
+    g.couplings = g.couplings.map((x) => (key(x) === coupling ? { ...x, reversed: !x.reversed } : x));
+    return g;
+  }
   if (lens === "representation") { const g = clone(game); g.lensUsed.representation = true; g.bonus += 1; return g; }
   if (lens === "theory") { const g = clone(game); g.lensUsed.theory = true; return g; }
   return game;
@@ -375,8 +387,8 @@ export function decideProposal(game, approve) {
   g.blame[op] = (g.blame[op] || 0) + 1;
   const lines = [];
   if (p.kind === "auto-restart" && p.target) {
-    const out = g.couplings.find((c) => c.from === p.target && !c.loose) || g.couplings.find((c) => c.from === p.target);
-    if (out) hit(g, out.to, 1, lines, { via: p.target, unexpected: true });
+    const out = g.couplings.find((c) => srcOf(c) === p.target && !c.loose) || g.couplings.find((c) => srcOf(c) === p.target);
+    if (out) hit(g, dstOf(out), 1, lines, { via: p.target, unexpected: true });
   }
   if (p.kind === "night-watch") {
     const exists = g.couplings.find((c) => c.from === "an-ai-agent" && c.to === "security-teams");
@@ -404,6 +416,11 @@ function hit(g, id, damage, lines, { via = null, unexpected = false, cascade = f
     const h = queue.shift();
     if (g.health[h.id] <= 0) continue; // already down
     if (h.cascade && g.stance === "centralise" && (g.cutUsed || 0) < CENTRAL_CUTS) { g.cutUsed = (g.cutUsed || 0) + 1; g.stats.cut += 1; lines.push({ id: h.id, via: h.via, cut: true }); continue; }
+    if (g.oldLayer === h.id && !g.oldLayerUsed) {
+      g.oldLayerUsed = true;
+      lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, oldLayer: true });
+      continue;
+    }
     if (g.devices[h.id] && !(g.absorbedThisRound || {})[h.id]) {
       g.absorbedThisRound = { ...(g.absorbedThisRound || {}), [h.id]: true };
       lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, device: true });
@@ -418,9 +435,9 @@ function hit(g, id, damage, lines, { via = null, unexpected = false, cascade = f
     const down = g.health[h.id] <= 0;
     lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, down, damage: d });
     if (h.cascade) g.stats.cascades += 1;
-    const out = g.couplings.filter((c) => c.from === h.id && !c.loose);
-    if (down) for (const c of out) queue.push({ id: c.to, damage: 1, via: h.id, cascade: true });
-    else if (g.health[h.id] === 1 && before > 1 && out.length) { const c = pick(g, out); queue.push({ id: c.to, damage: 1, via: h.id, cascade: true }); }
+    const out = g.couplings.filter((c) => srcOf(c) === h.id && !c.loose);
+    if (down) for (const c of out) queue.push({ id: dstOf(c), damage: 1, via: h.id, cascade: true });
+    else if (g.health[h.id] === 1 && before > 1 && out.length) { const c = pick(g, out); queue.push({ id: dstOf(c), damage: 1, via: h.id, cascade: true }); }
   }
 }
 
@@ -470,10 +487,10 @@ export function endRound(game) {
       if (g.locked?.[event.id]) g.stats.attacksGuessed += 1;
       spread = !has(g, "lockdown") || g.locked?.[event.id] || shield ? 0 : SIDEWAYS + (securityDown ? 1 : 0); // attackers move sideways once lockdown is in play
       for (let i = 0; i < spread; i += 1) {
-        const out = g.couplings.filter((c) => parts.includes(c.from) && !c.loose);
+        const out = g.couplings.filter((c) => parts.includes(srcOf(c)) && !c.loose);
         if (!out.length) break;
         const c = pick(g, out);
-        hit(g, c.to, 1, lines, { via: c.from, sideways: true });
+        hit(g, dstOf(c), 1, lines, { via: srcOf(c), sideways: true });
       }
     }
     cards.push({ event, attack, spread, parts, lines });
@@ -490,7 +507,7 @@ export function endRound(game) {
     g.stats.unexpected += 1;
     const touched = [...hitThisRound];
     const targets = [
-      ...g.couplings.filter((c) => touched.includes(c.from)).map((c) => ({ coupling: c })),
+      ...g.couplings.filter((c) => touched.includes(srcOf(c))).map((c) => ({ coupling: c })),
       ...touched.filter((id) => g.devices[id]).map((id) => ({ device: id })),
     ];
     if (!targets.length) { unexpected.push({ token, nothing: true }); continue; }
@@ -503,12 +520,12 @@ export function endRound(game) {
       g.health[t.device] = Math.max(0, g.health[t.device] - 1);
       if (t.device === "users") g.harm += 1;
       lines.push({ id: t.device, deviceFailed: true, down: g.health[t.device] <= 0 });
-      if (g.health[t.device] <= 0) for (const c of g.couplings) if (c.from === t.device && !c.loose) hit(g, c.to, 1, lines, { via: t.device, cascade: true });
+      if (g.health[t.device] <= 0) for (const c of g.couplings) if (srcOf(c) === t.device && !c.loose) hit(g, dstOf(c), 1, lines, { via: t.device, cascade: true });
     } else if (t.coupling.loose) {
       g.stats.absorbed += 1;
       unexpected.push({ token, ...t, absorbed: true });
       continue;
-    } else hit(g, t.coupling.to, 1, lines, { via: t.coupling.from, unexpected: true });
+    } else hit(g, dstOf(t.coupling), 1, lines, { via: srcOf(t.coupling), unexpected: true });
     unexpected.push({ token, ...t, lines });
   }
 
@@ -553,6 +570,9 @@ export function nextRound(game) {
   g.phase = "plan";
   g.actions = g.actionsPerRound || ACTIONS_PER_TURN;
   g.lensUsed = {};
+  g.oldLayer = null;
+  g.oldLayerUsed = false;
+  g.couplings = g.couplings.map((c) => (c.reversed ? { ...c, reversed: false } : c));
   g.bonus = 0;
   g.lockdown = false;
   g.locked = {};

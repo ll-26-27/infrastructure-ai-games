@@ -53,6 +53,7 @@ export function Line({ l, label }) {
   if (l.deviceLost) return <p className="na-unexpected">The safety device on {label(l.id)} was never tested, and is gone.</p>;
   if (l.deviceFailed) return <p className="na-unexpected">The safety device on {label(l.id)} failed when it was needed, and {label(l.id)} {l.down ? "went down" : "took the hit"}.</p>;
   if (l.cut) return <p className="na-absorbed">↳ Central control cut the hit from {label(l.via)} to {label(l.id)}.</p>;
+  if (l.oldLayer) return <p className="na-absorbed">{l.via ? "↳ " : ""}The older layer under {label(l.id)} took the hit (Materiality).</p>;
   const how = l.sideways ? `The attacker moved sideways from ${label(l.via)}: ` : l.unexpected ? `Unexpected, through ${label(l.via)}: ` : l.cascade ? `${label(l.via)} failed, so ` : "";
   const cls = l.sideways ? "na-sideways" : l.unexpected ? "na-unexpected" : l.cascade ? "na-cascade" : "";
   if (l.device) return <p className={cls || "na-absorbed"}>{l.via ? "↳ " : ""}{how}the safety device on {label(l.id)} absorbed the hit.</p>;
@@ -250,20 +251,20 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   const clickPart = (id) => {
     if (!planning) return;
     if (mode === "device") act((g) => installDevice(g, id));
-    else if (mode === "materiality") { act((g) => repair(g, id, { lens: "materiality" })); setMode("repair"); }
+    else if (mode === "materiality") { act((g) => useLens(g, "materiality", { part: id })); setMode("repair"); }
     else act((g) => repair(g, id));
   };
   const clickCoupling = (c) => {
     if (!planning || !has(game, "slack")) return;
-    if (mode === "institution" && !c.loose) { act((g) => toggleSlack(g, `${c.from}>${c.to}`, { lens: "institution" })); setMode("repair"); }
+    if (mode === "institution") { if (!c.loose) { act((g) => useLens(g, "institution", { coupling: `${c.from}>${c.to}` })); setMode("repair"); } }
     else act((g) => toggleSlack(g, `${c.from}>${c.to}`));
   };
   const clickablePart = (id) => {
     if (mode === "device") return !game.devices[id] && deviceCount(game) < MAX_DEVICES && game.actions >= DEVICE_COST;
-    if (mode === "materiality") return byId[id].physical && game.health[id] < MAX_HEALTH;
+    if (mode === "materiality") return !!byId[id].physical;
     return game.health[id] < MAX_HEALTH && game.actions >= (game.health[id] <= 0 ? RESTART_COST : REPAIR_COST);
   };
-  const clickableCoupling = (c) => has(game, "slack") && (c.loose || (looseCount(game) < MAX_SLACK && (mode === "institution" || game.actions >= SLACK_COST)));
+  const clickableCoupling = (c) => (mode === "institution" ? !c.loose : has(game, "slack") && (c.loose || (looseCount(game) < MAX_SLACK && game.actions >= SLACK_COST)));
   const justHit = new Set(report ? report.cards.flatMap((c) => c.lines.map((l) => l.id)) : []);
   const marbles = report?.unexpected || [];
   const allDrawn = drawn >= marbles.length;
@@ -285,13 +286,13 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
         <div className="na-board-wrap">
           <Status game={game} total={total} />
           <Board game={game} parts={parts} onPart={clickPart} onCoupling={clickCoupling} justHit={justHit} clickablePart={clickablePart} clickableCoupling={clickableCoupling} />
-          {planning && has(game, "devices") && (
+          {planning && (has(game, "devices") || mode !== "repair") && (
             <div className="na-modes" role="group" aria-label="What a click on the board does">
               <button type="button" className={mode === "repair" ? "is-on" : ""} onClick={() => setMode("repair")}>Repair ({REPAIR_COST}; restart, {RESTART_COST})</button>
               {has(game, "devices") && <button type="button" className={mode === "device" ? "is-on" : ""} onClick={() => setMode("device")}>Add a safety device ({DEVICE_COST})</button>}
               {has(game, "slack") && <span className="na-meta">Click an arrow to loosen it ({SLACK_COST}), or tighten it again (free).</span>}
-              {mode === "materiality" && <span className="na-hint">Materiality: click gas power, the grid, the cables or the data centre.</span>}
-              {mode === "institution" && <span className="na-hint">Institution: click a tight arrow to loosen it for free.</span>}
+              {mode === "materiality" && <span className="na-hint">Materiality: click gas power, the grid, the cables or the data centre. Its older layer takes the first hit this round.</span>}
+              {mode === "institution" && <span className="na-hint">Institution: click a tight arrow to turn it around for this round.</span>}
             </div>
           )}
         </div>

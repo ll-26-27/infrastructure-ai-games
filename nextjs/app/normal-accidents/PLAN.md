@@ -19,7 +19,7 @@ The game comes in stages, so a new table learns it a piece at a time. Each piece
 1. **Something is wrong.** Four alerts: where, when, and which parts each one touches. Some are accidents and some are attacks, and from inside you can't tell. Lock down the ones you think are sabotage: each costs speed, and its users wait, whether it was an attack or not.
 2. **Who runs the system.** Central control cuts the failures that travel along couplings, but is caught out by what nobody planned for. Operators who improvise catch the unplanned, but nobody stops the failures that travel. You can't have both.
 3. **The human in the loop.** The agent proposes something: restart a part by itself, take the night watch, skip the backup test, retrain on the users' logs, take the keys to the weights. On three, everyone shows thumbs up or down; then the operator approves, checks it first, or stops it. If it goes wrong, the operator is blamed on the front page.
-4. **Act.** Five actions: repair, restart, loosen a coupling, add a safety device, or inspect the bag. Each lens gives one free move.
+4. **Act.** Six actions: repair, restart, loosen a coupling, add a safety device, or inspect the bag. Each lens gives one free move.
 5. **A summit, every third round.** The table stops, and every seat answers. Everyone signs a pause treaty: the system doesn't grow, two white marbles go in the bag, and it costs speed. Anyone holds out: the race goes on, the system grows, and the table gets two extra actions.
 6. **The accidents happen.** Each card turns over: the real case, where and when, what it exposed, what it became, and a link to the timeline. Then the marbles come out of the bag one at a time, and the front page tells the round.
 7. **Today.** If you get through all eleven rounds, the bag shakes and one last marble comes out.
@@ -39,8 +39,8 @@ The full game is 11 rounds, about 25 minutes. When time is short, the short game
 On September 28 the class sorted the course onto index cards, in three groups. Five of your piles are the lenses, each with a free move that is its reading's idea. All five are always in play; with fewer than five players, some of you hold two.
 
 - **Method** (Group 2's METHOD, Group 3's Method), with infrastructural inversion (Bowker, as Star cites him, p. 380): bring what is hidden forward, and look in the bag for free.
-- **Materiality** (Group 3's Materiality, Group 1's Practical), with Mattern's deep time of media infrastructure: what is made of metal, cable and fuel outlasts the rest, so repair a physical part for free.
-- **Institution** (Group 2's INSTITUTION), with Easterling's disposition: change what the arrangement is disposed to do, and loosen a coupling for free.
+- **Materiality** (Group 3's Materiality, Group 1's Practical), with Mattern's deep time of media infrastructure: the new is laid over older layers, so the older layer under one physical part takes its first hit that round, and adds nothing to the bag.
+- **Institution** (Group 2's INSTITUTION), with Easterling's disposition: what an arrangement does, whatever it is said to be for, so turn one tight coupling around for the round and a failure travels along it the other way.
 - **Representation** (Group 2's REPRESENTATION), with Larkin's poetics of infrastructure: infrastructure built to be seen, so put on a show for the investors, +1 speed.
 - **Theory** (Group 3's Theory, Group 1's Thinkers, Group 2's THINKER), with Winner's autonomous technology: name what the system is doing, and it is asked for 1 less speed that round.
 

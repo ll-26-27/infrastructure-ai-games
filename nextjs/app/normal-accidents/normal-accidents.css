@@ -204,3 +204,6 @@
 .na-quick .na-start { width: auto; padding: 14px 28px; font-size: 1.05rem; }
 .na-quick .na-meta { max-width: 56ch; }
 .na-how { margin-bottom: 4px; }
+.na-coupling.is-reversed.is-tight .na-line { stroke: var(--yellow); stroke-dasharray: 2 5; }
+.na-oldlayer circle { fill: var(--orange); stroke: var(--paper); stroke-width: 2; }
+.na-oldlayer text { fill: var(--paper); font-size: 14px; font-weight: 800; text-anchor: middle; }

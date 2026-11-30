@@ -448,7 +448,7 @@ function Numbers({ game, entry, colorOf }) {
           </tbody>
         </table>
       </div>
-      <p className="cx-small cx-muted">World AI risk {entry.worldBefore.risk} → {entry.world.risk} · World tension {entry.worldBefore.tension} → {entry.world.tension}{entry.pause ? ` · Pause: ${entry.pause.years} of ${game.pauseYears || PAUSE_YEARS} years` : ""}</p>
+      <p className="cx-small cx-muted">World AI risk {entry.worldBefore.risk} → {entry.world.risk} · World tension {entry.worldBefore.tension} → {entry.ended?.title === "World war." ? 100 : entry.world.tension}{entry.pause ? ` · Pause: ${entry.pause.years} of ${game.pauseYears || PAUSE_YEARS} years` : ""}</p>
     </div>
   );
 }

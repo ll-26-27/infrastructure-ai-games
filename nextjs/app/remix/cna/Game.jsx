@@ -255,7 +255,7 @@ function Setup({ onStart, info, hasSaved = false }) {
         <div className="cx-field cx-quickstart"><span>Ready?</span>
           <button className="cx-btn cx-start" disabled={!ok} onClick={go}>Start in {FIRST_YEAR} →</button>
           {confirm}
-          <p className="cx-muted cx-small">With {playing.map((h) => countryOf(h.country).name).join(", ")} as set below. Change a leader&apos;s face, name, country or system first if you like.</p>
+          <p className="cx-muted cx-small">With {((ns) => (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}` : ns[0]))(playing.map((h) => countryOf(h.country).name).map((n) => (/^(United|European)|^UAE$/.test(n) ? `the ${n}` : n)))} as set below. Change a leader&apos;s face, name, country or system first if you like.</p>
         </div>
         <div className="cx-field cx-length"><span>Length</span>
           <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· {minutesRange(count, n).join(" to ")} min</small></button>)}</div>

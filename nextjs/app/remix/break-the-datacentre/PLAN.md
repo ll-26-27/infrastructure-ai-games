@@ -15,7 +15,8 @@ Play it at [/remix/break-the-datacentre](/remix/break-the-datacentre), on one la
 - **The town's paper after every turn** (from the CNA game, whose front page follows every round). When you end a turn at the clock tower, the builders' event card becomes the front page of The Ledger, the paper in the group's own town. Its headline is your best move that turn, or the builders' card on a quiet turn. Under it: where the build and support stand, your other moves, and the builders' card with its real case. Every ending (the site stays a field, the data centre goes dark, the night shift votes you out, the board dismantles it or keeps it) has The Ledger's front page for the morning after.
 - **The town's bag** (from The Race, where whoever reaches the centre draws from a bag of white and black tokens). Part one fills the bag: a white token for every 20 points of public support, a black one for each turn the data centre opened early. Before you walk in, the table draws one. White, a friend on the night shift looks the other way, and suspicion rises at half speed. Black, the night shift is doubled, and it rises half again as fast.
 
+- **A class screen** (from the CNA game), at [/remix/break-the-datacentre/screen](/remix/break-the-datacentre/screen): open it in a second window of the same browser and put it on the projector. It follows the game for the room: the part, the turn, action points, build and support, the last thing that happened, the front page and the ending, and never anything secret.
+
 ## Next, if there is time
 
-- A class screen for the projector, following the game in a second window.
 - A Normal Accidents idea: failures inside that run along couplings, so one station down makes the next fail sooner.

@@ -57,6 +57,7 @@ export default function BreakGame() {
             [`6. Last ${TURNS} turns.`, `If the build is still under 100% after turn ${TURNS}, the backers pull out and you win. If it reaches 100%, part two starts: you go inside.`],
           ]} />
           <p className="bdx-small">A tutorial walks you through it in the town. On a phone or tablet, use the buttons under the game.</p>
+          <p className="bdx-small">For the projector: <a href="/remix/break-the-datacentre/screen" target="_blank" rel="noreferrer">the class screen</a>, opened in a second window of this browser, follows the game for the room.</p>
           <button className="bdx-btn" onClick={begin}>Start</button>
         </Screen>
       )}

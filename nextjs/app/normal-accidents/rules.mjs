@@ -1,19 +1,21 @@
-// The rules of Normal Accidents. Everything here is plain data and plain functions, so the rules can be read on their
-// own, without the board.
+// The rules of Normal Accidents. Plain data and plain functions, so the rules can be read, and tested, without the
+// board. Every random draw comes from a seeded generator kept in the game state, so the same seed plays the same game.
 
-// The parts of the system the player keeps running. Each is a record in world.json; `x` and `y` place it on the board.
+// The parts of the system the players keep running. Each is a record in world.json; `x` and `y` place it on the board.
+// `physical` parts are the ones made of metal, cable and fuel (the Materiality lens repairs them).
 export const PARTS = [
-  { id: "gas-power", x: 90, y: 70 },
-  { id: "electricity-grid", x: 90, y: 210 },
-  { id: "undersea-cables", x: 90, y: 350 },
+  { id: "gas-power", x: 90, y: 70, physical: true },
+  { id: "electricity-grid", x: 90, y: 210, physical: true },
+  { id: "undersea-cables", x: 90, y: 350, physical: true },
   { id: "security-teams", x: 330, y: 70 },
-  { id: "hyperscale-data-centre", x: 330, y: 280 },
+  { id: "hyperscale-data-centre", x: 330, y: 280, physical: true },
   { id: "model-weights", x: 560, y: 70 },
   { id: "frontier-model", x: 560, y: 210 },
   { id: "serving-a-model", x: 560, y: 350 },
   { id: "an-ai-agent", x: 790, y: 140 },
   { id: "users", x: 790, y: 320 },
 ];
+const PART_IDS = PARTS.map((p) => p.id);
 
 // Accidents in the database name records that are not parts of the board. Each of those counts as a hit on the part
 // it belongs to (a company's data centres, a lab's models). Hackers and governments are not parts: they hit nothing.
@@ -45,8 +47,8 @@ export const COUPLINGS = [
   { from: "an-ai-agent", to: "users", rel: "an AI agent acts for users" },
 ];
 
-// As the system grows, it gets more tightly coupled. One of these appears every GROWTH_EVERY turns. They are the
-// game's own, guesses at where AI is being wired in next.
+// The system grows on its own schedule: one of these appears every GROWTH_EVERY rounds, and another whenever the
+// system falls short of the speed it is asked for. They are the game's own, guesses at where AI is being wired in next.
 export const GROWTH = [
   { from: "an-ai-agent", to: "security-teams", rel: "security teams hand their watch to AI agents (the game's own link)" },
   { from: "hyperscale-data-centre", to: "electricity-grid", rel: "data centres draw so much power they strain the grid (the game's own link)" },
@@ -56,119 +58,502 @@ export const GROWTH = [
   { from: "an-ai-agent", to: "model-weights", rel: "AI agents are given the keys to the weights (the game's own link)" },
 ];
 
-export const MAX_HEALTH = 3;
+// The lenses: five of the piles the class sorted the course into on September 28, each a way of seeing the same
+// system, and each with a power its player can use once a round, for free. `piles` are category ids in students.json;
+// `idea` is the course record the power comes from.
+export const LENSES = [
+  { id: "method", name: "Method", piles: ["session-02-category-07", "session-03-category-04"], idea: "infrastructural-inversion", thinker: "Star",
+    power: "Look in the bag for free: turn over the next marble. A black one is a hidden fault, found and fixed." },
+  { id: "materiality", name: "Materiality", piles: ["session-03-category-02", "session-01-category-04"], idea: "mattern-deep-time-of-media-infrastructure", thinker: "Mattern",
+    power: "Repair one physical part for free: gas power, the grid, the cables or the data centre." },
+  { id: "institution", name: "Institution", piles: ["session-02-category-05"], idea: "disposition", thinker: "Easterling",
+    power: "Loosen one coupling for free (it still costs speed while it is loose)." },
+  { id: "representation", name: "Representation", piles: ["session-02-category-06"], idea: "poetics-of-infrastructure", thinker: "Larkin",
+    power: "Put on a show for the investors: +1 speed this round." },
+  { id: "theory", name: "Theory", piles: ["session-03-category-01", "session-01-category-02", "session-02-category-02"], idea: "autonomous-technology", thinker: "Winner",
+    power: "Name what the system is doing: this round, falling short of speed does not make it grow." },
+];
+export const LENS_IDS = LENSES.map((l) => l.id);
+
+// What the automated system proposes to the human in the loop, one a round. Each has a benefit you can see and a
+// risk you can't: approving it draws a token from the bag, and a fault means the risk happens too.
+export const PROPOSALS = {
+  "auto-restart": { idea: "ironies-of-automation",
+    say: (t) => `The agent will restart ${t} by itself, without waiting for a check.`, good: (t) => `${t} gets a point back.`, bad: (t) => `The restart skipped a check: the next part down the line from ${t} takes a hit.` },
+  "night-watch": { idea: "today-human-in-the-loop",
+    say: () => "Hand the night watch to the AI agent, so the security teams can sleep.", good: () => "This round, no attack moves sideways.", bad: () => "The agent now watches the watchers: a new tight coupling, AI agent → security teams. If it is already there, the agent hits the security teams." },
+  "skip-drill": { idea: "visible-upon-breakdown",
+    say: () => "Skip this week's backup test, to keep up speed.", good: () => "+2 speed this round.", bad: () => "A backup that was never tested doesn't start: you lose a safety device, or the data centre takes a hit." },
+  "train-on-logs": { idea: "knowledge-extractivism",
+    say: () => "Retrain the model on the users' logs, to patch it fast.", good: () => "The frontier model gets a point back.", bad: () => "The users find out: the users take a hit, and 2 slow harm." },
+  "agent-keys": { idea: "today-cognitive-surrender",
+    say: () => "Give the agent the keys to the model weights, so it can patch them itself.", good: () => "The model weights get a point back.", bad: () => "The agent leaks the weights: the model weights take 2 hits." },
+};
+
+export const MAX_HEALTH = 4;
 export const ACTIONS_PER_TURN = 4;
 export const REPAIR_COST = 1; // one point of health back
 export const RESTART_COST = 2; // a part that is down comes back with one point
 export const SLACK_COST = 2; // loosen a coupling
+export const DEVICE_COST = 2; // install a safety device
+export const INSPECT_COST = 1; // turn over the next token in the bag
 export const MAX_SLACK = 3; // loose couplings you can keep at once
-export const GROWTH_EVERY = 6;
+export const MAX_DEVICES = 3;
+export const EVENTS_PER_ROUND = 4;
+export const GROWTH_EVERY = 3; // rounds
+export const CENTRAL_CUTS = 3; // under central control, this many hits along a coupling from a failed part are cut each round
+export const IMPROVISE_CATCHES = 1; // when operators improvise, this many unexpected hits are caught each round
+export const IMPROVISE_SPEED = 1; // improvising takes time: the speed it costs
 export const DOWN_TO_LOSE = 4; // this many parts down at once is a system accident
+export const BASE_SPEED = 6;
+export const LOCKDOWN_SPEED = 2;
+export const BAG_START = { clear: 9, fault: 3 }; // white marbles and black marbles, as in The Race
+export const TREATY_SPEED = 2; // a pause treaty caps the system: the speed it costs that round
+export const SUPPORT_PER_HARM = 1; // public support lost for each point of slow harm (from Break the data centre)
+export const SUPPORT_PER_BLAME = 8; // for each operator blamed on the front page
+export const SUPPORT_PER_DOWN = 6; // and for each part seen to be down at the end of a round
+export const isSummit = (round) => (round + 1) % GROWTH_EVERY === 0;
+export const demandFor = (round) => 3 + Math.floor(round / 4);
 
 export const key = (c) => `${c.from}>${c.to}`;
+export const isAttack = (event) => event.trigger === "player" || event.trigger === "both";
 
-export function newGame(events) {
-  const health = Object.fromEntries(PARTS.map((p) => [p.id, MAX_HEALTH]));
-  return {
-    events,
-    turn: 0, // index of the next accident
-    actions: ACTIONS_PER_TURN,
-    health,
-    couplings: COUPLINGS.map((c) => ({ ...c, loose: false })),
-    grown: 0,
-    log: [],
-    over: null, // null, "won" or "lost"
-    reason: "",
-  };
+// A small seeded random number generator (mulberry32). The state is a number kept in the game.
+function rand(game) {
+  let t = (game.rng = (game.rng + 0x6d2b79f5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const pick = (game, list) => list[Math.floor(rand(game) * list.length)];
+
+// The rounds: the accidents in date order, EVENTS_PER_ROUND at a time.
+export function roundsOf(events) {
+  const rounds = [];
+  for (let i = 0; i < events.length; i += EVENTS_PER_ROUND) rounds.push(events.slice(i, i + EVENTS_PER_ROUND));
+  return rounds;
 }
 
 // The parts an accident hits: each exposed record, or the part it belongs to, once each.
 export function hitsOf(event) {
-  const parts = new Set(PARTS.map((p) => p.id));
   const hits = new Set();
   for (const id of event.exposed || []) {
-    const part = parts.has(id) ? id : BELONGS_TO[id];
+    const part = PART_IDS.includes(id) ? id : BELONGS_TO[id];
     if (part) hits.add(part);
   }
   return [...hits];
 }
 
-export const isHack = (event) => event.trigger === "player" || event.trigger === "both";
-export const downParts = (game) => PARTS.map((p) => p.id).filter((id) => game.health[id] <= 0);
+export const downParts = (game) => PART_IDS.filter((id) => game.health[id] <= 0);
+export const looseCount = (game) => game.couplings.filter((c) => c.loose).length;
+export const deviceCount = (game) => Object.values(game.devices).filter(Boolean).length;
+export const operatorOf = (game) => game.lenses[game.round % game.lenses.length];
+export const roundEvents = (game) => game.rounds[game.round] || [];
 
-export function repair(game, id) {
-  if (game.over) return game;
-  const down = game.health[id] <= 0;
-  const cost = down ? RESTART_COST : REPAIR_COST;
-  if (game.actions < cost || game.health[id] >= MAX_HEALTH) return game;
-  return { ...game, actions: game.actions - cost, health: { ...game.health, [id]: down ? 1 : game.health[id] + 1 } };
+// Speed: what the system delivers this round. Slack, lockdowns, refusals and broken parts all slow it down.
+export function speedOf(game) {
+  return BASE_SPEED - (game.stance === "improvise" ? IMPROVISE_SPEED : 0) - looseCount(game) - (game.lockdown ? LOCKDOWN_SPEED : 0) - (game.proposal?.status === "stopped" ? 1 : 0) - downParts(game).length - (game.treaty ? TREATY_SPEED : 0) + game.bonus;
 }
 
-// Loosen a tight coupling (costs actions, up to MAX_SLACK at once), or tighten a loose one again (free).
-export function toggleSlack(game, k) {
-  if (game.over) return game;
+// Public support for the system, from 100: it falls with the slow harm users bear and with every operator blamed in
+// the news. At 0 the public has turned against the system, and the build stops.
+export function supportOf(game) {
+  const blamed = Object.values(game.blame).reduce((a, b) => a + b, 0);
+  return Math.max(0, 100 - game.harm * SUPPORT_PER_HARM - blamed * SUPPORT_PER_BLAME - (game.seenDown || 0) * SUPPORT_PER_DOWN);
+}
+export const buildOf = (game) => Math.round((100 * game.grown) / GROWTH.length);
+
+export function newGame(events, { lenses = LENS_IDS, seed = 1 } = {}) {
+  const game = {
+    seed,
+    rng: seed >>> 0,
+    rounds: roundsOf(events),
+    round: 0,
+    phase: "plan", // "plan": decide and act; "report": what happened; "over"
+    lenses: lenses.filter((l) => LENS_IDS.includes(l)),
+    lensUsed: {},
+    actions: ACTIONS_PER_TURN,
+    health: Object.fromEntries(PART_IDS.map((id) => [id, MAX_HEALTH])),
+    couplings: COUPLINGS.map((c) => ({ ...c, loose: false })),
+    devices: {},
+    bag: { ...BAG_START },
+    peek: null, // "clear" or "fault": the next token, when someone has looked
+    grown: 0,
+    stance: "centralise",
+    lockdown: false,
+    bonus: 0,
+    proposal: null,
+    blame: {},
+    harm: 0,
+    treaty: false,
+    vote: null, // at a summit: null, or "signed" / "failed"
+    stats: { unexpected: 0, caught: 0, absorbed: 0, cascades: 0, cut: 0, devicesFailed: 0, approved: 0, wentWrong: 0, stopped: 0, attacksGuessed: 0, attacks: 0 },
+    history: [],
+    report: null,
+    over: null, // null, "won" or "lost"
+    reason: "",
+  };
+  game.proposal = proposalFor(game);
+  return game;
+}
+
+const clone = (g) => ({ ...g, health: { ...g.health }, couplings: g.couplings.map((c) => ({ ...c })), devices: { ...g.devices }, bag: { ...g.bag }, lensUsed: { ...g.lensUsed }, blame: { ...g.blame }, stats: { ...g.stats }, proposal: g.proposal && { ...g.proposal } });
+const canAct = (g) => !g.over && g.phase === "plan";
+
+// Draw the next token from the bag: the one someone looked at, if anyone did.
+function draw(g) {
+  if (g.peek) { const t = g.peek; g.peek = null; return t; }
+  const total = g.bag.clear + g.bag.fault;
+  if (total <= 0) return "clear";
+  return rand(g) * total < g.bag.fault ? "fault" : "clear";
+}
+function lookAhead(g) {
+  if (!g.peek) g.peek = draw(g);
+  return g.peek;
+}
+
+// The automated system's proposal for the round, picked from what is going on.
+function proposalFor(g) {
+  const hurt = PART_IDS.filter((id) => id !== "users" && g.health[id] < MAX_HEALTH).sort((a, b) => g.health[a] - g.health[b]);
+  const options = ["night-watch", "skip-drill", "train-on-logs", "agent-keys"];
+  if (hurt.length) options.push("auto-restart", "auto-restart");
+  const kind = pick(g, options);
+  const target = kind === "auto-restart" ? hurt[0] : kind === "train-on-logs" ? "frontier-model" : kind === "agent-keys" ? "model-weights" : null;
+  return { kind, target, status: "open", checked: false, outcome: null };
+}
+
+function heal(g, id, n = 1) {
+  g.health[id] = g.health[id] <= 0 ? 1 : Math.min(MAX_HEALTH, g.health[id] + n);
+}
+
+// ── The players' moves (plan phase) ──
+
+export function setStance(game, stance) {
+  if (!canAct(game) || !["centralise", "improvise"].includes(stance)) return game;
+  return { ...game, stance };
+}
+
+export function setLockdown(game, on) {
+  if (!canAct(game)) return game;
+  return { ...game, lockdown: !!on };
+}
+
+export function repair(game, id, { lens = null } = {}) {
+  if (!canAct(game) || !PART_IDS.includes(id)) return game;
+  const down = game.health[id] <= 0;
+  if (game.health[id] >= MAX_HEALTH) return game;
+  if (lens === "materiality") {
+    if (!game.lenses.includes("materiality") || game.lensUsed.materiality || !PARTS.find((p) => p.id === id).physical) return game;
+    const g = clone(game); heal(g, id); g.lensUsed.materiality = true; return g;
+  }
+  const cost = down ? RESTART_COST : REPAIR_COST;
+  if (game.actions < cost) return game;
+  const g = clone(game); heal(g, id); g.actions -= cost; return g;
+}
+
+// Loosen a tight coupling (2 actions, or free with the Institution lens), or tighten a loose one again (free).
+export function toggleSlack(game, k, { lens = null } = {}) {
+  if (!canAct(game)) return game;
   const c = game.couplings.find((x) => key(x) === k);
   if (!c) return game;
-  if (c.loose) return { ...game, couplings: game.couplings.map((x) => (key(x) === k ? { ...x, loose: false } : x)) };
-  const loose = game.couplings.filter((x) => x.loose).length;
-  if (loose >= MAX_SLACK || game.actions < SLACK_COST) return game;
-  return { ...game, actions: game.actions - SLACK_COST, couplings: game.couplings.map((x) => (key(x) === k ? { ...x, loose: true } : x)) };
+  const g = clone(game);
+  const gc = g.couplings.find((x) => key(x) === k);
+  if (c.loose) { gc.loose = false; return g; }
+  if (looseCount(game) >= MAX_SLACK) return game;
+  if (lens === "institution") {
+    if (!game.lenses.includes("institution") || game.lensUsed.institution) return game;
+    g.lensUsed.institution = true;
+  } else {
+    if (game.actions < SLACK_COST) return game;
+    g.actions -= SLACK_COST;
+  }
+  gc.loose = true;
+  return g;
 }
 
-// A number from an accident's id, so the same accident always does the same unexpected thing.
-function hash(text) {
-  let h = 0;
-  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return h;
+// A safety device absorbs the first hit on its part each round. But it is a new part too: installing one puts a
+// fault in the bag, and when a fault lands on a device, the device fails and its part takes the hit.
+export function installDevice(game, id) {
+  if (!canAct(game) || !PART_IDS.includes(id) || game.devices[id] || deviceCount(game) >= MAX_DEVICES || game.actions < DEVICE_COST) return game;
+  const g = clone(game);
+  g.devices[id] = true;
+  g.actions -= DEVICE_COST;
+  g.bag.fault += 1;
+  if (g.peek) g.peek = null; // the bag has changed: whatever was seen is mixed back in
+  return g;
 }
 
-// The interactions nobody saw coming: for each part the accident hits, one coupling out of it, picked by the accident
-// itself. They are hidden until the accident happens. A tight coupling passes a hit on; a loose one absorbs it.
-export function ripplesOf(event, couplings) {
-  return hitsOf(event)
-    .map((part) => {
-      const out = couplings.filter((c) => c.from === part);
-      return out.length ? out[hash(event.id + part) % out.length] : null;
-    })
-    .filter(Boolean);
+// Turn over the next token in the bag. A fault is found and fixed (taken out of the bag); a clear token stays on top,
+// known. With the Method lens it is free once a round.
+export function inspect(game, { lens = null } = {}) {
+  if (!canAct(game)) return game;
+  if (lens === "method") { if (!game.lenses.includes("method") || game.lensUsed.method) return game; }
+  else if (game.actions < INSPECT_COST) return game;
+  const g = clone(game);
+  if (lens === "method") g.lensUsed.method = true; else g.actions -= INSPECT_COST;
+  const t = lookAhead(g);
+  if (t === "fault") { g.peek = null; g.bag.fault = Math.max(0, g.bag.fault - 1); g.lastInspect = "fault"; }
+  else g.lastInspect = "clear";
+  return g;
 }
 
-// The accident happens: every part it hits loses a point (two if it is a hack and the security teams are down), and
-// its unexpected interactions pass hits along couplings. A part that goes down passes a hit along each of its
-// tight couplings, and so on down the line.
-export function endTurn(game) {
-  if (game.over) return game;
-  const event = game.events[game.turn];
-  const health = { ...game.health };
+export function useLens(game, lens) {
+  if (!canAct(game) || !game.lenses.includes(lens) || game.lensUsed[lens]) return game;
+  if (lens === "representation") { const g = clone(game); g.lensUsed.representation = true; g.bonus += 1; return g; }
+  if (lens === "theory") { const g = clone(game); g.lensUsed.theory = true; return g; }
+  return game;
+}
+
+// The human in the loop. Check costs an action and shows the next token in the bag, which is the one an approval
+// will draw. Approve applies the proposal, and if the token is a fault, its risk as well, and the blame lands on the
+// operator. Stop costs 1 speed this round.
+export function checkProposal(game) {
+  if (!canAct(game) || game.proposal?.status !== "open" || game.proposal.checked || game.actions < INSPECT_COST) return game;
+  const g = clone(game);
+  g.actions -= INSPECT_COST;
+  lookAhead(g);
+  g.proposal.checked = true;
+  return g;
+}
+
+export function decideProposal(game, approve) {
+  if (!canAct(game) || game.proposal?.status !== "open") return game;
+  const g = clone(game);
+  const p = g.proposal;
+  if (!approve) { p.status = "stopped"; g.stats.stopped += 1; return g; }
+  p.status = "approved";
+  g.stats.approved += 1;
+  const token = draw(g);
+  p.outcome = token;
+  // The benefit.
+  if (p.kind === "auto-restart" && p.target) heal(g, p.target);
+  if (p.kind === "night-watch") p.shield = true;
+  if (p.kind === "skip-drill") g.bonus += 2;
+  if (p.kind === "train-on-logs") heal(g, "frontier-model");
+  if (p.kind === "agent-keys") heal(g, "model-weights");
+  if (token !== "fault") return g;
+  // The risk.
+  g.stats.wentWrong += 1;
+  const op = operatorOf(g);
+  g.blame[op] = (g.blame[op] || 0) + 1;
   const lines = [];
-  const securityDown = health["security-teams"] <= 0;
-  const damage = isHack(event) && securityDown ? 2 : 1;
-  const queue = hitsOf(event).map((id) => ({ id, damage, via: null }));
-  const ripples = ripplesOf(event, game.couplings);
-  for (const r of ripples) if (!r.loose) queue.push({ id: r.to, damage: 1, via: r.from, unexpected: true });
+  if (p.kind === "auto-restart" && p.target) {
+    const out = g.couplings.find((c) => c.from === p.target && !c.loose) || g.couplings.find((c) => c.from === p.target);
+    if (out) hit(g, out.to, 1, lines, { via: p.target, unexpected: true });
+  }
+  if (p.kind === "night-watch") {
+    const exists = g.couplings.find((c) => c.from === "an-ai-agent" && c.to === "security-teams");
+    if (exists) hit(g, "security-teams", 1, lines, { via: "an-ai-agent", unexpected: true });
+    else { const grow = GROWTH.find((c) => c.from === "an-ai-agent" && c.to === "security-teams"); g.couplings.push({ ...grow, loose: false }); g.bag.fault += 1; lines.push({ grew: grow }); }
+  }
+  if (p.kind === "skip-drill") {
+    const dev = Object.keys(g.devices).find((id) => g.devices[id]);
+    if (dev) { g.devices[dev] = false; g.stats.devicesFailed += 1; lines.push({ id: dev, deviceLost: true }); }
+    else hit(g, "hyperscale-data-centre", 1, lines, {});
+  }
+  if (p.kind === "train-on-logs") { hit(g, "users", 1, lines, {}); g.harm += 2; }
+  if (p.kind === "agent-keys") hit(g, "model-weights", 2, lines, { via: "an-ai-agent", unexpected: true });
+  p.lines = lines;
+  return g;
+}
+
+// One hit on a part, with whatever cascades from it. `queue` handling is shared with the accidents.
+function hit(g, id, damage, lines, { via = null, unexpected = false, cascade = false, sideways = false } = {}) {
+  const queue = [{ id, damage, via, unexpected, cascade, sideways }];
   while (queue.length) {
-    const { id, damage: d, via, unexpected } = queue.shift();
-    if (health[id] <= 0) continue; // already down
-    health[id] = Math.max(0, health[id] - d);
-    lines.push({ id, via, unexpected: !!unexpected, down: health[id] <= 0 });
-    if (health[id] <= 0) for (const c of game.couplings) if (c.from === id && !c.loose) queue.push({ id: c.to, damage: 1, via: id });
+    const h = queue.shift();
+    if (g.health[h.id] <= 0) continue; // already down
+    if (g.devices[h.id] && !(g.absorbedThisRound || {})[h.id]) {
+      g.absorbedThisRound = { ...(g.absorbedThisRound || {}), [h.id]: true };
+      lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, device: true });
+      continue;
+    }
+    g.health[h.id] = Math.max(0, g.health[h.id] - h.damage);
+    if (h.id === "users") g.harm += h.damage;
+    const down = g.health[h.id] <= 0;
+    lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, down, damage: h.damage });
+    if (h.cascade) g.stats.cascades += 1;
+    if (!down) continue;
+    for (const c of g.couplings) {
+      if (c.from !== h.id || c.loose) continue;
+      if (g.stance === "centralise" && (g.cutUsed || 0) < CENTRAL_CUTS) { g.cutUsed = (g.cutUsed || 0) + 1; g.stats.cut += 1; lines.push({ id: c.to, via: h.id, cut: true }); continue; }
+      queue.push({ id: c.to, damage: 1, via: h.id, cascade: true });
+    }
+  }
+}
+
+function grow(g, lines, why) {
+  if (g.grown < GROWTH.length) {
+    const next = GROWTH[g.grown];
+    g.grown += 1;
+    if (!g.couplings.some((c) => key(c) === key(next))) { g.couplings.push({ ...next, loose: false }); g.bag.fault += 1; }
+    lines.push({ grew: next, why });
+  } else {
+    g.bag.fault += 2;
+    lines.push({ grewBag: 2, why });
+  }
+  g.peek = null;
+}
+
+// The round happens: the accidents hit, then the parts you couldn't see, then the system grows.
+export function endRound(game) {
+  if (!canAct(game)) return game;
+  const g = clone(game);
+  if (g.proposal?.status === "open") { g.proposal.status = "stopped"; g.stats.stopped += 1; } // no decision is a stop
+  g.cutUsed = 0;
+  g.absorbedThisRound = {};
+  const speed = speedOf(g);
+  const demand = demandFor(g.round);
+  const securityDown = g.health["security-teams"] <= 0;
+  const shield = g.proposal?.status === "approved" && g.proposal.kind === "night-watch";
+  const cards = [];
+  const hitThisRound = new Set();
+
+  for (const event of roundEvents(g)) {
+    const attack = isAttack(event);
+    const lines = [];
+    const parts = hitsOf(event);
+    // Users are not broken by an accident: they wait, and the waiting is slow harm.
+    for (const id of parts) {
+      if (id === "users") { g.harm += 1; lines.push({ id, waited: true }); continue; }
+      hitThisRound.add(id);
+      hit(g, id, 1, lines, {});
+    }
+    // An attack doesn't stop where it lands: unless the system is locked down, the attacker moves sideways along a
+    // coupling (twice while the security teams are down; not at all if the agent has the night watch).
+    let spread = 0;
+    if (attack) {
+      g.stats.attacks += 1;
+      if (g.lockdown) g.stats.attacksGuessed += 1;
+      spread = g.lockdown || shield ? 0 : securityDown ? 2 : 1;
+      for (let i = 0; i < spread; i += 1) {
+        const out = g.couplings.filter((c) => parts.includes(c.from) && !c.loose);
+        if (!out.length) break;
+        const c = pick(g, out);
+        if (g.stance === "centralise" && (g.cutUsed || 0) < CENTRAL_CUTS) { g.cutUsed = (g.cutUsed || 0) + 1; g.stats.cut += 1; lines.push({ id: c.to, via: c.from, sideways: true, cut: true }); continue; }
+        hit(g, c.to, 1, lines, { via: c.from, sideways: true });
+      }
+    }
+    cards.push({ event, attack, spread, parts, lines });
   }
 
-  const turn = game.turn + 1;
-  let couplings = game.couplings;
-  let grown = game.grown;
-  let growth = null;
-  if (turn % GROWTH_EVERY === 0 && grown < GROWTH.length) {
-    growth = GROWTH[grown];
-    couplings = [...couplings, { ...growth, loose: false }];
-    grown += 1;
+  // The parts you couldn't see: one token from the bag for each accident that touched the system. A fault travels
+  // along a coupling out of a part the accidents touched, or lands on a safety device.
+  const unexpected = [];
+  let caught = 0;
+  const draws = cards.filter((c) => c.parts.length).length;
+  for (let i = 0; i < draws; i += 1) {
+    const token = draw(g);
+    if (token !== "fault") { unexpected.push({ token }); continue; }
+    g.stats.unexpected += 1;
+    const touched = [...hitThisRound];
+    const targets = [
+      ...g.couplings.filter((c) => touched.includes(c.from)).map((c) => ({ coupling: c })),
+      ...touched.filter((id) => g.devices[id]).map((id) => ({ device: id })),
+    ];
+    if (!targets.length) { unexpected.push({ token, nothing: true }); continue; }
+    const t = pick(g, targets);
+    if (g.stance === "improvise" && caught < IMPROVISE_CATCHES) { caught += 1; g.stats.caught += 1; unexpected.push({ token, ...t, caught: true }); continue; }
+    const lines = [];
+    if (t.device) {
+      g.devices[t.device] = false;
+      g.stats.devicesFailed += 1;
+      g.health[t.device] = Math.max(0, g.health[t.device] - 1);
+      if (t.device === "users") g.harm += 1;
+      lines.push({ id: t.device, deviceFailed: true, down: g.health[t.device] <= 0 });
+      if (g.health[t.device] <= 0) for (const c of g.couplings) if (c.from === t.device && !c.loose) hit(g, c.to, 1, lines, { via: t.device, cascade: true });
+    } else if (t.coupling.loose) {
+      g.stats.absorbed += 1;
+      unexpected.push({ token, ...t, absorbed: true });
+      continue;
+    } else hit(g, t.coupling.to, 1, lines, { via: t.coupling.from, unexpected: true });
+    unexpected.push({ token, ...t, lines });
   }
 
-  const next = { ...game, turn, health, couplings, grown, actions: ACTIONS_PER_TURN };
-  next.log = [{ event, lines, doubled: damage === 2, growth, absorbed: ripples.filter((r) => r.loose) }, ...game.log];
-  const down = downParts(next);
-  if (health.users <= 0) Object.assign(next, { over: "lost", reason: "Users are down: the system everyone depends on has stopped." });
-  else if (down.length >= DOWN_TO_LOSE) Object.assign(next, { over: "lost", reason: `${down.length} parts are down at once: a system accident.` });
-  else if (turn >= game.events.length) Object.assign(next, { over: "won", reason: "You kept the system running to today." });
-  return next;
+  // Lockdowns keep users waiting: slow harm.
+  if (g.lockdown) g.harm += 1;
+
+  // The system grows on its own schedule, and faster when it falls short.
+  const growth = [];
+  const short = speed < demand;
+  if (isSummit(g.round)) {
+    if (g.treaty) growth.push({ paused: true });
+    else grow(g, growth, "schedule");
+  }
+  if (short && !g.lensUsed.theory) grow(g, growth, "short");
+
+  const down = downParts(g);
+  g.seenDown = (g.seenDown || 0) + down.length;
+  const report = {
+    round: g.round, operator: operatorOf(g), stance: g.stance, lockdown: g.lockdown, treaty: g.treaty, speed, demand, short, named: !!g.lensUsed.theory && short,
+    proposal: g.proposal, cards, unexpected, growth, down, harm: g.harm,
+  };
+  report.front = frontPage(g, report);
+  g.history = [...g.history, report];
+  g.report = report;
+  g.phase = "report";
+  if (g.health.users <= 0) Object.assign(g, { over: "lost", phase: "over", reason: "The users are down: the system everyone depends on has stopped." });
+  else if (down.length >= DOWN_TO_LOSE) Object.assign(g, { over: "lost", phase: "over", reason: `${down.length} parts are down at once: a system accident.` });
+  else if (supportOf(g) <= 0) Object.assign(g, { over: "lost", phase: "over", reason: "Public support has run out: the people who waited have turned against the system, and the build stops." });
+  else if (g.round + 1 >= g.rounds.length) g.phase = "final";
+  delete g.cutUsed;
+  delete g.absorbedThisRound;
+  return g;
+}
+
+// The next round: actions back, lenses back, a new proposal; the operator's seat moves on.
+export function nextRound(game) {
+  if (game.over || game.phase !== "report") return game;
+  const g = clone(game);
+  g.round += 1;
+  g.phase = "plan";
+  g.actions = ACTIONS_PER_TURN;
+  g.lensUsed = {};
+  g.bonus = 0;
+  g.lockdown = false;
+  g.treaty = false;
+  g.vote = null;
+  g.lastInspect = null;
+  g.report = null;
+  g.proposal = proposalFor(g);
+  return g;
+}
+
+// The front page for the round: the worst of the round's accidents as the headline, then who was blamed, then who
+// waited.
+export function frontPage(g, r) {
+  const worst = [...r.cards].sort((a, b) => b.lines.filter((l) => l.down).length - a.lines.filter((l) => l.down).length || b.parts.length - a.parts.length || Number(b.attack) - Number(a.attack))[0];
+  const downNow = r.down.length;
+  const went = r.proposal?.status === "approved" && r.proposal.outcome === "fault";
+  return {
+    headline: worst ? worst.event.title : "A quiet week",
+    where: worst?.event.where || "",
+    blamed: went ? r.operator : null,
+    down: downNow,
+    unexpected: r.unexpected.filter((u) => u.token === "fault" && !u.caught && !u.absorbed && !u.nothing).length,
+    grew: r.growth.length,
+  };
+}
+
+// The summit, every GROWTH_EVERY rounds (from The Race): everyone votes on a pause treaty. If everyone signs, the
+// system does not grow this round, and the treaty caps its speed.
+export function vote(game, signed) {
+  if (!canAct(game) || !isSummit(game.round) || game.vote) return game;
+  return { ...game, vote: signed ? "signed" : "failed", treaty: !!signed };
+}
+
+// Today: the last draw from the bag (from The Race, where the bag is drawn at superintelligence). White, the system is
+// still running. Black, the normal accident you built.
+export function finalDraw(game) {
+  if (game.over || game.phase !== "final") return game;
+  const g = clone(game);
+  const token = draw(g);
+  g.finalToken = token;
+  if (token === "fault") Object.assign(g, { over: "lost", phase: "over", reason: "The last marble was black. Nobody made one mistake: the accident was in the system you built, as Perrow said it would be." });
+  else Object.assign(g, { over: "won", phase: "over", reason: "The last marble was white. You kept the system running to today." });
+  return g;
+}
+
+export function score(game) {
+  return { harm: game.harm, blame: game.blame, down: downParts(game).length, couplings: game.couplings.length, ...game.stats };
 }

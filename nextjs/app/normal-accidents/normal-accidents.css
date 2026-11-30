@@ -64,3 +64,81 @@
 .na-about h2 { margin-top: 36px; }
 .na-about h3 { margin-top: 24px; }
 .na-list li { margin: 6px 0; line-height: 1.5; }
+
+/* Setup, the round's cards, the report */
+.na-how { max-width: 72ch; margin: 8px 0 8px; }
+.na-how ol { padding-left: 1.2em; display: grid; gap: 6px; line-height: 1.5; }
+.na-status .na-clear { color: var(--ok); }
+.na-status .na-fault { color: var(--pink); }
+.na-coupling.is-grown.is-tight .na-line { stroke: var(--cyan); }
+.na-device circle { fill: var(--cyan); stroke: var(--paper); stroke-width: 2; }
+.na-device text { fill: var(--paper); font-size: 16px; font-weight: 800; text-anchor: middle; }
+
+.na-setup { margin: 28px 0 48px; max-width: 980px; }
+.na-lenses { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 16px 0; }
+.na-lenses li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--wash); opacity: 0.6; }
+.na-lenses li.is-on { opacity: 1; border-color: var(--cyan); }
+.na-lenses label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.na-lens-name { font-weight: 800; font-size: 1.1rem; }
+.na-lens-power { margin: 8px 0 4px; }
+.na-piles span { display: block; margin-top: 4px; }
+.na-setup .na-button { max-width: 360px; }
+.na-button:disabled { opacity: 0.5; cursor: not-allowed; background: var(--line); color: var(--ink); }
+.na-button.is-quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+.na-button.is-quiet:hover:not(:disabled) { background: var(--hover); }
+.na-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.na-row .na-button { width: auto; flex: 1 1 auto; padding: 10px 12px; }
+
+.na-modes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.na-modes button, .na-stances button, .na-lens-buttons button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; text-align: left; }
+.na-modes button.is-on, .na-stances button.is-on, .na-lens-buttons button.is-on { border-color: var(--yellow); background: var(--hover); }
+.na-stances { display: grid; gap: 8px; }
+.na-stances button span, .na-lens-buttons button span { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+.na-lens-buttons { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.na-lens-buttons button { width: 100%; }
+.na-lens-buttons button.is-used { opacity: 0.45; cursor: default; }
+
+.na-alerts { padding-left: 1.2em; margin: 8px 0 12px; display: grid; gap: 6px; font-size: 0.92rem; }
+.na-toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; cursor: pointer; }
+.na-toggle input { margin-top: 4px; }
+.na-loop { border-top-color: var(--yellow); }
+.na-loop.is-done { opacity: 0.85; }
+.na-peek { font-weight: 700; margin: 8px 0; }
+.na-peek.fault { color: var(--pink); }
+.na-peek.clear { color: var(--ok); }
+.na-outcome p { margin: 6px 0; }
+.na-end .na-warn { color: var(--error); font-weight: 600; }
+.na-warn { color: var(--error); }
+.na-harm { color: var(--muted); }
+.na-sideways { color: var(--pink); }
+
+.na-front { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--paper); }
+.na-front h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; line-height: 1.2; margin: 8px 0 4px; }
+.na-masthead { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.1rem; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin: 0; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.na-masthead span { font-family: inherit; font-weight: 400; font-size: 0.8rem; color: var(--muted); align-self: end; }
+.na-front ul { padding-left: 1.1em; margin: 10px 0 0; display: grid; gap: 4px; font-size: 0.92rem; }
+
+.na-report { grid-column: 1 / -1; }
+.na-accs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.na-acc { border: 1px solid var(--line); border-top: 4px solid var(--cyan); border-radius: 12px; padding: 12px 14px; background: var(--wash); font-size: 0.92rem; }
+.na-acc.is-attack { border-top-color: var(--pink); }
+.na-acc h3 { font-size: 1rem; line-height: 1.3; margin: 6px 0 4px; }
+.na-acc-top { display: flex; justify-content: space-between; margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.na-tag { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan); }
+.na-tag.is-attack { color: var(--pink); }
+.na-acc-lines p { margin: 3px 0; }
+.na-bagdraw ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+.na-tally { padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.92rem; }
+
+/* The class screen */
+.na-screen-shell { padding: 20px 28px 40px; min-height: 100vh; background: var(--paper); }
+.na-screen-wait { max-width: 60ch; margin: 18vh auto; text-align: center; }
+.na-screen-head { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; }
+.na-screen-head h1 { color: var(--pink); margin: 0; font-size: 2rem; }
+.na-screen-head .na-status { font-size: 1.05rem; }
+.na-screen-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 24px; align-items: start; margin-top: 12px; }
+.na-screen .na-accs { margin-top: 20px; }
+.na-screen .na-front h2 { font-size: 1.8rem; }
+.na-summit { border-top-color: var(--ok); }
+.na-final { border-top-color: var(--yellow); margin-top: 12px; }
+@media (min-width: 901px) { .na-game > .na-board-wrap { position: sticky; top: 12px; } }

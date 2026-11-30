@@ -244,7 +244,7 @@ export default function Boardroom3D({ onEnd, resolved, setResolved, tutorial, on
     }
 
     const stop = startLoop(stage, step, draw, hudTick);
-    stage.renderer.domElement.focus();
+    stage.renderer.domElement.focus({ preventScroll: true });
     return () => { stop(); stopKeys(); stage.dispose(); };
   }, []);
 

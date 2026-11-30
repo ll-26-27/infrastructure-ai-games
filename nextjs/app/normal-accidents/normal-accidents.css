@@ -242,3 +242,7 @@
 .na-screen-what { margin: 0; color: var(--muted); font-size: 0.95rem; }
 .na-screen-now { margin: 4px 0 8px; flex-basis: 100%; font-size: 1.15rem; line-height: 1.45; color: var(--muted); }
 .na-screen-now strong { color: var(--ink); }
+
+/* The end bar's reminder that the agent's proposal is still waiting. */
+.na-open-proposal { font-size: 0.9rem; margin: 4px 0 8px; }
+.na-link-button { background: none; border: 0; padding: 0; color: var(--cyan); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }

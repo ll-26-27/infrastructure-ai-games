@@ -34,7 +34,7 @@ export default async function ManifestoPage() {
           {description && <p className="mf-lede">{description}</p>}
         </header>
         <article className="prose mf-body"><Markdown doc={{ content: body, dir: "manifesto" }} /></article>
-        <p className="mf-also">The long version, with the arguments and the evidence: <Link href="/essay">the essay</Link>.</p>
+        <p className="mf-also">Read the companion essay, <Link href="/essay">The winning line</Link>.</p>
       </main>
       <SiteFooter />
     </>

@@ -400,7 +400,9 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
-    renderer.domElement.focus();
+    // The page can still be scrolled to where "Walk in" was pressed: bring the whole hall into view, meters included.
+    el.closest(".bd-inside")?.scrollIntoView({ block: "start" });
+    renderer.domElement.focus({ preventScroll: true });
 
     return () => {
       cancelAnimationFrame(raf);

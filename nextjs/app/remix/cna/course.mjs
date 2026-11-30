@@ -24,6 +24,15 @@ const CLASS_CARDS = [
   ["lawsuit", "the lawsuit wildcard and the AI's scandal incident"],
 ];
 
+// The course database labels each week by its Monday in short ("Sept 21", "Nov 23"); the game writes it out in full.
+const MONTHS = { jan: "January", feb: "February", mar: "March", apr: "April", may: "May", jun: "June", jul: "July", aug: "August", sep: "September", sept: "September", oct: "October", nov: "November", dec: "December" };
+const COURSE_YEAR = 2026;
+export function weekOf(label) {
+  const m = /^([A-Za-z]+)\.?\s+(\d{1,2})$/.exec(String(label || "").trim());
+  const month = m && MONTHS[m[1].toLowerCase()];
+  return month ? `${month} ${Number(m[2])}, ${COURSE_YEAR}` : null;
+}
+
 export function courseNotes(shelves) {
   const byId = new Map(shelves.course.records.map((r) => [r.id, r]));
   const href = (r) => `/database/course/${r.category}#${r.id}`;
@@ -32,7 +41,7 @@ export function courseNotes(shelves) {
     const r = byId.get(id);
     if (!r) continue;
     const reading = readingId ? byId.get(readingId) : null;
-    course[id] = { id, title: r.title, description: r.description, href: href(r), week: r.week || reading?.week || null, reading: reading ? { title: reading.title, href: href(reading), week: reading.week } : null };
+    course[id] = { id, title: r.title, description: r.description, href: href(r), week: weekOf(r.week || reading?.week), reading: reading ? { title: reading.title, href: href(reading), week: weekOf(reading.week) } : null };
   }
   return course;
 }

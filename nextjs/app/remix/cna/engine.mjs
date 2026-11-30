@@ -38,6 +38,12 @@ export const RISK_PER_BLACK = 2; // every doom token added to any bag raises the
 export const PAUSE_YEARS = 3; // a pause treaty that holds this many years ends the game in a shared win
 export const SHORT_PAUSE = 2; // in a four-year game, two years of pause are enough
 export const pauseYearsFor = (years) => (years <= SHORT_YEARS ? SHORT_PAUSE : PAUSE_YEARS);
+// A pause called this year is voted on next year and wins at the end of its last year: so it is worth calling only
+// while enough years are left for it to hold. After that the card is not dealt, and the countries the game runs don't play it.
+export const pauseFits = (game) => game.year + (game.pauseYears || PAUSE_YEARS) <= game.last;
+const pauseText = (years) => `Propose a pause treaty. Next year opens with a vote, and the pause starts only if every country still in the race votes yes. While it holds, nobody's AI grows and safe tokens come easier. If it holds ${years}, everyone still standing shares the win.`;
+// A card's text in this game: the pause card says how many years this game's pause needs.
+export const cardText = (c, game) => (c.id === "pause" && game ? pauseText(`${game.pauseYears || PAUSE_YEARS} years`) : c.text);
 export const SECRET_COST = 18; // what a secret build costs, paid when its envelope opens
 export const TENSION_COOLS = 12; // world tension eases this much at the end of every year
 export const ALLIES_TO_WIN = 25; // a win on time needs at least this many allies
@@ -116,7 +122,7 @@ export const CARDS = [
   { id: "interpretability", kind: "reinforce", title: "Fund interpretability research", text: "Learn what your models are doing inside. Safety up, two safe tokens, the world's risk down.", fx: { safety: 14, ai: 2, econ: -3 }, bag: { white: 2 }, world: { risk: -5 }, from: [] },
   { id: "surveillance", kind: "reinforce", title: "Fund surveillance", text: "Watch the networks. Cybersecurity up. Democracies lose allies for it.", fx: { cyber: 12, allies: -4 }, world: {}, from: [] },
   { id: "mass", kind: "reinforce", title: "Mass autonomous surveillance", text: "Let AI watch everyone. Cybersecurity way up, safety and allies down, one doom token.", fx: { cyber: 20, safety: -6, allies: -10 }, bag: { black: 1 }, world: {}, from: [] },
-  { id: "pause", kind: "reinforce", title: "Call for a pause", race: true, text: `Propose a pause treaty. Next year opens with a vote, and the pause starts only if every country still in the race votes yes. While it holds, nobody's AI grows and safe tokens come easier. If it holds ${PAUSE_YEARS} years (2 in a four-year game), everyone still standing shares the win.`, fx: { allies: 3 }, world: { tension: -5 }, from: [["governments", "eu-ai-act"]] },
+  { id: "pause", kind: "reinforce", title: "Call for a pause", race: true, text: pauseText(`${PAUSE_YEARS} years (2 in a four-year game)`), fx: { allies: 3 }, world: { tension: -5 }, from: [["governments", "eu-ai-act"]] },
   { id: "wild", kind: "wild", title: "Wildcard", text: "Draw one of three face-down events. Half the deck helps you and half hurts you: a gamble.", from: [] },
   { id: "switch", kind: "develop", title: "Switch on superintelligence", race: true, special: true, text: "Your AI is at 100. Draw one token from your own bag. White: you win the game. Black: it does not do what anyone wanted, and everyone loses.", from: [["risks", "a-safety-incident"]] },
 ];
@@ -139,23 +145,25 @@ export const HAND = { attack: 2, develop: 2, reinforce: 2, wild: 1 };
 const FIXES = { safety: ["interpretability", "killswitch"], cyber: ["agency", "surveillance"], allies: ["regulation", "pause"], econ: ["invest"] };
 // Inspect their data centres is dealt only while a pause is on or about to be voted on: that is when there is
 // something to find.
-export function dealHand(p, pauseNear = false) {
+// Call for a pause is dealt only while a pause can still hold before the game ends (`pauseOk`).
+export function dealHand(p, pauseNear = false, pauseOk = true) {
   const hand = [];
   for (const [kind, n] of Object.entries(HAND)) {
-    const pool = CARDS.filter((c) => c.kind === kind && !c.special && (pauseNear || c.id !== "inspect")).map((c) => c.id);
+    const pool = CARDS.filter((c) => c.kind === kind && !c.special && (pauseNear || c.id !== "inspect") && (pauseOk || c.id !== "pause")).map((c) => c.id);
     hand.push(...shuffle(pool).slice(0, n));
   }
   const weakest = ["safety", "cyber", "allies", "econ"].sort((a, b) => p.bars[a] - p.bars[b])[0];
-  if (!hand.some((id) => FIXES[weakest].includes(id))) {
-    const fix = FIXES[weakest][Math.floor(Math.random() * FIXES[weakest].length)];
+  const fixes = FIXES[weakest].filter((id) => pauseOk || id !== "pause");
+  if (!hand.some((id) => fixes.includes(id))) {
+    const fix = fixes[Math.floor(Math.random() * fixes.length)];
     const kind = card(fix).kind;
     const at = hand.findIndex((id) => card(id).kind === kind);
     hand[at] = fix;
   }
   return hand;
 }
-function dealHands(players, pauseNear = false) {
-  return Object.fromEntries(players.filter((p) => p.human && !p.out).map((p) => [p.id, dealHand(p, pauseNear)]));
+function dealHands(players, pauseNear = false, pauseOk = true) {
+  return Object.fromEntries(players.filter((p) => p.human && !p.out).map((p) => [p.id, dealHand(p, pauseNear, pauseOk)]));
 }
 
 // The wildcard deck, face down. Half help the country that draws them and half hurt it, so a wildcard is a gamble.
@@ -276,7 +284,7 @@ export function newGame(setup, data = {}) {
   const years = LENGTHS.includes(setup.years) ? setup.years : YEARS;
   // What each coupling runs through, read from its record by the page (so a corrected record corrects the game).
   const through = data.couplings || {};
-  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, through, world: { risk: 15, tension: 20 }, history: [], pauseYears: pauseYearsFor(years), wilds: dealWilds(players, real), hands: dealHands(players), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
+  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, through, world: { risk: 15, tension: 20 }, history: [], pauseYears: pauseYearsFor(years), wilds: dealWilds(players, real), hands: dealHands(players, false, FIRST_YEAR + pauseYearsFor(years) <= FIRST_YEAR + years - 1), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
 }
 
 function applySystemStart(p) {
@@ -309,12 +317,13 @@ export function playable(game, p) {
 
 // ------------------------------------------------------------------------------------------------- the pause vote
 
-// How a country the game runs votes on a pause: yes when the world is risky or it is behind; the leader rarely agrees.
+// How a country the game runs votes on a pause: yes when the world is risky or it is behind; the leader, and anyone
+// within 5 AI of it, rarely agrees (so a table that cooperates from the first year still has to win the leaders over).
 export function npcVote(game, p) {
   const left = alive(game);
   const top = Math.max(...left.map((q) => q.bars.ai));
   let score = VOTE_LEAN + game.world.risk / 100 + (p.bars.ai < top - 8 ? 0.35 : 0) + (p.system === "democratic" ? 0.15 : 0) + (odds(p) < 0.4 ? 0.1 : 0);
-  if (p.bars.ai === top) score -= 0.2;
+  if (p.bars.ai >= top - 5) score -= 0.3; // the leader, or one close behind it, has the most to lose by stopping
   if (p.bars.ai >= 85) score -= 0.4;
   return score + Math.random() * 0.35 > 0.6;
 }
@@ -380,7 +389,7 @@ export function npcChoice(game, p) {
   for (const [k, w] of kinds) { if ((r -= w) <= 0) { kind = k; break; } }
   if (kind === "wild") return choose("wild", null, pick(game.wilds[p.id]));
   let options = CARDS.filter((x) => x.kind === kind && x.id !== "wild" && !x.special && x.id !== "inspect"); // inspections happen during a pause (above)
-  if (game.world.risk < 30 || game.vote?.year === game.year) options = options.filter((x) => x.id !== "pause");
+  if (game.world.risk < 30 || game.vote?.year === game.year || !pauseFits(game)) options = options.filter((x) => x.id !== "pause");
   const chosen = pick(options);
   if (chosen.target) {
     if (!rivals.length) return choose("invest");
@@ -646,7 +655,7 @@ export function resolveYear(game, choices) {
     if (g.pause.years < (g.pauseYears || PAUSE_YEARS)) say(`The pause holds: ${g.pause.years} of ${g.pauseYears || PAUSE_YEARS} years.`, "reinforce");
     ev({ type: "holds", years: g.pause.years });
   }
-  if (pauseCalled && !g.pause) { g.vote = { year: g.year + 1, called: plays.filter((x) => x.card === "pause").map((x) => x.who) }; say("A pause has been called: next year opens with a vote.", "reinforce"); ev({ type: "called", who: g.vote.called }); }
+  if (pauseCalled && !g.pause && pauseFits(g)) { g.vote = { year: g.year + 1, called: plays.filter((x) => x.card === "pause").map((x) => x.who) }; say("A pause has been called: next year opens with a vote.", "reinforce"); ev({ type: "called", who: g.vote.called }); }
 
   // Who is out.
   for (const p of playing) {
@@ -666,7 +675,7 @@ export function resolveYear(game, choices) {
   const entry = { year: g.year, plays, log, aiAt: g.aiAt, events, before, after, worldBefore, world: { ...g.world }, ranksBefore, ranks, power: Object.fromEntries(g.players.map((p) => [p.id, power(p)])), pause: g.pause ? { ...g.pause } : null, ended: g.ended };
   entry.news = writeNews(g, entry);
   g.history.push(entry);
-  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players, g.real); g.hands = dealHands(g.players, !!(g.pause || g.vote)); }
+  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players, g.real); g.hands = dealHands(g.players, !!(g.pause || g.vote), pauseFits(g)); }
   return g;
 }
 

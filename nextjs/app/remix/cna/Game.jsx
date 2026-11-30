@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BARS, COUNTRIES, FIRST_YEAR, HAND, KINDS, LENGTHS, MAX_COUNTRIES, PAUSE_YEARS, alive, minutesPerYear, yearsFor, card, cardFx, countryOf, holdVote, newGame, npcChoice, odds, playable, resolveYear } from "./engine.mjs";
+import { BARS, COUNTRIES, FIRST_YEAR, HAND, KINDS, LENGTHS, MAX_COUNTRIES, PAUSE_YEARS, alive, cardText, minutesPerYear, yearsFor, card, cardFx, countryOf, holdVote, newGame, npcChoice, odds, playable, resolveYear } from "./engine.mjs";
 import { Bag, Ending, FrontPage, Morning, Night, Players, Ranking, Topline, VoteResult, WorldMap, colorsFor } from "./Board.jsx";
 import { Avatar, Face, FaceMaker } from "./Face.jsx";
 import Intro from "./Intro.jsx";
@@ -58,9 +58,12 @@ export default function Game({ data = {} }) {
   }, [phase, turn, covered, game?.year]);
 
   const humansNow = game ? game.players.filter((p) => p.human && !p.out && !p.stunned) : [];
+  // The laptop goes round every leader still in the race, including one who has lost this year's turn: they get their
+  // own cover and are told why, rather than being skipped without a word.
+  const seatsNow = game ? game.players.filter((p) => p.human && !p.out) : [];
   useEffect(() => {
     const shown = phase === "night" && before ? before : game;
-    broadcast({ phase, game: shown, waiting: { locked: Object.keys(choices).length, total: humansNow.length, next: phase === "choose" ? humansNow[turn]?.id : null } });
+    broadcast({ phase, game: shown, waiting: { locked: humansNow.filter((p) => choices[p.id]).length, total: humansNow.length, next: phase === "choose" && seatsNow[turn] && !seatsNow[turn].stunned ? seatsNow[turn].id : null } });
   }, [phase, game, before, choices, turn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A year opens with a vote when a pause was called. With no people left to vote, the game votes for everyone.
@@ -75,7 +78,7 @@ export default function Game({ data = {} }) {
   const resolve = (next) => { setBefore(game); setGame(resolveYear(game, next)); setChoices({}); setPhase("night"); };
 
   // If no person can play this year (all out or losing a turn), the countries the game runs play on.
-  const nobody = phase === "choose" && game && !game.ended && !mustVote && humansNow.length === 0;
+  const nobody = phase === "choose" && game && !game.ended && !mustVote && seatsNow.length === 0;
   useEffect(() => {
     if (!nobody) return;
     const t = setTimeout(() => {
@@ -112,7 +115,7 @@ export default function Game({ data = {} }) {
     );
   }
 
-  const humans = humansNow;
+  const seats = seatsNow;
   const night = phase === "night";
   const view = night && before ? before : game; // what the bars, map and ranking show
   const colorOf = colorsFor(game);
@@ -120,8 +123,8 @@ export default function Game({ data = {} }) {
   const showing = phase === "morning" || phase === "reveal" || phase === "ended";
 
   const submit = (choice) => {
-    const next = { ...choices, [humans[turn].id]: choice };
-    if (turn + 1 < humans.length) { setChoices(next); setTurn(turn + 1); setCovered(true); return; }
+    const next = choice ? { ...choices, [seats[turn].id]: choice } : { ...choices };
+    if (turn + 1 < seats.length) { setChoices(next); setTurn(turn + 1); setCovered(true); return; }
     for (const p of alive(game)) if (!p.human && !p.stunned) next[p.id] = npcChoice(game, p);
     for (const p of alive(game)) if (p.stunned && p.offer && !p.human) next[p.id] = { deal: npcChoice(game, p).deal };
     resolve(next);
@@ -153,10 +156,12 @@ export default function Game({ data = {} }) {
         </>
       )}
 
-      {phase === "choose" && !mustVote && humans.length > 0 && (
+      {phase === "choose" && !mustVote && seats[turn] && (
         covered
-          ? <div className="cx-cover"><p>Pass the laptop to</p><div className="cx-cover-face"><Avatar p={humans[turn]} size={96} /></div><h2>{who(humans[turn])}</h2><p className="cx-muted">Everyone else looks away, or at the class screen if there is one. Cards are chosen in secret, and all are revealed at once, in the morning.</p><button className="cx-btn" onClick={() => setCovered(false)}>I&apos;m {humans[turn].leader || humans[turn].country}: show my hand</button></div>
-          : <Hand key={`${game.year}-${humans[turn].id}`} game={game} me={humans[turn]} onPlay={submit} words={data.words || []} />
+          ? <div className="cx-cover"><p>Pass the laptop to</p><div className="cx-cover-face"><Avatar p={seats[turn]} size={96} /></div><h2>{who(seats[turn])}</h2><p className="cx-muted">Everyone else looks away, or at the class screen if there is one. Cards are chosen in secret, and all are revealed at once, in the morning.</p><button className="cx-btn" onClick={() => setCovered(false)}>I&apos;m {seats[turn].leader || seats[turn].country}: {seats[turn].stunned ? "show my year" : "show my hand"}</button></div>
+          : seats[turn].stunned
+            ? <LostTurn key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onDone={submit} />
+            : <Hand key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onPlay={submit} words={data.words || []} />
       )}
 
       {night && <Night year={view.year} onDone={() => setPhase("morning")} />}
@@ -197,18 +202,22 @@ const SYSTEM_LINE = {
 };
 
 // Where a country starts, and the first reason the database gives for it.
-function StartLine({ country, about }) {
+// The starting bars as the game will deal them: the country's own, with its political system's change applied
+// (as applySystemStart does in the engine).
+const SYSTEM_START = { democratic: { allies: 5, safety: 5 }, authoritarian: { cyber: 8, allies: -5 } };
+function StartLine({ country, about, system }) {
   const why = about?.why?.[0];
+  const start = (key) => Math.max(0, Math.min(100, country.start[key] + (SYSTEM_START[system]?.[key] || 0)));
   return (
     <div className="cx-small cx-muted cx-about">
-      <span className="cx-startbars">{BARS.map((b) => <i key={b.key} className={why?.bars.includes(b.key) ? "is-why" : ""}>{b.short} {country.start[b.key]}</i>)}</span>
+      <span className="cx-startbars">{BARS.map((b) => <i key={b.key} className={why?.bars.includes(b.key) ? "is-why" : ""}>{b.short} {start(b.key)}</i>)}</span>
       {why && <span>{why.text}{why.links.length ? ": " : "."}{why.links.slice(0, 2).map((l, j) => <span key={l.href}>{j ? ", " : ""}<a href={l.href} target="_blank" rel="noreferrer">{l.title}</a></span>)}{why.links.length > 2 ? " and more" : ""}{why.links.length ? "." : ""}</span>}
     </div>
   );
 }
 
 function Setup({ onStart, info }) {
-  const [count, setCount] = useState(2);
+  const [count, setCount] = useState(3); // a table in class is three to five; three picks the four-year game
   const [chosenYears, setYears] = useState(null); // null: follow the table (4 years for three to five people, 6 for fewer)
   const [editing, setEditing] = useState(null);
   const [humans, setHumans] = useState(START_COUNTRIES.map(([country, system], i) => ({ country, system, face: START_FACES[i], name: "" })));
@@ -235,6 +244,10 @@ function Setup({ onStart, info }) {
           <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· about {Math.round(n * perYear)} min</small></button>)}</div>
           <p className="cx-muted cx-small">About {perYear} minutes a year for {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}: each person takes about 45 seconds to choose, and the morning and the paper about a minute.{chosenYears === null ? ` ${years} years suits ${count >= 3 ? "three to five" : "one or two"} people.` : ""}</p>
         </div>
+        <div className="cx-field cx-quickstart"><span>Ready?</span>
+          <button className="cx-btn cx-start" disabled={!ok} onClick={() => onStart({ humans: playing, rivals: npcIds, years })}>Start in {FIRST_YEAR} →</button>
+          <p className="cx-muted cx-small">With {playing.map((h) => countryOf(h.country).name).join(", ")} as set below. Change a leader&apos;s face, name, country or system first if you like.</p>
+        </div>
       </section>
 
       <div className="cx-leaders">
@@ -252,7 +265,7 @@ function Setup({ onStart, info }) {
               <select value={h.country} aria-label={`Leader ${i + 1}: country`} onChange={(e) => set(i, { country: e.target.value, system: countryOf(e.target.value).system })}>
                 {COUNTRIES.map((c) => <option key={c.id} value={c.id} disabled={playing.some((o, j) => j !== i && o.country === c.id)}>{c.name}</option>)}
               </select>
-              <StartLine country={countryOf(h.country)} about={about} />
+              <StartLine country={countryOf(h.country)} about={about} system={h.system} />
               <div className="cx-seg cx-seg-small">
                 <button className={h.system === "democratic" ? "is-on" : ""} onClick={() => set(i, { system: "democratic" })}>Democratic</button>
                 <button className={h.system === "authoritarian" ? "is-on" : ""} onClick={() => set(i, { system: "authoritarian" })}>Authoritarian</button>
@@ -283,6 +296,39 @@ function Setup({ onStart, info }) {
         <span className="cx-small cx-muted">Put the class screen on the projector: it follows the game and never shows anyone&apos;s cards.</span>
       </div>
     </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------- a lost turn
+
+// What put a leader out of action last year, from last year's events.
+const KNOCKED = {
+  hack: (by) => `${by} hacked you`,
+  attack: (by) => `${by} attacked you`,
+  laws: (by) => `${by} sent lethal autonomous weapons against you`,
+  assassinate: (by) => `${by} had your leader assassinated`,
+};
+function LostTurn({ game, me, onDone }) {
+  const last = game.history[game.history.length - 1];
+  const name = (id) => game.players.find((p) => p.id === id)?.name;
+  const hit = (last?.events || []).filter((e) => e.target === me.id && e.ok && KNOCKED[e.type]);
+  const why = hit.length ? `In ${last.year}, ${hit.map((e) => KNOCKED[e.type](name(e.who))).join(", and ")}.` : "";
+  return (
+    <section className="cx-hand cx-lost">
+      <header>
+        <p className="eyebrow">{game.year} · {who(me)}</p>
+        <h2>You lose this year&apos;s turn</h2>
+        <p>{why} You are still recovering: no card this year. Your bars carry on as they are, and next year you play again.</p>
+      </header>
+      {me.offer
+        ? (
+          <>
+            <p className="cx-muted">The AI made you an offer last year, and it is still on the table: take 10 AI and 2 doom tokens, or refuse.</p>
+            <div className="cx-actions"><button className="cx-btn" onClick={() => onDone({ deal: true })}>Take the AI&apos;s deal</button> <button className="cx-btn is-ghost" onClick={() => onDone({ deal: false })}>Refuse it</button></div>
+          </>
+        )
+        : <div className="cx-actions"><button className="cx-btn" onClick={() => onDone(null)}>OK, pass the laptop on</button></div>}
+    </section>
   );
 }
 
@@ -370,14 +416,14 @@ function Hand({ game, me, onPlay, words = [] }) {
               : (x.fx || x.bag) && x.id !== "pause" ? <Effects fx={cardFx(x, me.system)} world={x.world} bag={x.bag} paused={!!game.pause} /> : <span className="cx-line">{firstSentence(x.text)}</span>}
             {game.pause && x.breaks && <span className="cx-breaks">breaks the pause</span>}
             {x.id === "secret" && <span className="cx-line">In secret: +8 AI, and −18 economy when it opens.</span>}
-            {wordFor(x.id) && <span className="cx-word">your card: {wordFor(x.id).text}</span>}
+            {wordFor(x.id) && <span className="cx-word" title="One of the cards the class wrote on September 28, in the card index">a card your class wrote: {wordFor(x.id).text}</span>}
           </button>
         ))}
       </div>
 
       {c && (
         <div ref={panel} className={`cx-chosen k-${c.special ? "develop" : c.kind}`}>
-          <p><b>{c.title}.</b> {c.text}</p>
+          <p><b>{c.title}.</b> {cardText(c, game)}</p>
           {c.target && <div className="cx-chips">{rivals.map((r) => <button key={r.id} className={target === r.id ? "is-on" : ""} onClick={() => setTarget(r.id)}><Avatar p={r} size={16} /> {r.name} <small>AI {r.bars.ai} · cyber {r.bars.cyber}</small></button>)}</div>}
           {c.kind === "wild" && (
             <div className="cx-faces">{game.wilds[me.id].map((id, i) => (

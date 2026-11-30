@@ -135,6 +135,8 @@
 .cx-ending { padding: 30px 26px; border: 2px solid var(--ok); border-radius: 16px; background: var(--wash); }
 .cx-ending.is-all-lose { border-color: #ff5a4f; }
 .cx-ending h2 { margin: 6px 0 8px; font-size: 34px; letter-spacing: -.04em; }
+.cx-bags-open { margin-top: 16px; }
+.cx-bags-open ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .cx-ending p { margin: 0 0 10px; font-size: 17px; }
 .cx-winners { display: flex; flex-wrap: wrap; gap: 8px; }
 .cx-winners span { padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 20%, transparent); font-weight: 700; }
@@ -446,3 +448,9 @@
 .cx-confirm { color: var(--ink); }
 
 .cx-note { max-width: 860px; color: var(--muted); }
+/* Start near the top of the setup as well as at the bottom, so a table that keeps the defaults needn't scroll. */
+.cx-setup-row .cx-field:nth-child(2) { flex: 1 1 380px; min-width: 0; }
+.cx-quickstart { flex: 0 1 250px; align-content: start; }
+.cx-quickstart .cx-start { justify-self: start; }
+.cx-setup-row { align-items: flex-start; }
+.cx-setup-row .cx-field { align-content: start; }

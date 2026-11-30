@@ -18,6 +18,8 @@ const any = (list) => list[Math.floor(Math.random() * list.length)];
 const THE = new Set(["United States", "European Union", "United Kingdom", "UAE"]);
 const named = (p) => (THE.has(p.country) ? `the ${p.country}` : p.country);
 const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+// Every sentence starts with a capital, including one that starts with a country's name ("the United States").
+const sentences = (text) => cap(text).replace(/([.!?]["”’)]?\s+)([a-z])/g, (m, end, ch) => end + ch.toUpperCase());
 const poss = (name) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
 // Each country keeps the same cast all game: a leader, a top tech CEO, a lab and a general.
@@ -66,7 +68,7 @@ export function writeNews(g, entry) {
   const P = (id) => g.players.find((p) => p.id === id);
   const stories = [];
   const brief = [];
-  const add = (weight, kicker, title, body, tone = "") => { const s = { weight, kicker, title: cap(title), body: body.charAt(0).toUpperCase() + body.slice(1), tone }; stories.push(s); return s; };
+  const add = (weight, kicker, title, body, tone = "") => { const s = { weight, kicker, title: cap(title), body: sentences(body), tone }; stories.push(s); return s; };
 
   for (const e of entry.events) {
     if (typeof e.who !== "string") continue; // the world's own news (the pause) comes below
@@ -85,7 +87,7 @@ export function writeNews(g, entry) {
     }
     if (e.type === "cascade") {
       const to = e.to.map((id) => named(P(id)));
-      const story = add(5, "Knock-on", `${cap(n)}'s trouble spreads along ${e.what}`, `What broke in ${n} didn't stay there. Through ${e.what}, it reaches ${to.join(", ")}. "Tightly coupled," say the engineers, as if that helps.`, "bad");
+      const story = add(5, "Knock-on", `${poss(cap(n))} trouble spreads along ${e.what}`, `What broke in ${n} didn't stay there. Through ${e.what}, it reaches ${to.join(", ")}. "Tightly coupled," say the engineers, as if that helps.`, "bad");
       const via = g.through?.[e.who];
       if (via) { story.body += ` The coupling, from the database: ${via.description}`; story.cite = { title: via.title, when: "the record", href: via.href }; }
     }
@@ -175,7 +177,7 @@ export function writeNews(g, entry) {
       if (e.passed) add(12, "Pause", "The world agrees to pause", "Every country still in the race votes yes. The labs go quiet, the inspectors go out, and everyone waits to see who blinks first.", "good");
       else add(8, "Pause", "The pause vote fails", `${e.no.map((id) => named(P(id))).join(" and ")} ${e.no.length === 1 ? "votes" : "vote"} no. The race goes on.`, "bad");
     }
-    if (e.type === "holds") add(6, "Pause", `The pause holds: year ${e.years}`, `No new models anywhere. ${e.years === (g.pauseYears || 3) - 1 ? "One more year and everyone shares the win." : "Diplomats are cautiously optimistic."}`, "good");
+    if (e.type === "holds" && !entry.ended) add(6, "Pause", `The pause holds: year ${e.years}`, `No new models anywhere. ${e.years === (g.pauseYears || 3) - 1 ? "One more year and everyone shares the win." : "Diplomats are cautiously optimistic."}`, "good");
     if (e.type === "called") brief.push(`A pause has been called. Next year opens with a vote, and it needs every yes.`);
   }
 
@@ -191,5 +193,5 @@ export function writeNews(g, entry) {
   stories.sort((a, b) => b.weight - a.weight);
   const quiet = { kicker: "A quiet year", title: "Everyone builds, nobody shoots", body: "Countries spent the year on labs, laws and data centres. Analysts expect it not to last.", tone: "" };
   const [lead = quiet, ...rest] = stories;
-  return { paper: "The Daily Compute", edition: entry.year - 2026, lead, stories: rest.slice(0, 5), brief: brief.map(cap) };
+  return { paper: "The Daily Compute", edition: entry.year - 2026, lead, stories: rest.slice(0, 5), brief: brief.map(sentences) };
 }

@@ -26,7 +26,7 @@ const mechanics = [
   ["Roll / Spin and Move", "Every year the AI rolls a die to see where it stops."],
   ["Voting", "A pause starts only if every country still in the race votes yes."],
   ["Bluffing", "Building in secret looks like an ordinary investment to everyone else, so an inspection is a guess."],
-  ["Take That", "Backing a protest at a rival's data-centre site stops their build if they build that year."],
+  ["Take That", "Backing a protest at a rival's data-centre site stops their build if they build this year or next."],
   ["Cooperative Play", "A pause that holds three years (two in a four-year game) is a win for everyone still standing."],
   ["Time Track", "Four, six, eight or ten years from 2027; if nobody switches it on, the last year decides."],
   ["Player Elimination", "Any one of four bars at zero and your country is out."],
@@ -126,7 +126,7 @@ export default async function CnaCombined() {
             </div>
             <div className="cx-from-game">
               <h3>From Break the data centre</h3>
-              <p><b>Public support against a build.</b> In that game a campaign races the building of a data centre: public support at 100 and the build is stopped. Here it is the card <i>Back the protest at their data-centre site</i>: if the country you target builds that year, the protest wins, and they pay for a building they don&apos;t get. It comes from the database&apos;s <Link href={recordHref(["people", "local-communities"])}>communities near data centres</Link> and <Link href={recordHref(["people", "data-center-watch"])}>Data Center Watch</Link>. Mechanic: <Link href="/mechanics#take-that">Take That</Link>.</p>
+              <p><b>Public support against a build.</b> In that game a campaign races the building of a data centre: public support at 100 and the build is stopped. Here it is the card <i>Back the protest at their data-centre site</i>: if the country you target builds this year or next (data centres, a space data centre, or a rush to AGI), the protest wins: they pay for the build and get no AI. If they aren&apos;t building yet, the campaign costs them 3 allies now and waits for their next build. It comes from the database&apos;s <Link href={recordHref(["people", "local-communities"])}>communities near data centres</Link> and <Link href={recordHref(["people", "data-center-watch"])}>Data Center Watch</Link>. Mechanic: <Link href="/mechanics#take-that">Take That</Link>.</p>
             </div>
             <div className="cx-from-game">
               <h3>From Normal Accidents (<Link href="/normal-accidents">/normal-accidents</Link>)</h3>

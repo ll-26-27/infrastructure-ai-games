@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CHANNEL } from "../Game.jsx";
 import { Ending, FrontPage, Morning, Night, Players, Ranking, Topline, VoteResult, WorldMap, colorsFor } from "../Board.jsx";
 import { Avatar } from "../Face.jsx";
+import { PAUSE_YEARS } from "../engine.mjs";
 
 export default function Screen({ course }) {
   const [state, setState] = useState(null);
@@ -43,7 +44,7 @@ export default function Screen({ course }) {
         <div className="cx-choosing">
           <p className="eyebrow">{game.year}</p>
           <h2>A vote on a pause</h2>
-          <p>Every country still in the race votes at once, and the pause starts only if every vote is yes. While it holds, nobody&apos;s AI grows. If it holds three years, everyone still standing shares the win.</p>
+          <p>Every country still in the race votes at once, and the pause starts only if every vote is yes. While it holds, nobody&apos;s AI grows. If it holds {game.pauseYears || PAUSE_YEARS} years, everyone still standing shares the win.</p>
         </div>
       )}
       {state.phase === "voted" && game.vote?.result && <VoteResult game={game} colorOf={colorOf} />}

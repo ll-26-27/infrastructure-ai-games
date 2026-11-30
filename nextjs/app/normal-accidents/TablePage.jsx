@@ -22,7 +22,7 @@ const MECHANICS = [
   ["Spinning Plates", "every part wears down, and the one you neglect is the one that fails"],
   ["Changing / Dynamic Board", `the system grows a new tight coupling every ${GROWTH_EVERY} rounds, and whenever it falls short of speed`],
   ["Multiple Loss Conditions", `you lose if the users go down, if ${DOWN_TO_LOSE} parts are down at once, if public support runs out, or if the last marble is black`],
-  ["Deadline", "you win by getting the system to today"],
+  ["Deadline", "you win by getting the system to today, or to the round where you call time"],
 ];
 
 export default async function TablePage() {
@@ -35,20 +35,16 @@ export default async function TablePage() {
       <SiteHeader current="normal-accidents" />
       <main id="main" className="home-shell na-shell">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span>Normal Accidents</span></nav>
-        <Table parts={d.parts} events={d.events} lenses={d.lenses} proposals={d.proposals} intro={(
+        <Table parts={d.parts} events={d.events} lenses={d.lenses} proposals={d.proposals} links={d.links} intro={(
           <>
             <header className="home-heading na-heading">
-              <p className="eyebrow">The course&apos;s own game, with all three groups&apos; games inside it · cooperative · 3 to 5 players · about 17 minutes, or 25 for the full game</p>
+              <p className="eyebrow">The course&apos;s own game · cooperative · 3 to 5 players on one laptop · 20 to 30 minutes</p>
               <h1>Normal Accidents</h1>
-              <p className="na-lede">You run the system that runs AI, from the gas plants to the users, through {d.events.length} real accidents from {dateRange(d.events)}, four a round. Charles Perrow&apos;s claim is that in a system like this, accidents are normal. Can you get it to today?</p>
+              <p className="na-lede">Together you run the system that runs AI, from gas plants to users, while this autumn&apos;s real accidents hit it. Perrow says such accidents are normal. Get it to today.</p>
             </header>
+            <p className="na-yours"><strong>Your three games are inside it:</strong> the CNA game&apos;s front page, The Race&apos;s bag and summit, Break the data centre&apos;s build against support. <a href="#from-your-games">What came from each</a>.</p>
             <section className="na-how" aria-label="How to play">
-              <h2>How to play</h2>
-              <ol>
-                <li>Each round, four real alerts come in. Repair the parts they touch, then let the accidents happen.</li>
-                <li>A new piece arrives in each of the first rounds, from the course or from one of your three games: <strong>the CNA game</strong>, <strong>The Race</strong> and <strong>Break the data centre</strong>. <a href="#from-your-games">Which piece came from which game</a>.</li>
-                <li>Get the system to today, then draw one last marble. White, you win.</li>
-              </ol>
+              <p>Repair what the alerts touch, then let the accidents happen. New pieces arrive as you play. A white marble at the end, and you win.</p>
             </section>
           </>
         )} />
@@ -67,11 +63,11 @@ export default async function TablePage() {
             <li><strong>Safety devices.</strong> {DEVICE_COST} actions. A device absorbs the first hit on its part each round. It also puts a black marble in the bag, and when a black marble lands on it, it fails and its part takes the hit.</li>
             <li><strong>Central control or improvising.</strong> Central control cuts the first {CENTRAL_CUTS} failures a round that travel along a coupling, but a black marble does {CENTRAL_UNPLANNED} damage. Improvising catches every black marble, but nobody cuts the failures that travel, and it costs {IMPROVISE_SPEED} speed.</li>
             <li><strong>Speed.</strong> The system makes {BASE_SPEED}, minus 1 for each loose coupling, each part that is down, each lockdown and a proposal not approved; minus {IMPROVISE_SPEED} while the operators improvise and {TREATY_SPEED} under a treaty. It is asked for 3, then more as the weeks go on. If it falls short, the system grows. It also grows every {GROWTH_EVERY} rounds, whatever you do, unless you sign a treaty.</li>
-            <li><strong>The human in the loop.</strong> Each round the agent proposes one thing. Approving draws the next marble from the bag; a black one means its risk happens as well as its benefit, and the operator is blamed. Checking first costs 1 action and shows you that marble. A proposal not approved costs 1 speed.</li>
+            <li><strong>The human in the loop.</strong> Each round the agent proposes one thing. Approving draws the next marble from the bag; a black one means its risk happens as well as its benefit, and the operator is blamed. Checking first costs 1 action (nothing, if the next marble is already known) and shows you that marble; stop the proposal after seeing a black one, and it goes back in the bag. A proposal not approved costs 1 speed. <strong>Approval fatigue:</strong> approve three rounds running, and the next proposal goes through unless someone stops it.</li>
             <li><strong>Summits.</strong> Every {GROWTH_EVERY} rounds every seat answers. If everyone signs a pause treaty, the system doesn&apos;t grow, {TREATY_WHITE} white marbles go in the bag, and it costs {TREATY_SPEED} speed that round. If anyone holds out, the system grows, and the table gets {HOLDOUT_ACTIONS} extra actions that round.</li>
             <li><strong>Public support</strong> starts at 100%. It falls {SUPPORT_PER_HARM} for each point of slow harm, {SUPPORT_PER_BLAME} for each operator blamed on the front page, {SUPPORT_PER_DOWN} for each part seen to be down at the end of a round, and {BUILD_SUPPORT} each time the build adds to the system. <strong>The build</strong> is how much of the new wiring has gone in.</li>
             <li><strong>Lenses.</strong> All five are always in play; with fewer than five players, some of you hold two.</li>
-            <li><strong>Win</strong> by getting through every round ({SHORT} in the game, {rounds} in the full game) and drawing a white marble at the end. <strong>Lose</strong> if the users go down, if {DOWN_TO_LOSE} parts are down at once, if public support reaches 0, or if the last marble is black. However it ends, count the slow harm and see who was blamed.</li>
+            <li><strong>Win</strong> by getting through every round ({SHORT} in the game, {rounds} in the full game) and drawing a white marble at the end. <strong>Lose</strong> if the users go down, if {DOWN_TO_LOSE} parts are down at once, if public support reaches 0, or if the last marble is black. However it ends, count the slow harm and see who was blamed. Out of time? &quot;Last round&quot; at the top makes the round in play the last one.</li>
           </ul>
           </details>
 

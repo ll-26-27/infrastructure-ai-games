@@ -211,3 +211,22 @@
 .na-fold > summary { cursor: pointer; list-style: revert; }
 .na-fold > summary h2, .na-fold > summary h3 { display: inline; margin: 0; }
 .na-fold[open] > summary { margin-bottom: 12px; }
+
+/* Break the data centre's two bars, facing each other: the build from the left, public support from the right. */
+.na-vs { margin: 0 0 12px; }
+.na-vs-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 6px; font-size: 0.95rem; color: var(--muted); }
+.na-vs-head strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.na-vs-head .na-warn strong { color: var(--error); }
+.na-vs-track { position: relative; height: 18px; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--wash); }
+.na-vs-build, .na-vs-support { position: absolute; top: 0; bottom: 0; transition: width 0.6s ease; }
+.na-vs-build { left: 0; background: var(--pink); }
+.na-vs-support { right: 0; background: var(--ok); }
+.na-vs .na-meta { margin: 6px 0 0; font-size: 0.82rem; }
+.na-vs.is-big .na-vs-head { font-size: 1.2rem; }
+.na-vs.is-big .na-vs-track { height: 28px; border-radius: 14px; }
+.na-questions li { margin-bottom: 6px; }
+.na-over h3 { margin: 16px 0 6px; font-size: 1rem; }
+.na-sides { margin: 8px 0 14px; padding-left: 20px; }
+.na-confirm { font-size: 0.9rem; color: var(--muted); }
+.na-pile { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
+.na-yours { max-width: 72ch; margin: 6px 0 4px; padding: 8px 12px; border-left: 3px solid var(--yellow); background: var(--wash); line-height: 1.5; }

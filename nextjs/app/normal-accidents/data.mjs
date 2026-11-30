@@ -23,7 +23,7 @@ export const COURSE_IDEAS = [
   ["moral-crumple-zone", "when an approved proposal goes wrong, the blame lands on the operator"],
   ["slow-violence", "what lands on the users is not a crash but waiting, counted as slow harm"],
   ["autonomous-technology", "the system grows new couplings on its own schedule"],
-  ["approval-fatigue", "the proposal comes every round, and approving is always the easy answer"],
+  ["approval-fatigue", "approve three rounds running, and the next proposal goes through unless someone stops it"],
 ];
 
 const world = (records, id) => records.get(id);
@@ -84,5 +84,9 @@ export async function loadGameData() {
   const folded = Object.entries(BELONGS_TO).map(([id, part]) => ({ id, part, title: records.get(id)?.title, href: worldHref(id) }));
   const risks = ["an-outage", "a-hack", "model-weights-leak", "a-safety-incident"].filter((id) => records.has(id)).map((id) => ({ id, title: records.get(id).title, href: worldHref(id) }));
 
-  return { parts, events, lenses, allPiles, proposals, ideas, folded, risks, cardCount: students.cards.length };
+  // Every course record the game uses, by id, for the debrief's questions.
+  const links = Object.fromEntries([...COURSE_IDEAS.map(([id]) => id), ...Object.values(PROPOSALS).map((p) => p.idea), ...LENSES.map((l) => l.idea)]
+    .map((id) => courseRef(id)).filter((r) => r.description).map((r) => [r.id, { title: r.title, href: r.href }]));
+
+  return { parts, events, lenses, allPiles, proposals, ideas, folded, risks, links, cardCount: students.cards.length };
 }

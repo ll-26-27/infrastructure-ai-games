@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Board, { Status, dateRange } from "../Board.jsx";
+import Board, { BuildSupport, Status, dateRange } from "../Board.jsx";
 import { AccidentCard, CHANNEL, Debrief, FrontPage, Marble, MarbleEffect, PIECES } from "../Table.jsx";
 import { PROPOSALS, has, hitsOf, isSummit, newPieces, operatorOf, roundEvents } from "../rules.mjs";
 
 // The class screen follows the game running in another window of the same browser, and shows what everyone may see.
-export default function Screen({ parts, lenses }) {
+export default function Screen({ parts, lenses, links = {} }) {
   const [state, setState] = useState(null);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function Screen({ parts, lenses }) {
         <header className="na-screen-head"><h1>Normal Accidents</h1><Status game={game} total={total} /></header>
         <div className="na-screen-grid">
           <Board game={game} parts={parts} justHit={justHit} />
-          <Debrief game={game} lensName={lensName} big />
+          <Debrief game={game} lensName={lensName} label={label} links={links} big />
         </div>
       </div>
     );
@@ -60,6 +60,7 @@ export default function Screen({ parts, lenses }) {
         <h1>Normal Accidents</h1>
         <span className="na-meta">Round {game.round + 1} of {total} · {dateRange(game.phase === "plan" ? evs : report?.cards.map((c) => c.event) || evs)}</span>
         <Status game={game} total={total} />
+        <BuildSupport game={game} big />
       </header>
       <div className="na-screen-grid">
         <Board game={game} parts={parts} justHit={justHit} />
@@ -96,7 +97,7 @@ export default function Screen({ parts, lenses }) {
               {allDrawn && <FrontPage report={{ ...report, dates: dateRange(report.cards.map((c) => c.event)) }} total={total} lensName={lensName} big />}
             </>
           )}
-          {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">Today · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
+          {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">{game.called ? `Time called in round ${game.called.round + 1} of ${game.called.of}` : "Today"} · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
         </div>
       </div>
       {report && allDrawn && <ol className="na-accs">{report.cards.map((c) => <AccidentCard key={c.event.id} card={c} label={label} />)}</ol>}

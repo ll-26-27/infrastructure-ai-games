@@ -22,7 +22,6 @@ export function Status({ game, total }) {
   const speed = speedOf(game);
   const demand = askedOf(game);
   const down = downParts(game).length;
-  const support = supportOf(game);
   return (
     <div className="na-status">
       {game.phase === "plan" && <span>Actions <strong>{game.actions}</strong></span>}
@@ -31,8 +30,24 @@ export function Status({ game, total }) {
       {has(game, "slack") && <span title="Each loose coupling costs 1 speed.">Slack <strong>{looseCount(game)}</strong></span>}
       {has(game, "inspect") && <span title="The bag (from The Race): a black marble is a hidden fault.">Bag <strong className="na-clear">{game.bag.clear}</strong> white · <strong className="na-fault">{game.bag.fault}</strong> black</span>}
       {has(game, "support") && <span title="What the users bore: every accident that reached them, and every lockdown.">Slow harm <strong>{game.harm}</strong></span>}
-      {has(game, "support") && <span title="The build (from Break the data centre): how much of the new wiring has gone in.">Build <strong>{buildOf(game)}%</strong></span>}
-      {has(game, "support") && <span className={support <= 30 ? "na-warn" : ""} title="Public support (from Break the data centre). At 0 you lose.">Public support <strong>{support}%</strong></span>}
+    </div>
+  );
+}
+
+// Break the data centre's two bars, facing each other: the build grows from the left, public support holds from the
+// right. At 0 support you lose.
+export function BuildSupport({ game, big = false }) {
+  if (!has(game, "support")) return null;
+  const build = buildOf(game);
+  const support = supportOf(game);
+  return (
+    <div className={`na-vs ${big ? "is-big" : ""}`} aria-label={`The build ${build}%, public support ${support}%`}>
+      <p className="na-vs-head"><span>The build <strong>{build}%</strong></span><span className="na-from">from Break the data centre</span><span className={support <= 30 ? "na-warn" : ""}>Public support <strong>{support}%</strong></span></p>
+      <div className="na-vs-track">
+        <span className="na-vs-build" style={{ width: `${build / 2}%` }} />
+        <span className="na-vs-support" style={{ width: `${support / 2}%` }} />
+      </div>
+      <p className="na-meta">Every new coupling the build wires in costs public support, and so does every hour users wait, every operator blamed, every part seen down. At 0 support, you lose.</p>
     </div>
   );
 }

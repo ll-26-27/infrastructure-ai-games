@@ -107,6 +107,7 @@ export const CENTRAL_CUTS = 3; // under central control, this many failures trav
 export const CENTRAL_UNPLANNED = 2; // ...but a hit nobody planned for (a black marble) does this much damage under central control
 export const IMPROVISE_CATCHES = 99; // when operators improvise, they catch every hit nobody planned for
 export const IMPROVISE_COUPLED = 1; // ...but a failure travelling along a coupling does this much damage while they improvise
+export const FATIGUE_RUN = 3; // approval fatigue: approve this many rounds running, and the next proposal goes through unless stopped
 export const HOLDOUT_ACTIONS = 2; // holding out at a summit: the race goes on, with this many extra actions that round
 export const SIDEWAYS = 1; // an attacker moves sideways this many times (one more while the security teams are down)
 export const SECURITY_WEAK = 0; // at this many points or fewer (0: down), the security teams can't stop an attacker taking one more step
@@ -474,6 +475,8 @@ function grow(g, lines, why) {
 // The round happens: the accidents hit, then the parts you couldn't see, then the system grows.
 export function endRound(game) {
   if (!canAct(game)) return game;
+  // Approval fatigue: after FATIGUE_RUN approvals in a row, a proposal nobody decides on goes through.
+  if (game.proposal?.status === "open" && game.proposal.fatigue) game = decideProposal(game, true);
   const g = clone(game);
   if (g.proposal?.status === "open") { g.proposal.status = "stopped"; g.stats.stopped += 1; } // no decision is a stop
   g.cutUsed = 0;
@@ -561,8 +564,9 @@ export function endRound(game) {
   g.seenDown = (g.seenDown || 0) + down.length;
   if (has(g, "support")) g.supportLost += (g.harm - g.roundStart.harm) * SUPPORT_PER_HARM + (g.stats.wentWrong - g.roundStart.wrong) * SUPPORT_PER_BLAME + down.length * SUPPORT_PER_DOWN;
   const report = {
-    round: g.round, operator: operatorOf(g), stance: g.stance, lockdown: g.lockdown, locked: { ...g.locked }, treaty: g.treaty, speed, demand, short, named: !!g.lensUsed.theory,
+    round: g.round, operator: operatorOf(g), stance: g.stance, lockdown: g.lockdown, locked: { ...g.locked }, treaty: g.treaty, vote: g.vote, speed, demand, short, named: !!g.lensUsed.theory,
     proposal: g.proposal, cards, unexpected, growth, down, harm: g.harm,
+    support: has(g, "support") ? supportOf(g) : null, // public support at the end of the round, once it counts
   };
   report.front = frontPage(g, report);
   g.history = [...g.history, report];
@@ -599,7 +603,15 @@ export function nextRound(game) {
   g.roundStart = { harm: g.harm, wrong: g.stats.wentWrong };
   if (has(g, "stance") && !g.stance) g.stance = "centralise";
   g.proposal = has(g, "agent") ? proposalFor(g) : null;
+  if (g.proposal && approvedRun(g) >= FATIGUE_RUN) g.proposal.fatigue = true;
   return g;
+}
+
+// How many rounds running the table has approved the agent's proposal.
+export function approvedRun(game) {
+  let n = 0;
+  for (const r of [...game.history].reverse()) { if (r.proposal?.status === "approved") n += 1; else break; }
+  return n;
 }
 
 // The front page for the round: the worst of the round's accidents as the headline, then who was blamed, then who
@@ -626,6 +638,17 @@ export function vote(game, signed) {
   return { ...game, bag, peek: signed ? null : game.peek, vote: signed ? "signed" : "failed", treaty: !!signed, actions: game.actions + (signed ? 0 : HOLDOUT_ACTIONS) };
 }
 
+// Calling time: the round in play becomes the last one. The table plays it out, then draws the last marble, so every
+// table reaches an ending however long the class has. Between rounds, the round just played is the last.
+export function callTime(game) {
+  if (game.over || game.called || !["plan", "report"].includes(game.phase)) return game;
+  const g = clone(game);
+  g.called = { round: g.round, of: g.rounds.length };
+  g.rounds = g.rounds.slice(0, g.round + 1);
+  if (g.phase === "report") g.phase = "final";
+  return g;
+}
+
 // Today: the last draw from the bag (from The Race, where the bag is drawn at superintelligence). White, the system is
 // still running. Black, the normal accident you built.
 export function finalDraw(game) {
@@ -634,7 +657,7 @@ export function finalDraw(game) {
   const token = draw(g);
   g.finalToken = token;
   if (token === "fault") Object.assign(g, { over: "lost", phase: "over", reason: "The last marble was black. Nobody made one mistake: the accident was in the system you built, as Perrow said it would be." });
-  else Object.assign(g, { over: "won", phase: "over", reason: "The last marble was white. You kept the system running to today." });
+  else Object.assign(g, { over: "won", phase: "over", reason: g.called ? `The last marble was white. You kept the system running until time was called, in round ${g.called.round + 1} of ${g.called.of}.` : "The last marble was white. You kept the system running to today." });
   return g;
 }
 

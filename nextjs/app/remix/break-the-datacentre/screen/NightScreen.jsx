@@ -117,7 +117,8 @@ function stateLine(state, k) {
   if (ph === "paper") return [`The town's paper is out for week ${state.paper?.week ?? c.week}. Read the headline aloud, then pass the laptop.`, ends];
   if (ph === "vote") return [`Week ${c.week}: the developer offers the town a deal. Everyone votes with a hand.`, ends];
   if (ph === "boardroom") return [`Week ${c.week}: Hensen Juang is in the boardroom, arguing with the three investors. Win them over and they pull out.`, ends];
-  const doing = place ? `Hensen Juang is in the ${place.toLowerCase().replace(/^the /, "")}, choosing what to do` : "Hensen Juang is walking the town to a door";
+  const at = place && (/Street$|^The Ledger$/.test(place) ? place : `the ${place.toLowerCase().replace(/^the /, "")}`);
+  const doing = place ? `Hensen Juang is at ${at}, choosing what to do` : "Hensen Juang is walking the town to a door";
   return [`Week ${c.week} of ${c.opens}: ${doing}. ${who}, with ${c.ap} action point${c.ap === 1 ? "" : "s"} left this week.`, ends];
 }
 

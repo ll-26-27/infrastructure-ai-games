@@ -61,6 +61,12 @@ export function whatHappened(game) {
   const near = nearCentre(game);
   const decisive = t.draws.find((d) => !d.safe && d.year === game.history.at(-1).year) || t.draws.at(-1);
   if (near.length) lines.push(`Time ran out with nobody switching on, though the race was at the door. ${near.slice(0, 3).map(nearLine).join(". ")}.`);
+  if (e?.title === "AI fails completely.") {
+    const left = game.players.filter((p) => !p.out);
+    const avg = Math.round(left.reduce((n, p) => n + p.bars.econ, 0) / left.length);
+    const low = [...left].sort((a, b) => a.bars.econ - b.bars.econ)[0];
+    lines.push(`The race costs every country 3 economy a year. By ${game.history.at(-1).year} the countries still standing averaged ${avg} economy, below the 15 that keeps the money coming, and they gave out together; ${the(low.name)} was lowest, at ${low.bars.econ}.`);
+  }
   const draw = decisive;
   if (draw) {
     const p = game.players.find((q) => q.id === draw.who);
@@ -92,6 +98,7 @@ export function questions(game, course = {}) {
   const asked = new Set();
   const ask = (id, text) => { if (q.length >= 3 || asked.has(id + text.slice(0, 20))) return; asked.add(id + text.slice(0, 20)); q.push({ text, idea: course[id] ? { title: course[id].title, href: course[id].href } : null }); };
   const near = nearCentre(game);
+  if (game.ended?.title === "AI fails completely.") ask("complexity-and-coupling", "Every economy gave out in the same year, not one at a time. Perrow calls that tight coupling: what in this game tied every country's money to the same race, and who could have stepped off it?");
   if (near.length) ask("autonomous-technology", `${listThe(near.map((p) => p.name))} ${near.length > 1 ? "were" : "was"} at or near 100 when time ran out, and nobody switched on. Was that restraint, or only the clock? In a real race, who would have stopped them?`);
   const draw = t.draws.find((d) => !d.safe && d.year === game.history.at(-1).year) || t.draws.at(-1);
   if (draw) ask("autonomous-technology", `${The(t.name(draw.who))} switched on with a bag that drew black ${Math.round((100 * draw.black) / (draw.white + draw.black))} times in 100. Winner asks whether technology can drift out of anyone's control: at what point in this game did the race stop being anyone's decision?`);

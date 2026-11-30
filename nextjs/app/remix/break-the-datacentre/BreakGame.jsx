@@ -224,6 +224,7 @@ export default function BreakGame({ db }) {
     const res = act(c, id);
     setResult({ id, ...res });
     rerender();
+    send(true); // the class screen shows the move at once, not when the player leaves the place
     if (c.outcome) setTimeout(() => finishWeek(), 900);
   }
   function pickArgument(argId) {
@@ -387,7 +388,7 @@ export default function BreakGame({ db }) {
               <div className="btn-hud-cell"><span className="btd-label">Week</span><strong>{phase === "paper" && typeof paper?.week === "number" ? paper.week : c.week}<small> · opens in week {openingWeek(c)}</small></strong></div>
               <div className="btn-hud-cell"><span className="btd-label">Action points</span><strong className="btn-ap">{Array.from({ length: AP_PER_WEEK }, (_, i) => <i key={i} className={i < c.ap ? "on" : ""} />)}</strong></div>
               <div className="btn-hud-cell wide"><Race c={c} /></div>
-              <div className="btn-hud-cell"><span className="btd-label">Keyboard</span><strong>Player {keyboard}</strong><button className="btn-link" onClick={finishWeek} disabled={phase !== "town"}>End the week →</button>{c.callAfter ? <small>Time is called: this is the last week.</small> : <button className="btn-link btn-call" onClick={() => { if (!calling) { setCalling(true); return; } setCalling(false); callTime(c); rerender(); }}>{calling ? "Sure? Make this the last week" : "Call time"}</button>}</div>
+              <div className="btn-hud-cell"><span className="btd-label">Keyboard</span><strong>Player {keyboard}</strong>{!c.outcome && <><button className="btn-link" onClick={finishWeek} disabled={phase !== "town"}>End the week →</button>{c.callAfter ? <small>Time is called: this is the last week.</small> : <button className="btn-link btn-call" onClick={() => { if (!calling) { setCalling(true); return; } setCalling(false); callTime(c); rerender(); }}>{calling ? "Sure? Make this the last week" : "Call time"}</button>}</>}</div>
             </>
           )}
         </div>
@@ -678,6 +679,15 @@ function PlacePanel({ db, c, place, result, onAct, onLeave, onEnd }) {
           </div>
           <button className="btn-link" onClick={onLeave}>Leave (Esc)</button>
         </div>
+        {result && result.ok && !result.look && (
+          <p className="btn-result">
+            {result.id === "lawsuit" ? (result.won ? "The judge stops the build for two weeks." : "The judge lets it go on, but the case fills the gallery: support +3.") : "Done."}
+            {result.support && result.id !== "lawsuit" ? ` Support ${result.support > 0 ? "+" : ""}${result.support}.` : ""}
+            {result.build ? ` Build ${result.build > 0 ? "+" : ""}${result.build}.` : ""}
+            {result.slow ? ` The build goes ${result.slow} slower every week.` : ""}
+            {result.freeze && result.id !== "lawsuit" ? ` No building for ${result.freeze} week${result.freeze === 1 ? "" : "s"}.` : ""}
+          </p>
+        )}
         {look ? (
           <div className="btn-look">
             <p>Through the fence: {Math.round(c.build)}% built, going up {Math.max(3, 12 - c.slow)}% a week{c.freeze > 0 ? ", but stopped for now" : ""}. {db.records["building-a-data-centre"]?.description}</p>
@@ -715,12 +725,6 @@ function PlacePanel({ db, c, place, result, onAct, onLeave, onEnd }) {
               );
             })}
           </ul>
-        )}
-        {result && result.ok && !result.look && (
-          <p className="btn-result">
-            {result.id === "lawsuit" ? (result.won ? "The judge stops the build for two weeks." : "The judge lets it go on, but the case fills the gallery: support +3.") : "Done."}
-            {result.support ? ` Support ${result.support > 0 ? "+" : ""}${result.support}.` : ""}
-          </p>
         )}
         {r && !look && <p className="btd-small btn-place-rec">This place stands for <RecordLink db={db} id={place.record} />.</p>}
         {c.ap === 0 && !c.outcome && <button className="btd-btn" onClick={onEnd}>End the week →</button>}

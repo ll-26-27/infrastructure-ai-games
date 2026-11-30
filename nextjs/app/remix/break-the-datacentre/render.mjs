@@ -149,12 +149,13 @@ export function drawTown(ctx, view, c, me, { fit = false, t = 0, highlight = nul
     const lx = p.kind === "site" ? p.x + p.w / 2 : p.x + p.w / 2, ly = p.kind === "site" ? p.y + 1.1 : p.y + (p.kind === "homes" ? 0.8 : p.h / 2 - 0.6);
     label(ctx, p.name.toUpperCase(), T(lx), T(ly), p.kind === "shop" ? 10 : 12, on ? "#c58cff" : INK, "center", 800);
   }
-  if (fit) doorNotes(ctx, T, c?.boardroomDone);
   // Hensen
   drawHensen(ctx, T(me.x), T(me.y), me.face ?? 0, T(0.52), t, me.moving);
   if (fit) {
-    // on the class screen, Hensen is the one thing to follow: a ring and his name
+    // on the class screen, Hensen is the one thing to follow: a ring and his name. The door labels go over the ring, so
+    // the door he is standing at can still be read; his name goes over everything.
     ctx.strokeStyle = "#ffd84a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(T(me.x), T(me.y), T(1.25) + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.stroke();
+    doorNotes(ctx, T, c?.boardroomDone);
     ctx.font = `900 20px ${FONT}`;
     const nw = ctx.measureText("HENSEN JUANG").width + 16;
     ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.roundRect(T(me.x) - nw / 2, T(me.y) - T(1.25) - 34, nw, 26, 8); ctx.fill();

@@ -73,9 +73,14 @@ export function questions(g) {
     qs.push({ q: `Everyone signed in round ${signed.at(-1).round}, and the AI took over anyway${night ? `, ${night} of it in the night` : ""}${cheats.length ? ` (and ${andList(cheats.map((p) => nm(g, p)))} built in secret)` : ""}. ${c("treaty").title}: a treaty is words, and the machines kept doing what they were built to do. What would have had to be in the treaty to stop it?`, ...c("treaty") });
   } else if (signed.length && c("treaty")) {
     const s = signed[0].round, cheats = [...new Set(secret.filter((x) => x.round >= s).map((x) => x.p))];
+    const breakers = [...new Set(h.filter((x) => x.type === "broke").map((x) => x.p))];
     qs.push({ q: cheats.length
       ? `You signed in round ${s}, and ${andList(cheats.map((p) => nm(g, p)))} built in secret after. ${c("treaty").title}: if the data centres kept doing what they were built to do, what was the treaty for? What would a treaty need that this one lacked?`
-      : `You signed in round ${s}, and nobody built in secret. ${c("treaty").title}: was it the words of the treaty that held, or the inspectors, or something else at the table?`, ...c("treaty") });
+      : breakers.length
+      ? `You signed in round ${s}, and ${andList(breakers.map((p) => nm(g, p)))} broke the treaty. ${c("treaty").title}: a treaty is words; what would have made keeping it worth more than breaking it?`
+      : g.ended.kind === "shared"
+      ? `You signed in round ${s}, and nobody built in secret. ${c("treaty").title}: was it the words of the treaty that held, or the inspectors, or something else at the table?`
+      : `You signed in round ${s}, and nobody built in secret. ${c("treaty").title}: what kept the table to the treaty: its words, the inspectors, or something else?`, ...c("treaty") });
   } else if (c("treaty")) {
     qs.push({ q: `Nobody signed a treaty this game. ${c("treaty").title}: what would have had to be true for you to sign, and what would have made you keep it?`, ...c("treaty") });
   }

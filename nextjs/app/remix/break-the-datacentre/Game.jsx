@@ -82,7 +82,7 @@ export default function BreakGame() {
             ["6. Win or get voted out.", "Break all five and the hall overheats and goes dark. If suspicion reaches 100%, the shift calls a meeting and votes you out."],
           ]} />
           <p className="bdx-small">There is a secret way to win, too, if you can find the lift. A tutorial walks you through the first sabotage inside.</p>
-          <Bag s={s} onDone={(r) => { setRate(r.effect.suspicionRate); setToken(r.token); go("inside"); }} />
+          <Bag s={s} onDraw={(r) => setToken(r.token)} onDone={(r) => { setRate(r.effect.suspicionRate); setToken(r.token); go("inside"); }} />
         </Screen>
       )}
       {phase === "inside" && <Inside3D key={run} suspicionRate={rate} onEnd={end} tutorial={tuts.hall} onTutorialDone={doneHall} />}

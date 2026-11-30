@@ -91,7 +91,9 @@ export const PROPOSALS = {
 };
 
 export const MAX_HEALTH = 4;
-export const ACTIONS_PER_TURN = 6;
+export const USERS_HEALTH = 6; // the users are many people: they have more points than any one part
+export const maxOf = (id) => (id === "users" ? USERS_HEALTH : MAX_HEALTH);
+export const ACTIONS_PER_TURN = 5;
 export const REPAIR_COST = 1; // one point of health back
 export const RESTART_COST = 2; // a part that is down comes back with one point
 export const SLACK_COST = 2; // loosen a coupling
@@ -101,12 +103,13 @@ export const MAX_SLACK = 3; // loose couplings you can keep at once
 export const MAX_DEVICES = 3;
 export const EVENTS_PER_ROUND = 4;
 export const GROWTH_EVERY = 3; // rounds
-export const CENTRAL_CUTS = 2; // under central control, this many failures travelling along a coupling are cut each round
+export const CENTRAL_CUTS = 3; // under central control, this many failures travelling along a coupling are cut each round
 export const CENTRAL_UNPLANNED = 2; // ...but a hit nobody planned for (a black marble) does this much damage under central control
 export const IMPROVISE_CATCHES = 99; // when operators improvise, they catch every hit nobody planned for
 export const IMPROVISE_COUPLED = 1; // ...but a failure travelling along a coupling does this much damage while they improvise
 export const HOLDOUT_ACTIONS = 2; // holding out at a summit: the race goes on, with this many extra actions that round
-export const SIDEWAYS = 2; // an attacker moves sideways this many times (one more while the security teams are down)
+export const SIDEWAYS = 1; // an attacker moves sideways this many times (one more while the security teams are down)
+export const SECURITY_WEAK = 0; // at this many points or fewer (0: down), the security teams can't stop an attacker taking one more step
 export const TREATY_WHITE = 2; // signing puts this many white marbles in the bag: in The Race, spending on safety adds white
 export const BUILD_SUPPORT = 6; // public support lost each time the build adds to the system (from Break the data centre)
 export const START_WORN = ["hyperscale-data-centre", "security-teams", "electricity-grid"]; // the system is already worn when you take it over
@@ -114,6 +117,7 @@ export const IMPROVISE_SPEED = 2; // improvising takes time: the speed it costs
 export const DOWN_TO_LOSE = 4; // this many parts down at once is a system accident
 export const BASE_SPEED = 6;
 export const LOCKDOWN_SPEED = 1;
+export const LOCKDOWN_HARM = 1; // slow harm for each locked-down alert: its users wait
 export const BAG_START = { clear: 15, fault: 3 }; // white marbles and black marbles, as in The Race
 export const TREATY_SPEED = 2; // a pause treaty caps the system: the speed it costs that round
 export const SUPPORT_PER_HARM = 1; // public support lost for each point of slow harm (from Break the data centre)
@@ -199,7 +203,7 @@ export function newGame(events, { lenses = LENS_IDS, seed = 1, perRound = EVENTS
     lenses: lenses.filter((l) => LENS_IDS.includes(l)),
     lensUsed: {},
     actions,
-    health: Object.fromEntries(PART_IDS.map((id) => [id, START_WORN.includes(id) ? MAX_HEALTH - 1 : MAX_HEALTH])),
+    health: Object.fromEntries(PART_IDS.map((id) => [id, START_WORN.includes(id) ? maxOf(id) - 1 : maxOf(id)])),
     couplings: COUPLINGS.map((c) => ({ ...c, loose: false })),
     devices: {},
     bag: { ...BAG_START },
@@ -243,7 +247,7 @@ function lookAhead(g) {
 
 // The automated system's proposal for the round, picked from what is going on.
 function proposalFor(g) {
-  const hurt = PART_IDS.filter((id) => id !== "users" && g.health[id] < MAX_HEALTH).sort((a, b) => g.health[a] - g.health[b]);
+  const hurt = PART_IDS.filter((id) => id !== "users" && g.health[id] < maxOf(id)).sort((a, b) => g.health[a] - g.health[b]);
   const options = ["night-watch", "skip-drill", "train-on-logs", "agent-keys"];
   if (hurt.length) options.push("auto-restart", "auto-restart");
   const kind = pick(g, options);
@@ -252,7 +256,7 @@ function proposalFor(g) {
 }
 
 function heal(g, id, n = 1) {
-  g.health[id] = g.health[id] <= 0 ? 1 : Math.min(MAX_HEALTH, g.health[id] + n);
+  g.health[id] = g.health[id] <= 0 ? 1 : Math.min(maxOf(id), g.health[id] + n);
 }
 
 // ── The players' moves (plan phase) ──
@@ -278,7 +282,7 @@ export function lockAlert(game, eventId, on) {
 export function repair(game, id, { lens = null } = {}) {
   if (!canAct(game) || !PART_IDS.includes(id)) return game;
   const down = game.health[id] <= 0;
-  if (game.health[id] >= MAX_HEALTH) return game;
+  if (game.health[id] >= maxOf(id)) return game;
   const cost = down ? RESTART_COST : REPAIR_COST;
   if (game.actions < cost) return game;
   const g = clone(game); heal(g, id); g.actions -= cost; return g;
@@ -464,7 +468,7 @@ export function endRound(game) {
   g.absorbedThisRound = {};
   const speed = speedOf(g);
   const demand = askedOf(g);
-  const securityDown = g.health["security-teams"] <= 0;
+  const securityDown = g.health["security-teams"] <= SECURITY_WEAK; // the security teams are stretched
   const shield = g.proposal?.status === "approved" && g.proposal.kind === "night-watch";
   const cards = [];
   const hitThisRound = new Set();
@@ -530,7 +534,7 @@ export function endRound(game) {
   }
 
   // Lockdowns keep users waiting: slow harm.
-  g.harm += lockedCount(g); // every locked-down alert keeps its users waiting
+  g.harm += lockedCount(g) * LOCKDOWN_HARM; // every locked-down alert keeps its users waiting
 
   // The system grows on its own schedule, and faster when it falls short.
   const growth = [];

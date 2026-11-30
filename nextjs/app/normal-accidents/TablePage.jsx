@@ -3,7 +3,7 @@ import { SiteFooter, SiteHeader } from "../components/Chrome.jsx";
 import { LABELS, loadGameData } from "./data.mjs";
 import Table from "./Table.jsx";
 import { dateRange } from "./dates.mjs";
-import { ACTIONS_PER_TURN, BAG_START, BASE_SPEED, BUILD_SUPPORT, CENTRAL_CUTS, CENTRAL_UNPLANNED, COUPLINGS, DEVICE_COST, DOWN_TO_LOSE, EVENTS_PER_ROUND, GROWTH, GROWTH_EVERY, HOLDOUT_ACTIONS, IMPROVISE_SPEED, LOCKDOWN_SPEED, MAX_HEALTH, SIDEWAYS, SLACK_COST, SUPPORT_PER_BLAME, SUPPORT_PER_DOWN, SUPPORT_PER_HARM, TREATY_SPEED, TREATY_WHITE } from "./rules.mjs";
+import { ACTIONS_PER_TURN, BAG_START, BASE_SPEED, BUILD_SUPPORT, CENTRAL_CUTS, CENTRAL_UNPLANNED, COUPLINGS, DEVICE_COST, DOWN_TO_LOSE, EVENTS_PER_ROUND, GROWTH, GROWTH_EVERY, HOLDOUT_ACTIONS, IMPROVISE_SPEED, LOCKDOWN_SPEED, MAX_HEALTH, SIDEWAYS, USERS_HEALTH, SLACK_COST, SUPPORT_PER_BLAME, SUPPORT_PER_DOWN, SUPPORT_PER_HARM, TREATY_SPEED, TREATY_WHITE } from "./rules.mjs";
 import "./normal-accidents.css";
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
@@ -21,13 +21,14 @@ const MECHANICS = [
   ["Press Your Luck", "the last marble, drawn from the bag you have built (from The Race)"],
   ["Spinning Plates", "every part wears down, and the one you neglect is the one that fails"],
   ["Changing / Dynamic Board", `the system grows a new tight coupling every ${GROWTH_EVERY} rounds, and whenever it falls short of speed`],
-  ["Multiple Loss Conditions", `you lose if the users go down, or if ${DOWN_TO_LOSE} parts are down at once`],
+  ["Multiple Loss Conditions", `you lose if the users go down, if ${DOWN_TO_LOSE} parts are down at once, if public support runs out, or if the last marble is black`],
   ["Deadline", "you win by getting the system to today"],
 ];
 
 export default async function TablePage() {
   const d = await loadGameData();
   const rounds = Math.ceil(d.events.length / EVENTS_PER_ROUND);
+  const SHORT = 7;
 
   return (
     <>
@@ -37,7 +38,7 @@ export default async function TablePage() {
         <Table parts={d.parts} events={d.events} lenses={d.lenses} proposals={d.proposals} intro={(
           <>
             <header className="home-heading na-heading">
-              <p className="eyebrow">The course&apos;s own game, with all three groups&apos; games inside it · cooperative · 3 to 5 players · about 25 minutes, or 17 for the short game</p>
+              <p className="eyebrow">The course&apos;s own game, with all three groups&apos; games inside it · cooperative · 3 to 5 players · about 17 minutes, or 25 for the full game</p>
               <h1>Normal Accidents</h1>
               <p className="na-lede">You run the system that runs AI, from the gas plants to the users, through {d.events.length} real accidents from {dateRange(d.events)}, four a round. Charles Perrow&apos;s claim is that in a system like this, accidents are normal. Can you get it to today?</p>
             </header>
@@ -57,9 +58,9 @@ export default async function TablePage() {
           <summary><h2>The rules in full</h2></summary>
           <p>The pieces arrive in stages. Round 1: repair. Round 2: slack, speed and your lenses. Round 3: who runs the system, the agent, and the first summit. Round 4: safety devices and inspecting the bag. Round 5: attackers start to move sideways, so lockdown comes in, with the build and public support. The first round can&apos;t end the game.</p>
           <ul>
-            <li><strong>Parts.</strong> Each of the ten parts has {MAX_HEALTH} points; three start worn. Repair a part for 1 action; restart a part that is down for 2 (it comes back with 1 point). You have {ACTIONS_PER_TURN} actions a round.</li>
+            <li><strong>Parts.</strong> Each part has {MAX_HEALTH} points, and the users, who are many people, have {USERS_HEALTH}; three parts start worn. Repair a part for 1 action; restart a part that is down for 2 (it comes back with 1 point). You have {ACTIONS_PER_TURN} actions a round.</li>
             <li><strong>Failures travel.</strong> A part knocked to its last point passes a hit along one tight coupling out of it. A part knocked down passes a hit along every tight coupling out of it, and so on down the line.</li>
-            <li><strong>Accidents.</strong> Each accident hits every part it touched for 1. Users are not broken by an accident: they wait, and the waiting counts as <strong>slow harm</strong>. From round 5, an attack also moves sideways along {SIDEWAYS} tight couplings out of a part it hit (one more while the security teams are down), unless you locked that alert down.</li>
+            <li><strong>Accidents.</strong> Each accident hits every part it touched for 1. Users are not broken by an accident: they wait, and the waiting counts as <strong>slow harm</strong>. From round 5, an attack also moves sideways along {SIDEWAYS === 1 ? "a tight coupling" : `${SIDEWAYS} tight couplings`} out of a part it hit (one more while the security teams are down), unless you locked that alert down.</li>
             <li><strong>Lockdown.</strong> Lock down any alert you think is sabotage: an attacker there can&apos;t move sideways. Each lockdown costs {LOCKDOWN_SPEED} speed and 1 slow harm, whether it was an attack or not.</li>
             <li><strong>The bag.</strong> It starts with {BAG_START.clear} white marbles and {BAG_START.fault} black ones. After the accidents, one marble is drawn for each accident that touched the system. A black marble is a hit nobody planned for: it travels along a coupling out of a part the accidents touched (a loose coupling stops it) or lands on a safety device, which fails. Every safety device and every new coupling adds a black marble. Inspecting the bag (1 action) turns over the next marble: a black one is found and taken out, unless the bag is down to its {BAG_START.fault} built-in black marbles.</li>
             <li><strong>Slack.</strong> Loosen a coupling for {SLACK_COST} actions: no failure travels along it. It costs 1 speed a round while it is loose. Three at most. Tighten it again for free.</li>
@@ -70,7 +71,7 @@ export default async function TablePage() {
             <li><strong>Summits.</strong> Every {GROWTH_EVERY} rounds every seat answers. If everyone signs a pause treaty, the system doesn&apos;t grow, {TREATY_WHITE} white marbles go in the bag, and it costs {TREATY_SPEED} speed that round. If anyone holds out, the system grows, and the table gets {HOLDOUT_ACTIONS} extra actions that round.</li>
             <li><strong>Public support</strong> starts at 100%. It falls {SUPPORT_PER_HARM} for each point of slow harm, {SUPPORT_PER_BLAME} for each operator blamed on the front page, {SUPPORT_PER_DOWN} for each part seen to be down at the end of a round, and {BUILD_SUPPORT} each time the build adds to the system. <strong>The build</strong> is how much of the new wiring has gone in.</li>
             <li><strong>Lenses.</strong> All five are always in play; with fewer than five players, some of you hold two.</li>
-            <li><strong>Win</strong> by getting through all {rounds} rounds and drawing a white marble at the end. <strong>Lose</strong> if the users go down, if {DOWN_TO_LOSE} parts are down at once, if public support reaches 0, or if the last marble is black. However it ends, count the slow harm and see who was blamed.</li>
+            <li><strong>Win</strong> by getting through every round ({SHORT} in the game, {rounds} in the full game) and drawing a white marble at the end. <strong>Lose</strong> if the users go down, if {DOWN_TO_LOSE} parts are down at once, if public support reaches 0, or if the last marble is black. However it ends, count the slow harm and see who was blamed.</li>
           </ul>
           </details>
 

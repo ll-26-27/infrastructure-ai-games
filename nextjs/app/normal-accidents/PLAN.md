@@ -1,6 +1,6 @@
 # Normal Accidents: what it is now
 
-Normal Accidents is the course's own game, with all three of your games inside it. Three to five of you run the system that runs AI, from the gas plants to the users, through the 43 real accidents in the class database, from October 20 to November 22, 2026, four a round. It is cooperative, on one laptop, with the class screen at `/normal-accidents/screen` on the projector. The full game is 11 rounds, about 25 minutes; the short game is the 7 latest rounds, about 17. Play it at `/normal-accidents`.
+Normal Accidents is the course's own game, with all three of your games inside it. Three to five of you run the system that runs AI, from the gas plants to the users, through real accidents from the class database, four a round: the 28 latest, from November 12, 2026, or all 43 from October 20 in the full game. It is cooperative, on one laptop, with the class screen at `/normal-accidents/screen` on the projector. The game is the 7 latest rounds, about 17 minutes; the full game is all 11, about 25. Play it at `/normal-accidents`.
 
 The argument is Charles Perrow's, from *Normal Accidents* (read on November 16): in a system whose parts interact in ways nobody planned, joined with no slack between them, accidents are normal. Nobody makes one mistake.
 
@@ -8,7 +8,7 @@ The argument is Charles Perrow's, from *Normal Accidents* (read on November 16):
 
 Each round, four alerts come in: where, when, and which parts each touches. You spend six actions, then the accidents happen, marbles come out of the bag, and a front page tells the round. The game teaches itself a piece at a time:
 
-- **Round 1:** repair. The system is already worn, and a part knocked to its last point passes a hit along a coupling.
+- **Round 1:** repair. The system is already worn (each part has 4 points; the users, who are many people, have 6), and a part knocked to its last point passes a hit along a coupling.
 - **Round 2:** slack (it stops failures travelling, but costs speed), speed, and your lenses.
 - **Round 3:** who runs the system, the agent's proposals, and the first summit.
 - **Round 4:** safety devices (they can fail) and inspecting the bag.

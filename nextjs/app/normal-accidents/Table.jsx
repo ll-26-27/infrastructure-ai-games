@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Board, { Status, dateRange, fmtDate } from "./Board.jsx";
 import {
-  ACTIONS_PER_TURN, CENTRAL_CUTS, DEVICE_COST, INSPECT_COST, LOCKDOWN_SPEED, MAX_DEVICES, MAX_HEALTH, MAX_SLACK,
+  ACTIONS_PER_TURN, CENTRAL_CUTS, DEVICE_COST, INSPECT_COST, LOCKDOWN_SPEED, MAX_DEVICES, MAX_SLACK, maxOf,
   PROPOSALS, REPAIR_COST, RESTART_COST, SLACK_COST, IMPROVISE_SPEED, TREATY_SPEED,
   BUILD_SUPPORT, CENTRAL_UNPLANNED, HOLDOUT_ACTIONS, SIDEWAYS, TREATY_WHITE,
   askedOf, checkProposal, decideProposal, deviceCount, endRound, finalDraw, has, hitsOf, inspect, installDevice, isSummit,
@@ -41,7 +41,7 @@ export const PIECES = {
   summit: { title: "Summits", from: "The Race", text: `Every third round the table stops for a summit. Everyone signs a pause treaty (the system doesn't grow, ${TREATY_WHITE} white marbles go in the bag, −${TREATY_SPEED} speed), or someone holds out (the race goes on: the system grows, and you get ${HOLDOUT_ACTIONS} extra actions).` },
   devices: { title: "Safety devices", from: "the course: Perrow", text: `A safety device (${DEVICE_COST} actions) absorbs the first hit on its part each round. It is a part too: it puts a black marble in the bag, and it can fail.` },
   inspect: { title: "Inspecting the bag", from: "The Race", text: `A marble comes out of the bag for each accident that touched the system, and a black one is a hit nobody saw coming. Inspecting (${INSPECT_COST} action) turns over the next marble and fixes a black one, but some black marbles are built in: the bag never holds fewer than it started with.` },
-  lockdown: { title: "Lockdown", from: "Break the data centre's night shift", text: `From now on an attacker moves sideways along ${SIDEWAYS} couplings. Lock down an alert you think is sabotage: it stops an attacker there, for ${LOCKDOWN_SPEED} speed and 1 slow harm each. Lock down an accident and you pay for nothing.` },
+  lockdown: { title: "Lockdown", from: "Break the data centre's night shift", text: `From now on an attacker moves sideways along ${SIDEWAYS === 1 ? "a coupling" : `${SIDEWAYS} couplings`} (one more while the security teams are down). Lock down an alert you think is sabotage: it stops an attacker there, for ${LOCKDOWN_SPEED} speed and 1 slow harm each. Lock down an accident and you pay for nothing.` },
   support: { title: "The build and public support", from: "Break the data centre", text: `Public support falls with the slow harm users bear, with every operator blamed, with every part seen to be down, and by ${BUILD_SUPPORT} every time the build adds to the system. At 0 you lose.` },
 };
 
@@ -215,9 +215,9 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
       <>
         {intro}
         <div className="na-quick">
-          <button type="button" className="na-button na-start" onClick={() => start(false)}>Start the game</button>
-          <button type="button" className="na-button na-start is-quiet" onClick={() => start(true)}>Short game ({SHORT_ROUNDS} rounds)</button>
-          <span className="na-meta">The full game is {Math.ceil(events.length / 4)} rounds from {fmtDate(events[0].date)}, about 25 minutes; the short game starts at {fmtDate(events[events.length - SHORT_ROUNDS * 4].date)}, about 17. Three to five players. For the projector, open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser.</span>
+          <button type="button" className="na-button na-start" onClick={() => start(true)}>Start the game</button>
+          <button type="button" className="na-button na-start is-quiet" onClick={() => start(false)}>The full game ({Math.ceil(events.length / 4)} rounds)</button>
+          <span className="na-meta">The game is the {SHORT_ROUNDS} latest rounds, from {fmtDate(events[events.length - SHORT_ROUNDS * 4].date)}, about 17 minutes. The full game is {Math.ceil(events.length / 4)} rounds from {fmtDate(events[0].date)}, about 25. Three to five players. For the projector, open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser.</span>
         </div>
         <section className="na-setup" id="na-lenses" aria-label="Your lenses">
           <h2>Your lenses</h2>
@@ -262,7 +262,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   const clickablePart = (id) => {
     if (mode === "device") return !game.devices[id] && deviceCount(game) < MAX_DEVICES && game.actions >= DEVICE_COST;
     if (mode === "materiality") return !!byId[id].physical;
-    return game.health[id] < MAX_HEALTH && game.actions >= (game.health[id] <= 0 ? RESTART_COST : REPAIR_COST);
+    return game.health[id] < maxOf(id) && game.actions >= (game.health[id] <= 0 ? RESTART_COST : REPAIR_COST);
   };
   const clickableCoupling = (c) => (mode === "institution" ? !c.loose : has(game, "slack") && (c.loose || (looseCount(game) < MAX_SLACK && game.actions >= SLACK_COST)));
   const justHit = new Set(report ? report.cards.flatMap((c) => c.lines.map((l) => l.id)) : []);
@@ -324,7 +324,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                     );
                   })}
                 </ol>
-                {has(game, "lockdown") && <p className="na-meta">Each lockdown: −{LOCKDOWN_SPEED} speed and 1 slow harm. An attacker you didn't lock down moves sideways along {SIDEWAYS} couplings.</p>}
+                {has(game, "lockdown") && <p className="na-meta">Each lockdown: −{LOCKDOWN_SPEED} speed and 1 slow harm. An attacker you didn't lock down moves sideways along {SIDEWAYS === 1 ? "a coupling" : `${SIDEWAYS} couplings`}.</p>}
               </div>
 
               {has(game, "stance") && (
@@ -389,7 +389,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                       );
                     })}
                   </ul>
-                  {has(game, "inspect") && <div className="na-row"><button type="button" className="na-button is-quiet" disabled={game.actions < INSPECT_COST || game.peek === "clear"} onClick={() => act((g) => inspect(g))}>Inspect the bag ({INSPECT_COST} action)</button></div>}
+                  {has(game, "inspect") && <div className="na-row"><button type="button" className="na-button is-quiet" disabled={game.actions < INSPECT_COST || !!game.peek} onClick={() => act((g) => inspect(g))}>Inspect the bag ({INSPECT_COST} action)</button></div>}
                   {game.lastInspect && <p className={`na-peek ${game.lastInspect === "clear" ? "clear" : "fault"}`}>{game.lastInspect === "fault" ? "A black marble: a hidden fault, found and taken out." : game.lastInspect === "built-in" ? "A black marble, but one that is built in: it stays, and it is the next one drawn." : "A white marble. It goes back, and it is the next one drawn."}</p>}
                 </div>
               )}

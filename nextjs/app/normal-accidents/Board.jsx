@@ -1,6 +1,6 @@
 "use client";
 
-import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, askedOf, dstOf, srcOf, buildOf, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
+import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, askedOf, maxOf, dstOf, srcOf, buildOf, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
 
 const R = 46; // a part's radius on the board
 
@@ -62,7 +62,7 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
       })}
       {parts.map((p) => {
         const h = game.health[p.id];
-        const cls = ["na-part", h <= 0 ? "is-down" : h < MAX_HEALTH ? "is-hurt" : "", next.has(p.id) ? "is-next" : "", justHit.has(p.id) ? "is-hit" : "", onPart && clickablePart(p.id) ? "is-clickable" : ""].join(" ");
+        const cls = ["na-part", h <= 0 ? "is-down" : h < maxOf(p.id) ? "is-hurt" : "", next.has(p.id) ? "is-next" : "", justHit.has(p.id) ? "is-hit" : "", onPart && clickablePart(p.id) ? "is-clickable" : ""].join(" ");
         const words = p.label.split(" ");
         return (
           <g key={p.id} className={cls} transform={`translate(${p.x},${p.y})`} onClick={onPart ? () => onPart(p.id) : undefined}>
@@ -73,8 +73,8 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
             <text y={-6} className="na-label">{words.length > 1 && p.label.length > 12 ? <>
               <tspan x="0" dy="-0.2em">{words.slice(0, -1).join(" ")}</tspan><tspan x="0" dy="1.15em">{words.slice(-1)}</tspan>
             </> : p.label}</text>
-            <g transform={`translate(${-(MAX_HEALTH - 1) * 8},26)`}>
-              {Array.from({ length: MAX_HEALTH }, (_, i) => <rect key={i} x={i * 16 - 6} y={-5} width={12} height={10} rx={2} className={i < h ? "na-pip on" : "na-pip"} />)}
+            <g transform={`translate(${-(maxOf(p.id) - 1) * (maxOf(p.id) > 4 ? 6 : 8)},26)`}>
+              {Array.from({ length: maxOf(p.id) }, (_, i) => <rect key={i} x={i * (maxOf(p.id) > 4 ? 12 : 16) - 6} y={-5} width={maxOf(p.id) > 4 ? 9 : 12} height={10} rx={2} className={i < h ? "na-pip on" : "na-pip"} />)}
             </g>
             {h <= 0 && <text y={46 + 16} className="na-down-tag">DOWN</text>}
           </g>

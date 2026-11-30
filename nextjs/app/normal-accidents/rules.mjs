@@ -67,7 +67,7 @@ export const LENSES = [
   { id: "materiality", name: "Materiality", piles: ["session-03-category-02", "session-01-category-04"], idea: "mattern-deep-time-of-media-infrastructure", thinker: "Mattern",
     power: "Deep time: the new is laid over older layers. This round, the older layer under one physical part (gas power, the grid, the cables or the data centre) takes the first hit on it, and adds nothing to the bag." },
   { id: "institution", name: "Institution", piles: ["session-02-category-05"], idea: "disposition", thinker: "Easterling",
-    power: "Disposition: what an arrangement does, whatever it is said to be for. Turn one tight coupling around for this round, so a failure travels along it the other way." },
+    power: "Disposition: what an arrangement does, whatever it is said to be for. Loosen one tight coupling for this round, free: no actions and no speed." },
   { id: "representation", name: "Representation", piles: ["session-02-category-06"], idea: "poetics-of-infrastructure", thinker: "Larkin",
     power: "The poetics of infrastructure: built to be seen. Put on a show for the investors, +1 speed this round." },
   { id: "theory", name: "Theory", piles: ["session-03-category-01", "session-01-category-02", "session-02-category-02"], idea: "autonomous-technology", thinker: "Winner",
@@ -176,7 +176,7 @@ export function hitsOf(event) {
 }
 
 export const downParts = (game) => PART_IDS.filter((id) => game.health[id] <= 0);
-export const looseCount = (game) => game.couplings.filter((c) => c.loose).length;
+export const looseCount = (game) => game.couplings.filter((c) => c.loose && !c.lensLoose).length; // slack you paid for; the Institution lens's is free
 export const deviceCount = (game) => Object.values(game.devices).filter(Boolean).length;
 export const operatorOf = (game) => game.lenses[game.round % game.lenses.length];
 export const roundEvents = (game) => game.rounds[game.round] || [];
@@ -305,7 +305,7 @@ export function toggleSlack(game, k) {
   if (!c) return game;
   const g = clone(game);
   const gc = g.couplings.find((x) => key(x) === k);
-  if (c.loose) { gc.loose = false; return g; }
+  if (c.loose) { gc.loose = false; gc.lensLoose = false; return g; }
   if (looseCount(game) >= MAX_SLACK) return game;
   if (game.actions < SLACK_COST) return game;
   g.actions -= SLACK_COST;
@@ -353,13 +353,13 @@ export function useLens(game, lens, { part = null, coupling = null } = {}) {
     if (!PARTS.find((p) => p.id === part)?.physical) return game;
     const g = clone(game); g.lensUsed.materiality = true; g.oldLayer = part; g.oldLayerUsed = false; return g;
   }
-  // Institution, with Easterling's disposition: what an arrangement does, whatever it is said to be for. Turn one
-  // tight coupling around for this round, so a failure travels along it the other way.
+  // Institution, with Easterling's disposition: what an arrangement does, whatever it is said to be for. Loosen one
+  // tight coupling for this round, free: no actions, no speed, and it doesn't count toward the slack you can keep.
   if (lens === "institution") {
     const c = game.couplings.find((x) => key(x) === coupling);
     if (!c || c.loose) return game;
     const g = clone(game); g.lensUsed.institution = true;
-    g.couplings = g.couplings.map((x) => (key(x) === coupling ? { ...x, reversed: !x.reversed } : x));
+    g.couplings = g.couplings.map((x) => (key(x) === coupling ? { ...x, loose: true, lensLoose: true } : x));
     return g;
   }
   if (lens === "representation") { const g = clone(game); g.lensUsed.representation = true; g.bonus += 1; return g; }
@@ -592,7 +592,7 @@ export function nextRound(game) {
   g.lensUsed = {};
   g.oldLayer = null;
   g.oldLayerUsed = false;
-  g.couplings = g.couplings.map((c) => (c.reversed ? { ...c, reversed: false } : c));
+  g.couplings = g.couplings.map((c) => (c.lensLoose ? { ...c, loose: false, lensLoose: false } : c.reversed ? { ...c, reversed: false } : c));
   g.bonus = 0;
   g.lockdown = false;
   g.locked = {};

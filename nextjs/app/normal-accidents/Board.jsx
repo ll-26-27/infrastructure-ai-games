@@ -69,7 +69,7 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
         const grown = GROWTH.some((x) => key(x) === key(c));
         return (
           <g key={key(c)} className={`na-coupling ${c.loose ? "is-loose" : "is-tight"} ${grown ? "is-grown" : ""} ${c.reversed ? "is-reversed" : ""} ${onCoupling && clickableCoupling(c) ? "is-clickable" : ""}`} onClick={onCoupling ? () => onCoupling(c) : undefined}>
-            <title>{`${label(srcOf(c))} → ${label(dstOf(c))}${c.reversed ? " (turned around this round)" : ""}: ${c.rel}. ${c.loose ? "Loose: a hit along it is absorbed." : "Tight: a hit along it goes through."}`}</title>
+            <title>{`${label(srcOf(c))} → ${label(dstOf(c))}${c.lensLoose ? " (loosened this round by the Institution lens)" : ""}: ${c.rel}. ${c.loose ? "Loose: a hit along it is absorbed." : "Tight: a hit along it goes through."}`}</title>
             <path d={d} className="na-hit-area" />
             <path d={d} className="na-line" markerEnd={`url(#na-arrow-${c.loose ? "loose" : "tight"})`} />
           </g>

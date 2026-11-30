@@ -14,7 +14,7 @@ Each round, four alerts come in: where, when, and which parts each touches. You 
 - **Round 4:** safety devices (they can fail) and inspecting the bag.
 - **Round 5:** attackers start to move sideways, so you can lock down the alerts you think are sabotage. In the full game, public support starts to count here.
 
-The choices that matter: **central control** cuts failures travelling along couplings but is caught out by what nobody planned for, while **improvising** catches the unplanned but stops nothing that travels, and is slow. **The agent** proposes something each round; everyone shows thumbs up or down, the operator decides, and if it goes wrong the operator is blamed. You can check first: it shows the next marble, the one an approval would draw, and if you then stop the proposal, a black marble you saw goes back in the bag. Approve three rounds running and approval fatigue sets in: the next proposal goes through unless someone stops it. **The summit** asks every seat: sign, and the system doesn't grow and two white marbles go in the bag, for 2 speed; hold out, and the system grows, and the table gets two extra actions that round. **Lockdown** stops an attacker, but costs speed and keeps users waiting, attack or not.
+From round 3 **central control** runs the system: it cuts failures travelling along couplings but is caught out by what nobody planned for (Perrow: a system both complex and tightly coupled can't have control from the centre and operators free to improvise at once). The choices that matter: **the agent** proposes something each round; everyone shows thumbs up or down, the operator decides, and if it goes wrong the operator is blamed. You can check first: it shows the next marble, the one an approval would draw, and if you then stop the proposal, a black marble you saw goes back in the bag. Approve three rounds running and approval fatigue sets in: the next proposal goes through unless someone stops it. **The summit** asks every seat: sign, and the system doesn't grow and two white marbles go in the bag, for 2 speed; hold out, and the system grows, and the table gets two extra actions that round. **Lockdown** stops an attacker, but costs speed and keeps users waiting, attack or not.
 
 You lose if the users go down, if four parts are down at once, or if public support runs out. Reach today and draw one last marble: white, you win. However it ends, the debrief says what happened and why, asks the table two or three questions from the course about what you did, and says what each of your three games' pieces did in this one.
 
@@ -32,13 +32,13 @@ Five of the piles you made on September 28 are the lenses. Each gives one free m
 
 - **Method** (Group 2's METHOD, Group 3's Method): infrastructural inversion, bringing what is hidden forward (Bowker, as Star cites him, p. 380). Look in the bag for free.
 - **Materiality** (Group 3's Materiality, Group 1's Practical): Mattern's deep time of media infrastructure, the new laid over older layers (our paraphrase). The older layer under one physical part takes its first hit.
-- **Institution** (Group 2's INSTITUTION): Easterling's disposition, what an arrangement does whatever it is said to be for. Turn one coupling around for the round.
+- **Institution** (Group 2's INSTITUTION): Easterling's disposition, what an arrangement does whatever it is said to be for. Loosen one tight coupling for the round, free.
 - **Representation** (Group 2's REPRESENTATION): Larkin's poetics of infrastructure, built to be seen. Put on a show for the investors: +1 speed.
 - **Theory** (Group 3's Theory, Group 1's Thinkers, Group 2's THINKER): Winner's autonomous technology. Name what the system is doing, and it is asked for 1 less speed.
 
 ## The course in it
 
-- **Perrow:** complexity is the bag, tight coupling is the arrows, safety devices are parts that fail, and central control against improvising is the choice each round.
+- **Perrow:** complexity is the bag, tight coupling is the arrows, safety devices are parts that fail, and central control cuts what travels but is caught out by the unplanned.
 - **Star:** the system is visible only when it breaks; the alerts get their real names only once they have happened.
 - **Winner:** the system grows on its own schedule.
 - **Hasan, with Nixon's slow violence:** users aren't broken by an accident; they wait, and the waiting is counted.

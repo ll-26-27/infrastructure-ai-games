@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import Board, { BuildSupport, Status, dateRange, fmtDate } from "./Board.jsx";
 import {
   BAG_START, CENTRAL_CUTS, DEVICE_COST, INSPECT_COST, LOCKDOWN_SPEED, MAX_DEVICES, MAX_SLACK, maxOf,
-  PROPOSALS, REPAIR_COST, RESTART_COST, SLACK_COST, IMPROVISE_SPEED, TREATY_SPEED,
+  PROPOSALS, REPAIR_COST, RESTART_COST, SLACK_COST, TREATY_SPEED,
   BUILD_SUPPORT, CENTRAL_UNPLANNED, HOLDOUT_ACTIONS, SIDEWAYS, TREATY_WHITE,
   approvedRun, askedOf, callTime, checkProposal, decideProposal, deviceCount, endRound, finalDraw, has, hitsOf, inspect, installDevice, isSummit,
-  lockAlert, looseCount, newGame, newPieces, nextRound, operatorOf, repair, roundEvents, setStance, speedOf, toggleSlack,
+  lockAlert, looseCount, newGame, newPieces, nextRound, operatorOf, repair, roundEvents, speedOf, toggleSlack,
   useLens, vote,
 } from "./rules.mjs";
 import { NEXT_GAMES, piecesOf, questionsOf, storyOf } from "./debrief.mjs";
@@ -28,8 +28,7 @@ function broadcast(message) {
 }
 
 const STANCES = {
-  centralise: { name: "Central control", text: `The control room cuts the first ${CENTRAL_CUTS} failures travelling along a coupling. But it follows the procedure, so a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage.` },
-  improvise: { name: "Let the operators improvise", text: `Operators on the spot catch every hit nobody planned for. But nobody is cutting the failures that travel along couplings, and improvising takes time: −${IMPROVISE_SPEED} speed.` },
+  centralise: { name: "Central control", text: `A control room runs the system. It cuts the first ${CENTRAL_CUTS} failures travelling along couplings each round. But it follows the procedure, so a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage.` },
 };
 
 // Each piece of the game, as it arrives: one sentence, and where it comes from.
@@ -38,7 +37,7 @@ export const PIECES = {
   slack: { title: "Slack", from: "the course: Perrow's tight coupling", text: `Click an arrow to loosen it (${SLACK_COST} actions): a failure can't travel along a loose coupling. But slack slows the system, −1 speed while it is loose.` },
   speed: { title: "Speed", from: "the course: Winner", text: "The system is asked for speed, more as the weeks go on. Fall short, and it grows a new tight coupling on its own." },
   lenses: { title: "Your lenses", from: "your own piles, September 28", text: "Five of the piles the class sorted the course into. Each gives one free move a round. With fewer than five of you, some of you hold two." },
-  stance: { title: "Who runs the system", from: "the course: Perrow", text: "Central control cuts failures that travel along couplings, but is caught out by what nobody planned for. Operators who improvise catch the unplanned, but nobody stops the failures that travel. You can't have both." },
+  stance: { title: "Central control", from: "the course: Perrow", text: `From now on a control room runs the system. It cuts the first ${CENTRAL_CUTS} failures travelling along couplings each round, but a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage. Operators free to improvise would catch those, but then nobody would cut what travels: Perrow's point is that a system both complex and tightly coupled can't have both.` },
   agent: { title: "The agent", from: "the CNA game's secret simultaneous choice", text: "Each round the agent proposes something. Everyone shows thumbs up or down on three, then the operator decides. If it goes wrong, the operator is blamed. Until it is approved, it counts as stopped, except after three approvals in a row: then it goes through unless you stop it (approval fatigue)." },
   summit: { title: "Summits", from: "The Race", text: `Every third round ends with a summit, before the accidents happen. Everyone signs a pause treaty (the system doesn't grow, ${TREATY_WHITE} white marbles go in the bag, −${TREATY_SPEED} speed), or someone holds out (the race goes on: the system grows, and you get ${HOLDOUT_ACTIONS} extra actions).` },
   devices: { title: "Safety devices", from: "the course: Perrow", text: `A safety device (${DEVICE_COST} actions) absorbs the first hit on its part each round. It is a part too: it puts a black marble in the bag, and it can fail.` },
@@ -128,12 +127,7 @@ export function Debrief({ game, lensName, label = (id) => id, links = {}, big = 
       <ul className="na-tally">{piecesOf(game).map((x) => <li key={x.game}><Link href={x.href}>{x.game}</Link>, {x.piece}: {x.text}</li>)}</ul>
       <h3>What the game counted</h3>
       <ul className="na-tally">
-        <li><strong>{s.unexpected}</strong> black {s.unexpected === 1 ? "marble" : "marbles"} came out of the bag as unexpected {s.unexpected === 1 ? "hit" : "hits"}; the operators caught {s.caught} and slack absorbed {s.absorbed}.</li>
-        <li><strong>{s.cut}</strong> hits along couplings were cut by central control; {s.cascades} {s.cascades === 1 ? "failure" : "failures"} still ran down the line.</li>
-        <li><strong>{s.devicesFailed}</strong> safety devices failed when they were needed.</li>
-        <li><strong>{s.approved}</strong> proposals approved, {s.wentWrong} went wrong; {s.stopped} stopped.</li>
-        <li>You locked down for <strong>{s.attacksGuessed}</strong> of {s.attacks} attacks.</li>
-        <li><strong>{game.couplings.length}</strong> couplings hold the system together now, and the bag holds {game.bag.fault} black marbles.</li>
+        <li><strong>{s.unexpected}</strong> black {s.unexpected === 1 ? "marble" : "marbles"} came out of the bag as {s.unexpected === 1 ? "an unexpected hit" : "unexpected hits"}{s.absorbed ? `; slack absorbed ${s.absorbed}` : ""}. The bag holds {game.bag.fault} black {game.bag.fault === 1 ? "marble" : "marbles"} now.</li>
         <li>Slow harm borne by users: <strong>{game.harm}</strong>.</li>
       </ul>
       {blamed.length > 0 ? <p>Blamed: {blamed.map(([id, n]) => `${lensName(id)} (${n})`).join(", ")}. The blame landed on whoever was nearest, not on the system that made the accident normal.</p> : <p>Nobody was blamed. {s.approved ? "Every proposal you approved worked: was that judgement, or luck?" : "You never approved a proposal."}</p>}
@@ -344,7 +338,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
               {has(game, "devices") && <button type="button" className={mode === "device" ? "is-on" : ""} onClick={() => setMode("device")}>Add a safety device ({DEVICE_COST})</button>}
               {has(game, "slack") && <span className="na-meta">Click an arrow to loosen it ({SLACK_COST}), or tighten it again (free).</span>}
               {mode === "materiality" && <span className="na-hint">Materiality: click gas power, the grid, the cables or the data centre. Its older layer takes the first hit this round.</span>}
-              {mode === "institution" && <span className="na-hint">Institution: click a tight arrow to turn it around for this round.</span>}
+              {mode === "institution" && <span className="na-hint">Institution: click a tight arrow to loosen it for this round, free.</span>}
             </div>
           )}
         </div>
@@ -381,14 +375,8 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
 
               {has(game, "stance") && (
                 <div className="na-card">
-                  <p className="eyebrow">Who runs the system this round</p>
-                  <div className="na-stances">
-                    {Object.entries(STANCES).map(([k, s]) => (
-                      <button key={k} type="button" className={game.stance === k ? "is-on" : ""} onClick={() => act((g) => setStance(g, k))}>
-                        <strong>{s.name}</strong><span>{s.text}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <p className="eyebrow">Who runs the system · central control</p>
+                  <p className="na-meta">{STANCES.centralise.text}</p>
                 </div>
               )}
 

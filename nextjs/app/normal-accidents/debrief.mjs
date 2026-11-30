@@ -47,7 +47,7 @@ export function questionsOf(game, lensName, label) {
   if (s.devicesFailed) add("complexity-and-coupling", `${plural(s.devicesFailed, "safety device")} failed when ${s.devicesFailed === 1 ? "it was" : "they were"} needed. Is a safety device a fix, or one more part that can fail?`);
   if (game.harm >= 8) add("slow-violence", `The users bore ${game.harm} slow harm, and none of it was a crash. Who at the table noticed it as it piled up?`);
   add("visible-upon-breakdown", "Which part of the system did you only notice once it broke? Name one in the real world you'd never think about until it fails.");
-  if (s.cut + s.caught) add("complexity-and-coupling", `${plural(s.cut, "failure")} ${s.cut === 1 ? "was" : "were"} cut by central control and ${s.caught} black ${s.caught === 1 ? "marble was" : "marbles were"} caught by operators improvising. Perrow says a system both complex and tightly coupled can't have both. Which would you choose now?`);
+  if (s.cut + s.unexpected) add("complexity-and-coupling", `Central control cut ${plural(s.cut, "failure")} travelling along couplings, and ${plural(s.unexpected, "black marble")} came as ${s.unexpected === 1 ? "a hit" : "hits"} nobody had planned for, which central control handles worst. Perrow says a system both complex and tightly coupled can't have both: would operators free to improvise have done better?`);
   add("autonomous-technology", "The system was asked for more speed as the weeks went on, whatever you did, and grew when it fell short. Who was asking? Nobody at the table decided it.");
   return qs;
 }

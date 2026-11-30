@@ -9,6 +9,7 @@ const target = "2026-11-30T12:45:00-05:00";
 export const games = [
   { href: "/remix/cna", title: "CNA game, combined", from: "Built around the CNA game", copy: "Lead a country through the AI race, one secret card a year." },
   { href: "/remix/bmfafm", title: "The Race, combined", from: "Built around The Race", copy: "States and real labs race to superintelligence. A treaty could save everyone, if nobody cheats." },
+  { href: "/remix/break-the-datacentre", title: "Break the data centre, combined", from: "Built around Break the data centre", copy: "Walk the town to stop the data centre. If it opens anyway, go in at night and break it." },
   { href: "/normal-accidents", title: "Normal Accidents", from: "Made from all three, and the course", copy: "Keep the system that runs AI going through a month of real accidents." },
 ];
 // The groups' own games from the November 23 workshop, at /originals.

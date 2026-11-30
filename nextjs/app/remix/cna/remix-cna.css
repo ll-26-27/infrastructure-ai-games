@@ -483,3 +483,10 @@ details.cx-rivals > summary small { letter-spacing: 0; text-transform: none; fon
 /* The class screen's morning keeps every line of the narrator's story in view: no sun, a tighter heading. */
 .cx-screen .cx-sun { display: none; }
 .cx-screen .cx-morning h2 { margin: 2px auto 10px; }
+/* With the pause pill in the year bar the AI note would break mid-phrase: give it a line of its own under the label. */
+.cx-meter .cx-dot { font-style: normal; }
+.cx-meter .cx-note { white-space: nowrap; }
+.cx-topline:has(.cx-pause-tag) .cx-meter .cx-dot { display: none; }
+.cx-topline:has(.cx-pause-tag) .cx-meter .cx-note { display: block; }
+.cx-screen .cx-topline:has(.cx-pause-tag) .cx-meter .cx-dot { display: inline; }
+.cx-screen .cx-topline:has(.cx-pause-tag) .cx-meter .cx-note { display: inline; }

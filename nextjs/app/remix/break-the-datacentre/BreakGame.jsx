@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ACTIONS, ALLIES, AP_PER_WEEK, ARGUMENTS, BOARD_WIN, CAUGHT_COST, DARK_AT, DEFAULT_KIT, INVESTORS, LAST_WEEK, SIDEKICKS,
   STATIONS, TOOLS, TOWN, VOTE, act, callNight, callTime, finishWeek as openingWeek, blocked, boardroom, boardroomHands, clock, endWeek, holdFor, nearDoor, nearStation,
-  newCampaign, newHeist, pillars, placeAt, placeById, quietAt, sidekickOf, stationAhead, stepHeist, supportOf, townFree,
+  newCampaign, newHeist, pillars, placeAt, placeById, quietAt, sidekickOf, stationAhead, stepHeist, supportOf, tileAt, townFree,
   vote, voteDue,
 } from "./rules.mjs";
 import { castOf, writeLedger, writeNight } from "./ledger.mjs";
@@ -39,7 +39,7 @@ export function Bar({ label, value, tone, note }) {
 export function Race({ c }) {
   return (
     <div className="btn-race">
-      <Bar label="Build" value={c.build} tone="build" note={`At 100%, or in week ${openingWeek(c)} whatever is built, it opens. Slowing it pushes that week back.`} />
+      <Bar label="Build" value={c.build} tone="build" />
       <Bar label="Public support" value={c.support} tone="support" note="At 100%, the town stops it." />
     </div>
   );
@@ -384,7 +384,7 @@ export default function BreakGame({ db }) {
             </>
           ) : (
             <>
-              <div className="btn-hud-cell"><span className="btd-label">Week</span><strong>{c.week}<small> · opens in week {openingWeek(c)}</small></strong></div>
+              <div className="btn-hud-cell"><span className="btd-label">Week</span><strong>{phase === "paper" && typeof paper?.week === "number" ? paper.week : c.week}<small> · opens in week {openingWeek(c)}</small></strong></div>
               <div className="btn-hud-cell"><span className="btd-label">Action points</span><strong className="btn-ap">{Array.from({ length: AP_PER_WEEK }, (_, i) => <i key={i} className={i < c.ap ? "on" : ""} />)}</strong></div>
               <div className="btn-hud-cell wide"><Race c={c} /></div>
               <div className="btn-hud-cell"><span className="btd-label">Keyboard</span><strong>Player {keyboard}</strong><button className="btn-link" onClick={finishWeek} disabled={phase !== "town"}>End the week →</button>{c.callAfter ? <small>Time is called: this is the last week.</small> : <button className="btn-link btn-call" onClick={() => { if (!calling) { setCalling(true); return; } setCalling(false); callTime(c); rerender(); }}>{calling ? "Sure? Make this the last week" : "Call time"}</button>}</div>
@@ -491,12 +491,9 @@ export default function BreakGame({ db }) {
                   <div>
                     <h3>Keys</h3>
                     <ul className="btn-keys">
-                      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> run (noisy) · <kbd>Space</kbd> jump the yellow cable trays</li>
-                      <li>Hold <kbd>E</kbd> at a station to sabotage it · <kbd>F</kbd> at an orange fire door to shut or open it (a guard needs 4 seconds to open it)</li>
-                      {h?.phones || c.tools.includes("phones") ? <li><kbd>Q</kbd> throw a ringing phone: the guards go to look</li> : null}
-                      {(c.allies.includes("steward") || c.allies.includes("reporter")) && <li><kbd>C</kbd> call in your ally</li>}
-                      {c.players >= 2 && <li><b>Second player:</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move {SIDEKICKS[sidekickOf(c.allies)].name.toLowerCase()} · hold <kbd>Enter</kbd> at a station (two at one station work twice as fast) · <kbd>Enter</kbd> at a fire door · right <kbd>Shift</kbd> run. The ally can&apos;t jump the trays.</li>}
-                      <li>At the loading dock you&apos;re in the van: nobody can see you there.</li>
+                      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move Hensen{c.players >= 2 ? <> (the arrow keys and <kbd>Enter</kbd> are the second player&apos;s)</> : null}</li>
+                      <li>Hold <kbd>E</kbd> at a station to sabotage it. By hand is slow and loud: a tool from the van helps.</li>
+                      <li>The van at the loading dock is safe: nobody can see you there.</li>
                     </ul>
                     <p className="btd-small">In a flashlight, suspicion rises. At 100% you&apos;re caught: you lose {CAUGHT_COST} minutes of the night and the next player takes the keyboard. Everything you broke stays broken.</p>
                   </div>
@@ -549,7 +546,6 @@ export default function BreakGame({ db }) {
                         <span className="btn-kicker">The data centre goes dark</span>
                         <h4>Two of the three things it needs have failed. Now get Hensen out: back to the van at the loading dock, from inside the building.</h4>
                         {db.course["visible-upon-breakdown"] && <p><a href={db.course["visible-upon-breakdown"].href} target="_blank" rel="noreferrer">{db.course["visible-upon-breakdown"].title}</a> (Star): {db.course["visible-upon-breakdown"].description}</p>}
-                        {db.course["larkin-p-336"] && <p><a href={db.course["larkin-p-336"].href} target="_blank" rel="noreferrer">Larkin</a> asks how, and for whom, infrastructure is visible or invisible: {db.course["larkin-p-336"].title.replace(/^Larkin, p\. 336: /, "")}.</p>}
                       </div>
                     )}
                   </div>
@@ -624,11 +620,13 @@ function HeistHint({ h }) {
       const inDoorway = [h.p, h.a].some((o) => o && Math.abs(o.x - (door.x + 0.5)) < 0.82 && Math.abs(o.y - (door.y + 0.5)) < 0.82);
       return !door.closed && inDoorway ? "Step through the doorway first, then shut the fire door" : `${doorKey} to ${door.closed ? "open" : "shut"} the fire door`;
     }
+    // a yellow cable tray right beside Hensen: only he can jump it
+    if (b === h.p && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => tileAt(Math.floor(b.x) + dx, Math.floor(b.y) + dy) === "=") && tileAt(Math.floor(b.x), Math.floor(b.y)) !== "=") return "Space to jump the yellow cable tray";
     const ahead = stationAhead(h, b);
     if (ahead) return `Closer to the ${ahead.s.name.toLowerCase()}: step into the dotted ring`;
     return null;
   };
-  if (h.dark) return <div className="btn-hint">It&apos;s dark. Get Hensen out through the loading dock!</div>;
+  if (h.dark) return <div className="btn-hint">It&apos;s dark. Get Hensen back to the van at the loading dock!</div>;
   const mine = line(h.p, "E", "F");
   const theirs = h.a ? line(h.a, "Enter", "Enter") : null;
   return (

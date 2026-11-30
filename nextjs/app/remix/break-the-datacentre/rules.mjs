@@ -99,7 +99,7 @@ export const ACTIONS = [
   { id: "lawsuit", place: "court", record: "prince-william-digital-gateway", label: "Take the county to court", cost: 2, lawsuit: true, once: true, note: "The better your support, the likelier the judge stops the build for two weeks." },
   // Union hall
   { id: "trades", place: "union", record: "tsmc-arizona-construction-unions", label: "Talk to the building trades", cost: 1, slow: 1, ally: "steward", once: true },
-  { id: "strike", place: "union", record: "a-strike", label: "Call a strike on the site", cost: 2, freeze: 1, support: -3, once: true, needs: { ally: "steward" }, needsText: "Needs the union steward on your side first." },
+  { id: "strike", place: "union", record: "tsmc-arizona-construction-unions", label: "Call a strike on the site", cost: 2, freeze: 1, support: -3, once: true, needs: { ally: "steward" }, needsText: "Needs the union steward on your side first." },
   // Hardware store
   ...Object.keys(TOOLS).map((t) => ({ id: `buy-${t}`, place: "hardware", record: null, label: `Buy ${TOOLS[t].name.toLowerCase()}`, cost: 1, tool: t, once: true, note: `For later, if it comes to it: ${TOOLS[t].use}.` })),
   // The Ledger

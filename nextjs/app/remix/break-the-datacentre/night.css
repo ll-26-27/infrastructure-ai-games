@@ -232,3 +232,7 @@ details.btd-rules[open] > summary { margin-bottom: 16px; }
 .btn-screen-wait .btd-small { font-size: 22px; max-width: 900px; margin: 0 auto; }
 .btn-screen-wait h1 { font-size: 56px; }
 .btn-screen-side .btn-watch { list-style: none; padding-left: 0; }
+
+/* The ending: Play again (and Go in anyway) stay at the bottom of the window while the table reads down. */
+.btn-ending > .btd-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 18px; padding: 12px 0 14px; border-top: 1px solid var(--line); background: var(--wash); }
+.btn-stage.is-covered .btn-overlay > .btn-panel.btn-ending { overflow: visible; }

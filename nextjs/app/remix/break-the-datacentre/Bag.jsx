@@ -51,7 +51,7 @@ const CSS = `
 .bdx-bag h3 { margin: 0 0 4px; font-size: 20px; }
 .bdx-bag p { margin: 0; line-height: 1.55; font-size: 16px; }
 .bdx-bag-eyebrow { color: #ff7ab8; font-size: 12px !important; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.bdx-bag-tokens { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px; border-radius: 999px 999px 24px 24px; background: #3a2a1c; border: 2px solid #5a4028; justify-content: center; min-height: 64px; align-items: center; }
+.bdx-bag-tokens { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 22px; border-radius: 48px 48px 20px 20px; background: #3a2a1c; border: 2px solid #5a4028; justify-content: center; min-height: 64px; align-items: center; }
 .bdx-bag-tokens.is-shaking { animation: bdx-bag-shake .18s linear infinite; }
 @keyframes bdx-bag-shake { 0% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } 100% { transform: rotate(-2deg); } }
 @media (prefers-reduced-motion: reduce) { .bdx-bag-tokens.is-shaking { animation: none; opacity: .7; } }

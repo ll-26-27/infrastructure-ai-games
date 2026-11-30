@@ -71,7 +71,8 @@ export default function NightScreen() {
       <header className="btn-screen-top">
         <p className="btn-screen-where"><b>Class screen.</b> The game is played on the laptop, at {game}. This screen follows it.</p>
         {(() => { const [now, ends] = stateLine(state, k); return <><p className="btn-screen-state">{now}</p>{ends && <p className="btn-screen-ends">{ends}</p>}</>; })()}
-        {!ended && <p className="btn-screen-job">{night ? "Watchers: you are the security cameras. Call out the guards: which one is coming, and how soon it turns." : "Watchers: tell the player where to go next."}</p>}
+        {/* the watchers' job, only while there is someone to watch: walking the town, or inside at night */}
+        {!ended && (night || ["town", "place"].includes(state.phase)) && <p className="btn-screen-job">{night ? "Watchers: you are the security cameras. Call out the guards: which one is coming, and how soon it turns." : "Watchers: tell the player where to go next."}</p>}
       </header>
       <div className={`btn-stage ${night ? "is-night" : "is-town"}`}><canvas ref={canvas} width={size.w * (size.dpr || 1)} height={size.h * (size.dpr || 1)} className="btn-canvas" /></div>
       <aside className="btn-screen-side">

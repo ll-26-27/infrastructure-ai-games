@@ -71,6 +71,9 @@ export function writeNews(g, entry) {
   const brief = [];
   const add = (weight, kicker, title, body, tone = "") => { const s = { weight, kicker, title: cap(title), body: sentences(body), tone }; stories.push(s); return s; };
 
+  // The year's spies are dealt from a shuffled list, so two plots in one paper never share an agent.
+  const spies = [...SPIES].sort(() => Math.random() - 0.5);
+  let dealt = 0;
   for (const e of entry.events) {
     if (typeof e.who !== "string") continue; // the world's own news (the pause) comes below
     const p = P(e.who);
@@ -79,7 +82,7 @@ export function writeNews(g, entry) {
     const t = e.target ? P(e.target) : null;
     const tc = t ? castOf(t) : null;
     const tn = t ? named(t) : null;
-    const spy = any(SPIES);
+    const spy = ["assassinate", "spies", "ceo"].includes(e.type) ? spies[dealt++ % spies.length] : null;
     if (e.type === "card" && e.blocked) brief.push(`${cap(n)} tried to build, but the protesters got there first. ${c.ceo} watches the cranes leave.`);
     else if (e.type === "card") brief.push(BRIEF[e.card === "secret" ? "invest" : e.card]?.(n, c) || `${n} plays ${e.card}.`); // a secret build reads as an investment
     if (e.type === "protest") {

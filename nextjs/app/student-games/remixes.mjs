@@ -3,7 +3,7 @@
 // folder (`dir`, inside app/), shown at /student-games/plans/<name>.
 export const remixes = [
   { name: "cna", dir: "remix/cna", href: "/remix/cna", title: "CNA game, combined", copy: "The CNA game at the core: lead a country through the AI race, one secret card a year. With ideas from The Race and Break the data centre, and the changes the group asked for.", ready: true },
-  { name: "bmfafm", dir: "remix/bmfafm", href: "/remix/bmfafm", title: "The Race, combined", copy: "The Race at the core: states and labs race to superintelligence, and a bag decides how it ends. With ideas from the CNA game and Break the data centre, and the changes the group asked for.", ready: true },
+  { name: "bmfafm", dir: "remix/bmfafm", href: "/remix/bmfafm", title: "The Race, combined", copy: "The Race at the core, on the world stage: play the United States, China or a real lab of your choice, each with a brief and a private goal, round three rings to superintelligence. The treaty can now be cheated on. With ideas from the CNA game and Break the data centre.", ready: true },
   { name: "break-the-datacentre", dir: "remix/break-the-datacentre", href: "/remix/break-the-datacentre", title: "Break the data centre, combined", copy: "Built from what the group showed the class: stop the data centre being built, and if you can't, go inside. With ideas from the CNA game and The Race.", ready: true },
 ];
 

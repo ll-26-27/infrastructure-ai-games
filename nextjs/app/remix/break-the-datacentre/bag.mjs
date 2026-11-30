@@ -18,7 +18,7 @@ export function makeBag(s) {
     `Public support ${support}%: ${white} white (1, and 1 more for every 20 points of support).`,
     early
       ? `The data centre opened in turn ${turn} of ${TURNS}: ${black} black (1, and 1 more for each turn it opened early).`
-      : `The data centre opened in the last turn: 1 black.`,
+      : Number(s.build) < 100 ? `The town held the build off for all ${TURNS} turns: 1 black.` : `The data centre opened in the last turn: 1 black.`,
   ];
   return { white, black, odds: white / (white + black), why };
 }

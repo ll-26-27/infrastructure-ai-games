@@ -242,10 +242,18 @@ details.btd-rules[open] > summary { margin-bottom: 16px; }
   .btn-hud:has(.btn-pillars) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 22px; }
   .btn-hud:has(.btn-pillars) > .btn-hud-cell:has(.btn-pillars) { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   .btn-hud:has(.btn-pillars) .btn-pillars { flex-wrap: nowrap; }
-  .btn-game.is-playing:has(.btn-pillars) .btn-stage:not(.is-covered) { height: calc(100vh - 180px); }
 }
 
 /* The class screen at the end: the ending gets half the screen, so it can be read from the back without scrolling. */
 .btn-screen:has(.btn-screen-ending) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .btn-screen:has(.btn-screen-ending) .btn-stage { width: 100%; max-width: 100%; height: auto; }
 @media (max-width: 900px) { .btn-screen:has(.btn-screen-ending) { grid-template-columns: 1fr; } }
+
+/* While playing, the map fills the window under the top bar (--hud is the bar's height, measured as it changes). */
+.btn-game.is-playing .btn-stage:not(.is-covered) { height: calc(100vh - var(--hud, 108px) - 22px); }
+/* Wider windows: the three needs stay on one line, however long their words get, and suspicion gives up the room. */
+@media (min-width: 1101px) {
+  .btn-hud .btn-pillars { flex-wrap: nowrap; }
+  .btn-hud > .btn-hud-cell.wide:has(.btn-pillars) { flex: 0 1 auto; }
+  .btn-hud > .btn-hud-cell.wide:has(.btn-bar) { flex: 1 1 180px; min-width: 180px; }
+}

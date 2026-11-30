@@ -228,6 +228,13 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   }, [game, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
   // When the game ends, the ending goes in at the top of the side column, which may still be scrolled down to the last
   // round's accidents: bring it into view.
+  // The same when the last marble of a round comes out: the front page goes in at the top.
+  const frontUp = !!game?.report && drawn >= (game.report.unexpected?.length || 0);
+  useEffect(() => {
+    if (!frontUp) return;
+    const t = setTimeout(() => { const side = document.querySelector(".na-play .na-side"); if (side && side.scrollHeight > side.clientHeight) side.scrollTo({ top: 0, behavior: "smooth" }); }, 50);
+    return () => clearTimeout(t);
+  }, [frontUp, game?.round]);
   const ended = !!game?.over && (drawn >= (game?.report?.unexpected?.length || 0) || !!game?.finalToken);
   useEffect(() => {
     if (!ended) return;
@@ -480,6 +487,8 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
 
           {report && (
             <>
+              {/* Once every marble is out, the front page is what the table reads: it goes first. */}
+              {allDrawn && <FrontPage report={report} total={total} lensName={lensName} />}
               <div className="na-card">
                 <h2>What happened, {report.dates}</h2>
                 <ol className="na-accs">{report.cards.map((c) => <AccidentCard key={c.event.id} card={c} label={label} />)}</ol>
@@ -496,7 +505,6 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
                 )}
                 {allDrawn && report.growth.map((l, i) => <Line key={i} l={l} label={label} />)}
               </div>
-              {allDrawn && <FrontPage report={report} total={total} lensName={lensName} />}
               {game.phase === "final" && allDrawn && (
                 <div className="na-card na-end">
                   <p className="na-meta">The front page is up. Read it, then the last marble decides it.</p>
@@ -505,7 +513,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
               )}
               {(!allDrawn || game.phase === "report") && (
                 <div className="na-card na-end">
-                  {drawn > 0 && !allDrawn && <div className="na-meta">Marble {drawn} of {marbles.length}: <MarbleEffect u={marbles[drawn - 1]} label={label} /></div>}
+                  {drawn > 0 && !allDrawn && <div className="na-meta">Marble {drawn} of {marbles.length}: <Marble token={marbles[drawn - 1].token} shown /> <MarbleEffect u={marbles[drawn - 1]} label={label} /></div>}
                   {!allDrawn ? (
                     <button type="button" className="na-button" onClick={(e) => { if (e.detail > 1) return; setDrawn((d) => d + 1); }}>Draw a marble ({marbles.length - drawn} to come)</button>
                   ) : (

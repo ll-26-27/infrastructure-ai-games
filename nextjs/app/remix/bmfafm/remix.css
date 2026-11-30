@@ -296,3 +296,6 @@
 }
 /* The questions' "Read it" links are for the laptop; on the class screen they would be two stray words. */
 .rx-screenview .rx-questions a { display: none; }
+@media (min-width: 1600px) {
+  .rx-screenview .rx-ontable p, .rx-screenview .rx-ontable li { font-size: 19px; line-height: 1.4; }
+}

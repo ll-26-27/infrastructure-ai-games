@@ -174,6 +174,16 @@ export default function BreakGame({ db }) {
     setPhase(next);
     if (next === "town" || next === "heist") setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30);
   }
+  // the map takes the height the top bar leaves, however many rows the bar wraps to
+  useEffect(() => {
+    const g = gameEl.current, hud = g?.querySelector(".btn-hud");
+    if (!hud) return;
+    const set = () => g.style.setProperty("--hud", `${hud.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(hud);
+    return () => ro.disconnect();
+  }, [phase === "intro"]);
   // when play starts or comes back from a panel, the game fills the window
   useEffect(() => {
     if (phase === "town" || phase === "heist" || phase === "fallen") gameEl.current?.scrollIntoView({ block: "start", behavior: "smooth" });

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Board, { Status, dateRange } from "../Board.jsx";
-import { CHANNEL, Debrief, FrontPage, Marble, MarbleEffect, PIECES } from "../Table.jsx";
+import { AccidentCard, CHANNEL, Debrief, FrontPage, Marble, MarbleEffect, PIECES } from "../Table.jsx";
 import { PROPOSALS, has, hitsOf, isSummit, newPieces, operatorOf, roundEvents } from "../rules.mjs";
 
 // The class screen follows the game running in another window of the same browser, and shows what everyone may see.
@@ -99,6 +99,7 @@ export default function Screen({ parts, lenses }) {
           {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">Today · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
         </div>
       </div>
+      {report && allDrawn && <ol className="na-accs">{report.cards.map((c) => <AccidentCard key={c.event.id} card={c} label={label} />)}</ol>}
     </div>
   );
 }

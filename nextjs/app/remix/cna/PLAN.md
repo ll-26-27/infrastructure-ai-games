@@ -34,7 +34,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## From Normal Accidents (`/normal-accidents`)
 
-- **Failures run along couplings.** Countries are tightly coupled: Taiwan supplies chips, South Korea memory, the United States the cloud, China rare earths, the European Union the undersea cables to Kenya and Nigeria, Kenya data labelling, the UAE Gulf data centres. When a country takes a heavy hit (10 or more off one bar, from an attack, an incident or a real breakdown), every country it supplies loses 4 of the same bar, and the narrator says so. Each coupling is a record in the database. This is Perrow's argument on his idea card: in a tightly coupled system, one failure becomes many.
+- **Failures run along couplings.** Countries are tightly coupled: Taiwan supplies chips, South Korea memory, the United States the cloud, China rare earths, the European Union the undersea cables to Kenya and Nigeria, Kenya data labelling, the UAE Gulf data centres. When a country takes a heavy hit (10 or more off one bar, from an attack, an incident or a real breakdown), every country it supplies loses 4 of the same bar, and the narrator says so. Each coupling is a record in the database. This is Perrow's argument on his idea card: in a tightly coupled system, one failure becomes many. **Build in slack** turns it into a move: a reinforce card that cuts every coupling into your country for the rest of the game, for 10 economy (Perrow's loose coupling: slack is the efficiency you give up).
 
 ## New mechanic: a hand each year
 
@@ -44,12 +44,12 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 - **The real breakdowns are the bad half of the wildcard deck.** Choose a wildcard and you pick one of three face-down cards: good news (a chips subsidy, a peace summit, a breakthrough, a defector, a new fab, a shortage that hits your rivals) or one of the 43 real breakdowns from October 20 to November 22, 2026, read from the database when the page loads. The paper says what happens to your country first, then cites the real event, with its date and a link to the timeline. What it does depends on what the breakdown became in the database: a hack hits cybersecurity, a grid failure the economy, a cut cable your networks and allies, a leak of model weights your AI and the world's risk, a safety incident your safety and your bag.
 - **Countries, couplings, cards and incidents** each name the records they come from, listed under "Built from" on the game's page.
-- **The course** comes into play: once a game each, when a mechanic acts out an idea (Perrow's coupling, Star's infrastructure that becomes visible when it breaks, Winner's artifacts that have politics, the human in the loop), the morning and the paper say so, with the reading.
+- **The course** comes into play: once a game each, when a mechanic acts out an idea (Star's infrastructure that becomes visible when it breaks, Winner's artifacts that have politics, the human in the loop), the morning and the paper say so, with the reading.
 - **Political systems** are Langdon Winner's idea, from his idea card: the same card does different things in a democracy and an authoritarian state.
 
 ## The game's length
 
-4, 6, 8 or 10 years: 4 for three to five people and 6 for one or two, unless you choose. A year takes about 45 seconds for each person to choose, plus about a minute for the morning and the paper: about 4 minutes a year for four people, so about 16 minutes for four years. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
+4, 6, 8 or 10 years: 4 for three to five people and 6 for one or two, unless you choose. Tables that played it by hand took 13 to 16 minutes for four years with three people and 18 to 22 with five; the setup shows the range for the table chosen, and "Last year" at the top ends the game after the year in play if the class runs out of time. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
 
 ## How it ends, in numbers
 

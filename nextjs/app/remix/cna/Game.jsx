@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BARS, COUNTRIES, FIRST_YEAR, HAND, KINDS, LENGTHS, MAX_COUNTRIES, PAUSE_YEARS, alive, cardText, minutesPerYear, yearsFor, card, cardFx, countryOf, holdVote, newGame, npcChoice, odds, playable, resolveYear } from "./engine.mjs";
+import { BARS, COUNTRIES, FIRST_YEAR, HAND, KINDS, LENGTHS, MAX_COUNTRIES, PAUSE_YEARS, alive, callTime, cardText, minutesRange, yearsFor, card, cardFx, countryOf, holdVote, newGame, npcChoice, odds, playable, resolveYear } from "./engine.mjs";
 import { Bag, Ending, FrontPage, Morning, Night, Players, Ranking, Topline, VoteResult, WorldMap, colorsFor } from "./Board.jsx";
 import { Avatar, Face, FaceMaker } from "./Face.jsx";
 import Intro from "./Intro.jsx";
@@ -36,6 +36,7 @@ export default function Game({ data = {} }) {
   const [choices, setChoices] = useState({});
   const [saved, setSaved] = useState(null); // a game left in progress, offered on the setup screen
   const [confirmNew, setConfirmNew] = useState(false);
+  const [confirmLast, setConfirmLast] = useState(false); // calling time: make the year in play the last one
   const top = useRef(null);
 
   // Keep the game in progress in this browser; offer it back after a refresh.
@@ -144,6 +145,9 @@ export default function Game({ data = {} }) {
         {confirmNew
           ? <span className="cx-small cx-confirm">Start over? This game will be lost. <button className="cx-linkbtn" onClick={startOver}>Yes, start over</button> <button className="cx-linkbtn" onClick={() => setConfirmNew(false)}>Keep playing</button></span>
           : <button className="cx-linkbtn cx-small" onClick={() => setConfirmNew(true)}>New game</button>}
+        {!game.ended && game.year < game.last && ["choose", "morning", "reveal"].includes(phase) && (confirmLast
+          ? <span className="cx-small cx-confirm">Make {game.year} the last year? The game ends after its morning, with the world as it stands. <button className="cx-linkbtn" onClick={() => { setGame(callTime(game)); setConfirmLast(false); }}>Yes, {game.year} is the last year</button> <button className="cx-linkbtn" onClick={() => setConfirmLast(false)}>Keep going</button></span>
+          : <button className="cx-linkbtn cx-small" onClick={() => setConfirmLast(true)} title="Out of time? End the game after this year">Last year</button>)}
         {rules && <details className="cx-rules-fold is-inline"><summary>Rules</summary>{rules}</details>}
       </div>
       <Topline game={view} year={showing ? last.year : view.year} />
@@ -161,7 +165,7 @@ export default function Game({ data = {} }) {
           ? <div className="cx-cover"><p>Pass the laptop to</p><div className="cx-cover-face"><Avatar p={seats[turn]} size={96} /></div><h2>{who(seats[turn])}</h2><p className="cx-muted">Everyone else looks away, or at the class screen if there is one. Cards are chosen in secret, and all are revealed at once, in the morning.</p><button className="cx-btn" onClick={() => setCovered(false)}>I&apos;m {seats[turn].leader || seats[turn].country}: {seats[turn].stunned ? "show my year" : "show my hand"}</button></div>
           : seats[turn].stunned
             ? <LostTurn key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onDone={submit} />
-            : <Hand key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onPlay={submit} words={data.words || []} />
+            : <Hand key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onPlay={submit} words={data.words || []} course={data.course || {}} />
       )}
 
       {night && <Night year={view.year} onDone={() => setPhase("morning")} />}
@@ -170,7 +174,7 @@ export default function Game({ data = {} }) {
 
       {phase === "reveal" && <div className="cx-actions"><button className="cx-btn" onClick={nextYear}>On to {game.year} →</button></div>}
 
-      {phase === "ended" && <Ending game={game} onAgain={() => start(setup)} onNew={startOver} />}
+      {phase === "ended" && <Ending game={game} onAgain={() => start(setup)} onNew={startOver} course={data.course} />}
 
       {!night && (
         <div className="cx-board">
@@ -224,7 +228,6 @@ function Setup({ onStart, info }) {
   const [rivals, setRivals] = useState(new Set(["cn", "eu", "tw", "in", "ru"]));
   const playing = humans.slice(0, count);
   const years = chosenYears ?? yearsFor(count);
-  const perYear = minutesPerYear(count);
   const taken = new Set(playing.map((h) => h.country));
   const npcIds = COUNTRIES.filter((c) => rivals.has(c.id) && !taken.has(c.id)).map((c) => c.id);
   const total = playing.length + npcIds.length;
@@ -241,8 +244,8 @@ function Setup({ onStart, info }) {
           <div className="cx-seg">{Array.from({ length: MAX_PLAYERS }, (_, k) => k + 1).map((n) => <button key={n} className={n === count ? "is-on" : ""} onClick={() => { setCount(n); if (editing >= n) setEditing(null); }}>{n}</button>)}</div>
         </div>
         <div className="cx-field"><span>Length</span>
-          <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· about {Math.round(n * perYear)} min</small></button>)}</div>
-          <p className="cx-muted cx-small">About {perYear} minutes a year for {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}: each person takes about 45 seconds to choose, and the morning and the paper about a minute.{chosenYears === null ? ` ${years} years suits ${count >= 3 ? "three to five" : "one or two"} people.` : ""}</p>
+          <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· {minutesRange(count, n).join(" to ")} min</small></button>)}</div>
+          <p className="cx-muted cx-small">A range, from tables that played it by hand: {minutesRange(count, years).join(" to ")} minutes for {years} years with {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}, longer if the table talks a lot. Out of time? &ldquo;Last year&rdquo; at the top ends the game after the year in play.{chosenYears === null ? ` ${years} years suits ${count >= 3 ? "three to five" : "one or two"} people.` : ""}</p>
         </div>
         <div className="cx-field cx-quickstart"><span>Ready?</span>
           <button className="cx-btn cx-start" disabled={!ok} onClick={() => onStart({ humans: playing, rivals: npcIds, years })}>Start in {FIRST_YEAR} →</button>
@@ -368,7 +371,7 @@ const firstSentence = (text) => text.split(/(?<=\.)\s/)[0];
 // The class's own cards (students.json) that name a card in the hand.
 const CARD_WORDS = { agency: "GOVT", spies: "FBI/CIA" };
 
-function Hand({ game, me, onPlay, words = [] }) {
+function Hand({ game, me, onPlay, words = [], course = {} }) {
   const wordFor = (id) => words.find((w) => w.text === CARD_WORDS[id]);
   const [chosen, setChosen] = useState(null);
   const [target, setTarget] = useState(null);
@@ -416,6 +419,7 @@ function Hand({ game, me, onPlay, words = [] }) {
               : (x.fx || x.bag) && x.id !== "pause" ? <Effects fx={cardFx(x, me.system)} world={x.world} bag={x.bag} paused={!!game.pause} /> : <span className="cx-line">{firstSentence(x.text)}</span>}
             {game.pause && x.breaks && <span className="cx-breaks">breaks the pause</span>}
             {x.id === "secret" && <span className="cx-line">In secret: +8 AI, and −18 economy when it opens.</span>}
+            {x.idea && <span className="cx-word cx-idea" title="An idea from the course, as a move you can make">from the course: {course[x.idea]?.title || x.idea}</span>}
             {wordFor(x.id) && <span className="cx-word" title="One of the cards the class wrote on September 28, in the card index">a card your class wrote: {wordFor(x.id).text}</span>}
           </button>
         ))}
@@ -423,7 +427,7 @@ function Hand({ game, me, onPlay, words = [] }) {
 
       {c && (
         <div ref={panel} className={`cx-chosen k-${c.special ? "develop" : c.kind}`}>
-          <p><b>{c.title}.</b> {cardText(c, game)}</p>
+          <p><b>{c.title}.</b> {cardText(c, game)}{c.idea && course[c.idea] && <> <a href={course[c.idea].href} target="_blank" rel="noreferrer">{course[c.idea].title}</a>, in the course.</>}</p>
           {c.target && <div className="cx-chips">{rivals.map((r) => <button key={r.id} className={target === r.id ? "is-on" : ""} onClick={() => setTarget(r.id)}><Avatar p={r} size={16} /> {r.name} <small>AI {r.bars.ai} · cyber {r.bars.cyber}</small></button>)}</div>}
           {c.kind === "wild" && (
             <div className="cx-faces">{game.wilds[me.id].map((id, i) => (

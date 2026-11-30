@@ -4,12 +4,13 @@
 // the ranking, the pause vote and the yearly front page. The presidents' laptop and the class screen both draw these;
 // neither shows a card being chosen.
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import world from "world-atlas/countries-110m.json";
 import { BARS, FIRST_YEAR, PAUSE_YEARS, RINGS, TENSION_COOLS, aiVisits, card, countryOf, incident, power, ranking, ringOf } from "./engine.mjs";
 import { Avatar, Face } from "./Face.jsx";
+import { NEXT, listThe, questions, whatHappened } from "./debrief.mjs";
 
 const COLORS = ["#c58cff", "#ff6fb5", "#5fe1e6", "#ffd84a", "#ff9a3d", "#7fc787", "#8ab4ff", "#ff8a80", "#e6e6a0", "#b0ffd8"];
 export const colorsFor = (game) => Object.fromEntries(game.players.map((p, i) => [p.id, COLORS[i % COLORS.length]]));
@@ -27,7 +28,7 @@ const REGIONS = [
 // records for these ids (title, description, reading), passed in by the page.
 const COURSE_MOMENTS = [
   ["invisible-work", (e) => e.type === "cascade" && e.who === "ke", "Kenya's labellers stopped, and the models downstream felt it."],
-  ["complexity-and-coupling", (e) => e.type === "cascade", "A failure in one country ran along a coupling into others."],
+  // Perrow's complexity and coupling is no longer a caption here: it is a card, Build in slack.
   ["visible-upon-breakdown", (e) => e.type === "wild" && e.real, "A real breakdown came back, and the infrastructure behind it was suddenly visible."],
   ["today-human-in-the-loop", (e) => e.type === "deal", "A leader was asked to approve what the AI proposed."],
   ["autonomous-technology", (e) => (e.type === "draw" && !e.safe) || (e.type === "out" && e.bar === "safety") || (e.type === "incident" && e.incident === "escape"), "A machine did something no one decided."],
@@ -76,7 +77,7 @@ export function Topline({ game, year }) {
       <div className="cx-year">
         <span className="eyebrow">Year</span>
         <b>{year}</b>
-        <span className="cx-of">of {FIRST_YEAR}–{game.last}</span>
+        <span className="cx-of">of {FIRST_YEAR}–{game.last}{game.called ? " · time called" : ""}</span>
       </div>
       <Meter label="World AI risk" hint="Every doom token added to any bag raises it. At 100 the AI takes over and everyone loses." value={game.world.risk} color="var(--pink)" note={`the AI visits ${v} ${v === 1 ? "country" : "countries"} a year`} />
       <Meter label="World tension" hint={`At 100, world war: everyone loses. It eases by ${TENSION_COOLS} at the end of every year.`} value={game.world.tension} color="var(--orange)" />
@@ -362,10 +363,12 @@ export function Morning({ game, entry, onDone, course }) {
     used += count;
   }
   const ending = !!game.ended;
+  // The narrator: the leader whose country ranks last among the people playing (Mafia's narrator is whoever is out).
+  const narrator = (entry.ranks || []).map((id) => game.players.find((p) => p.id === id)).filter((p) => p && p.human).at(-1) || null;
   // Two things the table must hear before next year, whatever the paper leads with: who sits next year out, and a
   // pause that has been called (next year opens with its vote).
   if (!ending) {
-    const names = (ps) => ps.map((p) => p.name).join(" and ");
+    const names = (ps) => listThe(ps.map((p) => p.name));
     const sitting = game.players.filter((p) => !p.out && p.stunned);
     if (sitting.length) lines.push({ title: `Sitting out ${game.year}`, body: `${names(sitting)} ${sitting.length > 1 ? "lose" : "loses"} next year's turn, still recovering from the night.`, tone: "fail" });
     const called = game.vote && !game.vote.result ? game.players.filter((p) => (game.vote.called || []).includes(p.id)) : [];
@@ -376,6 +379,7 @@ export function Morning({ game, entry, onDone, course }) {
       <div className="cx-sun" aria-hidden="true">☀️</div>
       <p className="eyebrow">Morning, {entry.year}</p>
       <h2>Everyone wakes up. The narrator tells what happened in the night.</h2>
+      {narrator && <p className="cx-narrator"><Avatar p={narrator} size={22} /> <b>{narrator.leader ? `${narrator.leader} (${narrator.country})` : narrator.country}</b> reads this aloud: the leader last in the ranking is the narrator.</p>}
       <ol className="cx-narration">
         {lines.map((l, i) => (
           <li key={i} className={`t-${l.tone}`} style={{ animationDelay: `${0.6 + i * 1.8}s` }}>
@@ -423,7 +427,32 @@ function Numbers({ game, entry, colorOf }) {
   );
 }
 
-export function Ending({ game, onAgain, onNew }) {
+// The game again, a year at a time: the map as it stood after each year, with that year's headline. The group asked for
+// a film of each year; this is the strip it would be cut from.
+function Replay({ game }) {
+  const [i, setI] = useState(0);
+  const years = game.history;
+  if (!years.length) return null;
+  const h = years[Math.min(i, years.length - 1)];
+  const colorOf = colorsFor(game);
+  const then = { ...game, world: h.world, players: game.players.map((p) => ({ ...p, out: p.out && p.out.year <= h.year ? p.out : null })) };
+  const lead = h.news?.lead;
+  return (
+    <div className="cx-replay">
+      <p className="cx-kicker">The game again, year by year · {h.year} ({i + 1} of {years.length})</p>
+      {lead && <p><b>{lead.title}.</b> {lead.body.split(/(?<=[.!?])\s/)[0]}</p>}
+      <WorldMap game={then} colorOf={colorOf} plays={h.plays} aiAt={h.aiAt} />
+      <div className="cx-actions">
+        <button className="cx-btn is-ghost" disabled={i === 0} onClick={() => setI(i - 1)}>← {i > 0 ? years[i - 1].year : "Year before"}</button>
+        <button className="cx-btn is-ghost" disabled={i >= years.length - 1} onClick={() => setI(i + 1)}>{i < years.length - 1 ? years[i + 1].year : "Year after"} →</button>
+      </div>
+    </div>
+  );
+}
+
+export function Ending({ game, onAgain, onNew, course }) {
+  const story = whatHappened(game);
+  const asks = questions(game, course || {});
   const standing = game.players.filter((p) => !p.out);
   const everyone = game.ended.kind === "some-win" && game.ended.winners.length === standing.length;
   // The bags and the envelopes, opened: what each country would have drawn, and what it was hiding.
@@ -433,10 +462,21 @@ export function Ending({ game, onAgain, onNew }) {
       <p className="eyebrow">{everyone ? "Everyone still standing wins" : { "one-wins": "One country wins", "some-win": "Some countries win", "all-lose": "Everyone loses" }[game.ended.kind]}</p>
       <h2>{game.ended.title}</h2>
       <p>{game.ended.text}</p>
+      <div className="cx-debrief">
+        <p className="cx-kicker">What happened, and why</p>
+        {story.map((l, i) => <p key={i}>{l}</p>)}
+        <p className="cx-kicker">For the table to argue about</p>
+        <ol>{asks.map((a, i) => <li key={i}>{a.text}{a.idea && <> <a href={a.idea.href} target="_blank" rel="noreferrer" className="cx-idea-link">{a.idea.title}</a></>}</li>)}</ol>
+      </div>
       {game.ended.winners.length > 0 && <p className="cx-winners">{game.ended.winners.map((id) => { const p = game.players.find((q) => q.id === id); return <span key={id}><Avatar p={p} size={28} /> {p.name}</span>; })}</p>}
       <div className="cx-bags-open">
         <p className="cx-kicker">The bags, opened: had each country switched on superintelligence now</p>
         <ul>{standing.map((p) => <li key={p.id}><Avatar p={p} size={18} /> <b>{p.name}</b>: {p.bag.white} safe, {p.bag.black} doom, so black {pct(p)} times in 100{p.hidden ? `, and ${p.hidden} AI hidden in a sealed envelope` : ""}.</li>)}</ul>
+      </div>
+      <Replay game={game} />
+      <div className="cx-next">
+        <p className="cx-kicker">Where to go next</p>
+        <ul>{NEXT.map((n) => <li key={n.href}><a href={n.href}>{n.title}</a>: {n.note}.</li>)}</ul>
       </div>
       {onAgain && (
         <div className="cx-actions">

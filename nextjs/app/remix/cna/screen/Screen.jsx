@@ -65,7 +65,7 @@ export default function Screen({ course }) {
       {night && <Night year={game.year} />}
       {state.phase === "morning" && last && <Morning game={game} entry={last} course={course} />}
       {(state.phase === "reveal" || state.phase === "ended") && last && <FrontPage game={game} entry={last} colorOf={colorOf} course={course} />}
-      {state.phase === "ended" && game.ended && <Ending game={game} />}
+      {state.phase === "ended" && game.ended && <Ending game={game} course={course} />}
 
       {!night && <div className="cx-board">
         <WorldMap game={game} colorOf={colorOf} plays={showing ? last?.plays : null} aiAt={showing ? last?.aiAt : game.aiAt} />

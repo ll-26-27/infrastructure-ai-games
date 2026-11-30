@@ -454,3 +454,17 @@
 .cx-quickstart .cx-start { justify-self: start; }
 .cx-setup-row { align-items: flex-start; }
 .cx-setup-row .cx-field { align-content: start; }
+/* The debrief at the end: what happened, questions for the table, where to go next. */
+.cx-debrief, .cx-next { margin-top: 18px; }
+.cx-debrief p { margin: 6px 0; }
+.cx-debrief ol, .cx-next ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.cx-idea-link { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cx-idea { background: rgba(70, 200, 210, .16); color: #8fe3ea; }
+/* The first screen: one sentence, a line for the group, how to play folded away. */
+.cx-lede { font-size: 19px; line-height: 1.45; max-width: 60ch; margin: 6px 0 10px; }
+.cx-yours { font-size: 14px; max-width: 75ch; margin: 0 0 10px; color: var(--muted); }
+.cx-yours b { color: var(--ink); }
+details.cx-intro > summary { cursor: pointer; font-weight: 700; margin-bottom: 6px; }
+.cx-narrator { display: flex; align-items: center; gap: 6px; margin: -4px 0 10px; font-size: 14px; color: var(--muted); }
+.cx-narrator b { color: var(--ink); }
+.cx-replay { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }

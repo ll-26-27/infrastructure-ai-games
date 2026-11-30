@@ -105,7 +105,7 @@ export default async function CnaCombined() {
         <Game data={{ events, countries, course, words, couplings }} />
 
 
-        <section className="cx-rules cx-credit">
+        <section id="built-from" className="cx-rules cx-credit">
           <h2>Built from</h2>
           <p className="cx-note"><b>What is real and what is made up.</b> The labs, leaders, chief executives, generals, spies and hackers in the paper are all made up, and so are their scandals; none is a real lab or person. The breakdowns it cites, and the records behind the countries, couplings and cards, are real and linked to the database.</p>
           <p><b>At its core: the CNA game (branch cna-game, route <Link href="/cna-game">/cna-game</Link>).</b> Its premise, its world map, its five bars, its two world meters, its four kinds of cards, its secret choices revealed at once, its attacks (lethal autonomous weapons among them), its face-down wildcards, its power ranking, its yearly front page in The Daily Compute, its class screen for the projector, and its endings are all here.</p>
@@ -132,6 +132,7 @@ export default async function CnaCombined() {
               <h3>From Normal Accidents (<Link href="/normal-accidents">/normal-accidents</Link>)</h3>
               <p><b>Failures run along couplings.</b> When a country takes a heavy hit (10 or more off one bar), every country it supplies loses some of the same bar:</p>
               <ul>{COUPLINGS.map((c) => { const r = couplings[c.from]; return <li key={c.from}>{COUNTRIES.find((x) => x.id === c.from).name} → {c.to.map((id) => COUNTRIES.find((x) => x.id === id).name).join(", ")}, through {c.what}: <Link href={r.href}>{r.title}</Link>. {r.description}</li>; })}</ul>
+              <p><b>Build in slack</b> (Perrow&apos;s <Link href={course["complexity-and-coupling"]?.href || "/database/course"}>complexity and coupling</Link>, as a move): a reinforce card. Second suppliers and stockpiles mean a failure elsewhere no longer runs into your country along a coupling, for the rest of the game. It costs 10 economy: slack is the efficiency you give up.</p>
             </div>
             <div>
               <h3>Mechanics, from the <Link href="/mechanics">list</Link></h3>

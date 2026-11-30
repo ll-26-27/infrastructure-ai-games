@@ -49,6 +49,7 @@ const BRIEF = {
   mass: (n) => `In ${n}, AI cameras now watch every street. Officials call it "safety". Allies call it something else.`,
   secret: (n, c) => `A large building with no sign on it goes up outside ${poss(n)} capital. ${c.ceo} says it is "a car park".`,
   pause: (n, c) => `${c.leader} calls on every country to pause the race. A vote is set for next year.`,
+  slack: (n, c) => `${n} signs up second suppliers and fills a warehouse with spare chips. "Inefficient," says ${c.ceo}. "Exactly," says the minister.`,
 };
 
 // The AI's visits (from The Race's incident deck), told as news.

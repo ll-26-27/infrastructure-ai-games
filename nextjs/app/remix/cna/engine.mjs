@@ -8,8 +8,11 @@ export const FIRST_YEAR = 2027;
 export const YEARS = 6; // the default for one or two people; three to five play SHORT_YEARS (the setup offers 4, 6, 8 or 10)
 export const SHORT_YEARS = 4;
 export const yearsFor = (people) => (people >= 3 ? SHORT_YEARS : YEARS);
-// About how long a year takes at the table: about 45 seconds for each person to choose, and a minute for the morning and the paper.
+// How long a year takes at the table, as a range: the tables that played it by hand on November 29 took about 13 to 16
+// minutes for four years with three people and 18 to 22 with five (S4's and SL's reviews), so a year is about 1 + 0.75
+// minutes a person at the quick end and 1 + 1 minute a person at the slow end.
 export const minutesPerYear = (people) => Math.round((1 + 0.75 * people) * 2) / 2;
+export const minutesRange = (people, years) => [Math.round(years * (1 + 0.75 * people)), Math.round(years * (1 + people))];
 export const LENGTHS = [4, 6, 8, 10];
 // AI grows by itself every year; in a shorter game it grows faster, so the centre is in reach either way.
 const DRIFT = { 4: 18, 6: 9, 8: 6, 10: 3 };
@@ -122,6 +125,7 @@ export const CARDS = [
   { id: "interpretability", kind: "reinforce", title: "Fund interpretability research", text: "Learn what your models are doing inside. Safety up, two safe tokens, the world's risk down.", fx: { safety: 14, ai: 2, econ: -3 }, bag: { white: 2 }, world: { risk: -5 }, from: [] },
   { id: "surveillance", kind: "reinforce", title: "Fund surveillance", text: "Watch the networks. Cybersecurity up. Democracies lose allies for it.", fx: { cyber: 12, allies: -4 }, world: {}, from: [] },
   { id: "mass", kind: "reinforce", title: "Mass autonomous surveillance", text: "Let AI watch everyone. Cybersecurity way up, safety and allies down, one doom token.", fx: { cyber: 20, safety: -6, allies: -10 }, bag: { black: 1 }, world: {}, from: [] },
+  { id: "slack", kind: "reinforce", title: "Build in slack", idea: "complexity-and-coupling", text: "Perrow's answer to tight coupling: second suppliers, stockpiles, spare capacity. From now on, a failure in another country no longer runs into yours along a coupling. It costs 10 economy now: slack is the efficiency you give up.", fx: { econ: -10 }, world: {}, from: [["governments", "china-rare-earth-controls"]] },
   { id: "pause", kind: "reinforce", title: "Call for a pause", race: true, text: pauseText(`${PAUSE_YEARS} years (2 in a four-year game)`), fx: { allies: 3 }, world: { tension: -5 }, from: [["governments", "eu-ai-act"]] },
   { id: "wild", kind: "wild", title: "Wildcard", text: "Draw one of three face-down events. Half the deck helps you and half hurts you: a gamble.", from: [] },
   { id: "switch", kind: "develop", title: "Switch on superintelligence", race: true, special: true, text: "Your AI is at 100. Draw one token from your own bag. White: you win the game. Black: it does not do what anyone wanted, and everyone loses.", from: [["risks", "a-safety-incident"]] },
@@ -149,7 +153,7 @@ const FIXES = { safety: ["interpretability", "killswitch"], cyber: ["agency", "s
 export function dealHand(p, pauseNear = false, pauseOk = true) {
   const hand = [];
   for (const [kind, n] of Object.entries(HAND)) {
-    const pool = CARDS.filter((c) => c.kind === kind && !c.special && (pauseNear || c.id !== "inspect") && (pauseOk || c.id !== "pause")).map((c) => c.id);
+    const pool = CARDS.filter((c) => c.kind === kind && !c.special && (pauseNear || c.id !== "inspect") && (pauseOk || c.id !== "pause") && !(c.id === "slack" && p.slack)).map((c) => c.id);
     hand.push(...shuffle(pool).slice(0, n));
   }
   const weakest = ["safety", "cyber", "allies", "econ"].sort((a, b) => p.bars[a] - p.bars[b])[0];
@@ -267,7 +271,7 @@ export function newGame(setup, data = {}) {
   // data: { events: the real breakdowns from world.json }
   const players = [];
   const used = new Set();
-  const fresh = (c) => ({ bars: { ...c.start }, out: null, stunned: false, spies: 0, military: false, bag: { ...START_BAG }, ring: ringOf(c.start.ai), hidden: 0, debt: 0, offer: false });
+  const fresh = (c) => ({ bars: { ...c.start }, out: null, stunned: false, slack: false, spies: 0, military: false, bag: { ...START_BAG }, ring: ringOf(c.start.ai), hidden: 0, debt: 0, offer: false });
   for (const h of setup.humans) {
     const c = COUNTRIES.find((x) => x.id === h.country);
     used.add(c.id);
@@ -284,7 +288,7 @@ export function newGame(setup, data = {}) {
   const years = LENGTHS.includes(setup.years) ? setup.years : YEARS;
   // What each coupling runs through, read from its record by the page (so a corrected record corrects the game).
   const through = data.couplings || {};
-  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, through, world: { risk: 15, tension: 20 }, history: [], pauseYears: pauseYearsFor(years), wilds: dealWilds(players, real), hands: dealHands(players, false, FIRST_YEAR + pauseYearsFor(years) <= FIRST_YEAR + years - 1), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
+  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, years, players, real, through, world: { risk: 15, tension: 20 }, history: [], pauseYears: pauseYearsFor(years), wilds: dealWilds(players, real), hands: dealHands(players, false, FIRST_YEAR + pauseYearsFor(years) <= FIRST_YEAR + years - 1), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
 }
 
 function applySystemStart(p) {
@@ -388,7 +392,7 @@ export function npcChoice(game, p) {
   let kind = kinds[0][0];
   for (const [k, w] of kinds) { if ((r -= w) <= 0) { kind = k; break; } }
   if (kind === "wild") return choose("wild", null, pick(game.wilds[p.id]));
-  let options = CARDS.filter((x) => x.kind === kind && x.id !== "wild" && !x.special && x.id !== "inspect"); // inspections happen during a pause (above)
+  let options = CARDS.filter((x) => x.kind === kind && x.id !== "wild" && !x.special && x.id !== "inspect" && !(x.id === "slack" && p.slack)); // inspections happen during a pause (above)
   if (game.world.risk < 30 || game.vote?.year === game.year || !pauseFits(game)) options = options.filter((x) => x.id !== "pause");
   const chosen = pick(options);
   if (chosen.target) {
@@ -425,7 +429,7 @@ export function resolveYear(game, choices) {
     if (!worst) return;
     const bar = worst[0];
     for (const c of COUPLINGS.filter((x) => x.from === p.id)) {
-      const to = c.to.map(P).filter((q) => q && !q.out);
+      const to = c.to.map(P).filter((q) => q && !q.out && !q.slack); // a country with slack built in doesn't feel it
       if (!to.length) continue;
       for (const q of to) add(q, { [bar]: -CASCADE });
       later.push([`The failure runs along ${c.what} from ${p.name} to ${to.map((q) => q.name).join(", ")}: −${CASCADE} ${barName(bar)} each.`, "fail", p.id]);
@@ -492,6 +496,7 @@ export function resolveYear(game, choices) {
     if (c.kind === "reinforce" || c.kind === "develop") {
       const fx = cardFx(c, p.system);
       if (c.id === "military") p.military = true;
+      if (c.id === "slack") p.slack = true;
       if (g.pause && c.breaks) {
         g.pause = null;
         add(p, { allies: -10 });
@@ -608,7 +613,7 @@ export function resolveYear(game, choices) {
   for (const p of playing) {
     if (p.protested) p.protested -= 1;
     p.stunned = nextStunned.has(p.id);
-    add(p, { econ: -3, ai: g.pause ? 0 : DRIFT[g.last - FIRST_YEAR + 1] || 3 });
+    add(p, { econ: -3, ai: g.pause ? 0 : DRIFT[g.years || g.last - FIRST_YEAR + 1] || 3 }); // the game's chosen length, even if time is called early
     if (p.system === "authoritarian") add(p, { cyber: 2 });
     else add(p, { allies: 2, cyber: -1 });
   }
@@ -679,6 +684,18 @@ export function resolveYear(game, choices) {
   return g;
 }
 
+// Calling time: the table has run out of class. The year in play becomes the last one, and the game ends after its
+// morning with the world as it stands (a bloc win, or whatever else the year brings).
+export function callTime(game) {
+  const g = structuredClone(game);
+  if (g.ended || g.year >= g.last) return g;
+  g.years = g.years || g.last - FIRST_YEAR + 1;
+  g.last = g.year;
+  g.called = g.year;
+  if (g.vote && !g.vote.result) g.vote = null; // a pause called for next year has no next year to hold in
+  return g;
+}
+
 // A sealed envelope opens: the hidden AI joins the AI bar, and the secret build's cost is paid.
 function openEnvelope(p) {
   p.sealed = null;
@@ -723,25 +740,30 @@ function incidentEffect(g, p, id, add, bag, ring) {
 export function checkEnd(g, say, draws = [], war = false) {
   const left = alive(g);
   const end = (kind, winners, title, text) => { say(title + " " + text, kind === "all-lose" ? "out" : "win"); return { kind, winners, title, text }; };
-  const name = (id) => g.players.find((p) => p.id === id).name;
+  // Names as a sentence says them: "The United States draws white", "the United States and China share the win".
+  const THE = ["United States", "United Kingdom", "European Union", "UAE"];
+  const the = (n) => (THE.includes(n) ? `the ${n}` : n);
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const name = (id) => cap(the(g.players.find((p) => p.id === id).name));
   const doom = draws.find((d) => !d.safe);
   if (doom) return end("all-lose", [], `${name(doom.who)} draws black.`, "Its superintelligence does not do what anyone wanted. Everyone loses.");
   const safe = draws.filter((d) => d.safe);
   if (safe.length === 1) return end("one-wins", [safe[0].who], `${name(safe[0].who)} draws white.`, "Its superintelligence is safe, and it wins everything.");
-  if (safe.length > 1) return end("some-win", safe.map((d) => d.who), "Several countries draw white in the same year.", `${safe.map((d) => name(d.who)).join(" and ")} share the win.`);
+  if (safe.length > 1) return end("some-win", safe.map((d) => d.who), "Several countries draw white in the same year.", `${cap(safe.map((d) => the(g.players.find((p) => p.id === d.who).name)).join(" and "))} share the win.`);
   if (war || g.world.tension >= 100) return end("all-lose", [], "World war.", "Tension boiled over. Nobody wins a world war.");
   if (g.world.risk >= 100) return end("all-lose", [], "The AI takes over.", "The doom piled up in everyone's bags until AI slipped out of everyone's control.");
   if (!left.length) return end("all-lose", [], "Everyone is out.", "Every country fell. The race had no finish line.");
   if (left.reduce((s, p) => s + p.bars.econ, 0) / left.length < 15) return end("all-lose", [], "AI fails completely.", "The bubble burst: the economies paying for the race gave out together.");
   if (g.pause && g.pause.years >= (g.pauseYears || PAUSE_YEARS)) return end("some-win", left.map((p) => p.id), `The pause held for ${g.pauseYears || PAUSE_YEARS} years.`, "Nobody switched anything on. Everyone still standing shares the win: a smaller win, but a win.");
-  if (left.length === 1 && g.players.length > 1) return end("one-wins", [left[0].id], `${left[0].name} is the last country standing.`, "It wins by outlasting everyone.");
+  if (left.length === 1 && g.players.length > 1) return end("one-wins", [left[0].id], `${cap(the(left[0].name))} is the last country standing.`, "It wins by outlasting everyone.");
   if (g.year >= g.last) {
+    const called = g.called ? ` Time was called: ${g.called} was made the last year.` : "";
     const top = Math.max(...left.map((p) => p.bars.ai));
     const winners = left.filter((p) => p.bars.ai >= top - BLOC && p.bars.allies >= ALLIES_TO_WIN);
     const lead = left.filter((p) => p.bars.ai === top);
     const w = winners.length ? winners : lead;
-    if (w.length === 1) return end("one-wins", w.map((p) => p.id), `${w[0].name} leads when time runs out.`, "Nobody switched on superintelligence, and when time runs out it is ahead, with allies to protect it.");
-    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${w.map((p) => p.name).join(", ")} are within ${BLOC} AI of the leader when time runs out, each with at least ${ALLIES_TO_WIN} allies, and share the win.`);
+    if (w.length === 1) return end("one-wins", w.map((p) => p.id), `${cap(the(w[0].name))} leads when time runs out.`, `Nobody switched on superintelligence, and when time runs out it is ahead, with allies to protect it.${called}`);
+    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${cap(w.map((p) => the(p.name)).join(", "))} are within ${BLOC} AI of the leader when time runs out, each with at least ${ALLIES_TO_WIN} allies, and share the win.${called}`);
   }
   return null;
 }

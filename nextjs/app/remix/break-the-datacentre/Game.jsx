@@ -7,6 +7,7 @@ import Town3D from "./Town3D.jsx";
 import { AP_PER_TURN, FLYERS_PER_TURN, START, TURNS } from "./town.mjs";
 import { Ledger, Screen, Steps } from "./ui.jsx";
 import { writeMorning } from "./paper.mjs";
+import { publish } from "./broadcast.mjs";
 import Bag from "./Bag.jsx";
 
 export default function BreakGame() {
@@ -18,6 +19,14 @@ export default function BreakGame() {
   const [tuts, setTuts] = useState({ town: true, hall: true, board: true }); // each tutorial runs until you finish or skip it once
   const [resolved, setResolved] = useState(false); // resisted the deals in the private lounge
   const [rate, setRate] = useState(1); // how fast suspicion rises inside, set by the town's bag (from The Race)
+  const [token, setToken] = useState(null); // the colour drawn from the bag, for the class screen
+
+  // The class screen follows the game (from the CNA game): only what the whole room may see.
+  useEffect(() => {
+    const PART = { intro: 0, build: 1, stopped: 1, built: 2, inside: 2, caught: 2, broken: 2, boardroom: 2, dismantled: 2, boardlost: 2 };
+    const last = log[0] ? { turn: log[0].turn, name: log[0].name, text: log[0].text, ok: log[0].ok ?? null, event: !!log[0].event } : null;
+    publish({ phase, part: PART[phase] ?? 0, turn: s.turn, turns: TURNS, ap: s.ap, apPerTurn: AP_PER_TURN, build: s.build, support: s.support, funds: s.funds, last, token, ending: writeMorning(phase, s) });
+  }, [phase, s, log, token]);
   // Each new scene starts with its top in view: the turn, the bars and the map, not the map alone scrolled up to the
   // top of the window (focusing the 3D view scrolls it there).
   const gameRef = useRef(null);
@@ -27,7 +36,7 @@ export default function BreakGame() {
     return () => cancelAnimationFrame(id);
   }, [phase, run]);
 
-  const begin = () => { setS(START); setLog([]); setRate(1); setRun((r) => r + 1); setPhase("build"); };
+  const begin = () => { setS(START); setLog([]); setRate(1); setToken(null); setRun((r) => r + 1); setPhase("build"); };
   const go = (p) => { setRun((r) => r + 1); setPhase(p); };
   const end = useCallback((p) => setPhase(p), []);
   const doneTown = useCallback(() => setTuts((x) => ({ ...x, town: false })), []);
@@ -72,7 +81,7 @@ export default function BreakGame() {
             ["6. Win or get voted out.", "Break all five and the hall overheats and goes dark. If suspicion reaches 100%, the shift calls a meeting and votes you out."],
           ]} />
           <p className="bdx-small">There is a secret way to win, too, if you can find the lift. A tutorial walks you through the first sabotage inside.</p>
-          <Bag s={s} onDone={(r) => { setRate(r.effect.suspicionRate); go("inside"); }} />
+          <Bag s={s} onDone={(r) => { setRate(r.effect.suspicionRate); setToken(r.token); go("inside"); }} />
         </Screen>
       )}
       {phase === "inside" && <Inside3D key={run} suspicionRate={rate} onEnd={end} tutorial={tuts.hall} onTutorialDone={doneHall} />}

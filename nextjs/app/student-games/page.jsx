@@ -45,7 +45,7 @@ export default function StudentGamesPage() {
           <h1>Student games</h1>
         </header>
         <article className="prose home-intro">
-          <p>On November 23 each group designed a game about AI and infrastructure: its characters, its resources, its board, its rules and what it argues. Seven games came out of that day, in three kinds.</p>
+          <p>On November 23 each group designed a game about AI and infrastructure: its characters, its resources, its board, its rules and what it argues. Seven games have come out of that day's work, in three kinds.</p>
           <p>First, the games as you made them, kept exactly as you left them. Then three combined versions: each is built around one group's game, adds what that group said it wanted next, and folds in ideas from the other two. Last, one game made from all three and from the course itself. We play them on Monday, November 30, at 12:45.</p>
         </article>
         <h2 className="sg-heading">Your games, as you made them</h2>

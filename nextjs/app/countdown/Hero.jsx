@@ -6,9 +6,9 @@ import "./countdown.css";
 // clock; after it, the four games.
 const target = "2026-11-30T12:45:00-05:00";
 const games = [
-  { href: "/remix/cna", title: "The CNA game, combined", copy: "Lead a country through the AI race, one secret card a year." },
+  { href: "/remix/cna", title: "CNA game, combined", copy: "Lead a country through the AI race, one secret card a year." },
   { href: "/remix/bmfafm", title: "The Race, combined", copy: "States and real labs race to superintelligence. A treaty could save everyone, if nobody cheats." },
-  { href: "/remix/break-the-datacentre", title: "Break the data centre", copy: "Stop the data centre being built. If you can't, go inside." },
+  { href: "/remix/break-the-datacentre", title: "Break the data centre, combined", copy: "Stop the data centre being built. If you can't, go inside." },
   { href: "/normal-accidents", title: "Normal Accidents", copy: "Keep the system that runs AI going through a month of real accidents." },
 ];
 const visual = sectionVisuals.countdown;

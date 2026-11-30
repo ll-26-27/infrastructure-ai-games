@@ -1,6 +1,6 @@
 "use client";
 
-import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, buildOf, demandFor, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
+import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, askedOf, buildOf, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
 
 const R = 46; // a part's radius on the board
 
@@ -20,7 +20,7 @@ export { dateRange, fmtDate } from "./dates.mjs";
 // The numbers along the top, each appearing when its piece comes into play.
 export function Status({ game, total }) {
   const speed = speedOf(game);
-  const demand = demandFor(game.round);
+  const demand = askedOf(game);
   const down = downParts(game).length;
   const support = supportOf(game);
   return (

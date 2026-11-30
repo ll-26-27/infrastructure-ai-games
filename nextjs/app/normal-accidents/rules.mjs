@@ -62,16 +62,16 @@ export const GROWTH = [
 // system, and each with a power its player can use once a round, for free. `piles` are category ids in students.json;
 // `idea` is the course record the power comes from.
 export const LENSES = [
-  { id: "method", name: "Method", piles: ["session-02-category-07", "session-03-category-04"], idea: "infrastructural-inversion", thinker: "Star",
-    power: "Look in the bag for free: turn over the next marble. A black one is a hidden fault, found and fixed." },
+  { id: "method", name: "Method", piles: ["session-02-category-07", "session-03-category-04"], idea: "infrastructural-inversion", thinker: "Bowker, as Star cites him",
+    power: "Infrastructural inversion: bring what is hidden forward. Look in the bag for free; a black marble that isn't built in is found and fixed." },
   { id: "materiality", name: "Materiality", piles: ["session-03-category-02", "session-01-category-04"], idea: "mattern-deep-time-of-media-infrastructure", thinker: "Mattern",
-    power: "Repair one physical part for free: gas power, the grid, the cables or the data centre." },
+    power: "The deep time of infrastructure: what is made of metal, cable and fuel outlasts the rest. Repair gas power, the grid, the cables or the data centre for free." },
   { id: "institution", name: "Institution", piles: ["session-02-category-05"], idea: "disposition", thinker: "Easterling",
-    power: "Loosen one coupling for free (it still costs speed while it is loose)." },
+    power: "Disposition: change what the arrangement is disposed to do. Loosen one coupling for free (it still costs speed while it is loose)." },
   { id: "representation", name: "Representation", piles: ["session-02-category-06"], idea: "poetics-of-infrastructure", thinker: "Larkin",
-    power: "Put on a show for the investors: +1 speed this round." },
+    power: "The poetics of infrastructure: built to be seen. Put on a show for the investors, +1 speed this round." },
   { id: "theory", name: "Theory", piles: ["session-03-category-01", "session-01-category-02", "session-02-category-02"], idea: "autonomous-technology", thinker: "Winner",
-    power: "Name what the system is doing: this round, falling short of speed does not make it grow." },
+    power: "Autonomous technology: name what the system is doing. This round it is asked for 1 less speed." },
 ];
 export const LENS_IDS = LENSES.map((l) => l.id);
 
@@ -91,7 +91,7 @@ export const PROPOSALS = {
 };
 
 export const MAX_HEALTH = 4;
-export const ACTIONS_PER_TURN = 4;
+export const ACTIONS_PER_TURN = 5;
 export const REPAIR_COST = 1; // one point of health back
 export const RESTART_COST = 2; // a part that is down comes back with one point
 export const SLACK_COST = 2; // loosen a coupling
@@ -101,13 +101,20 @@ export const MAX_SLACK = 3; // loose couplings you can keep at once
 export const MAX_DEVICES = 3;
 export const EVENTS_PER_ROUND = 4;
 export const GROWTH_EVERY = 3; // rounds
-export const CENTRAL_CUTS = 3; // under central control, this many hits along a coupling from a failed part are cut each round
-export const IMPROVISE_CATCHES = 1; // when operators improvise, this many unexpected hits are caught each round
+export const CENTRAL_CUTS = 2; // under central control, this many failures travelling along a coupling are cut each round
+export const CENTRAL_UNPLANNED = 2; // ...but a hit nobody planned for (a black marble) does this much damage under central control
+export const IMPROVISE_CATCHES = 99; // when operators improvise, they catch every hit nobody planned for
+export const IMPROVISE_COUPLED = 1; // ...but a failure travelling along a coupling does this much damage while they improvise
+export const HOLDOUT_ACTIONS = 2; // holding out at a summit: the race goes on, with this many extra actions that round
+export const SIDEWAYS = 2; // an attacker moves sideways this many times (one more while the security teams are down)
+export const TREATY_WHITE = 2; // signing puts this many white marbles in the bag: in The Race, spending on safety adds white
+export const BUILD_SUPPORT = 6; // public support lost each time the build adds to the system (from Break the data centre)
+export const START_WORN = ["hyperscale-data-centre", "security-teams", "electricity-grid"]; // the system is already worn when you take it over
 export const IMPROVISE_SPEED = 1; // improvising takes time: the speed it costs
 export const DOWN_TO_LOSE = 4; // this many parts down at once is a system accident
 export const BASE_SPEED = 6;
-export const LOCKDOWN_SPEED = 2;
-export const BAG_START = { clear: 9, fault: 3 }; // white marbles and black marbles, as in The Race
+export const LOCKDOWN_SPEED = 1;
+export const BAG_START = { clear: 15, fault: 3 }; // white marbles and black marbles, as in The Race
 export const TREATY_SPEED = 2; // a pause treaty caps the system: the speed it costs that round
 export const SUPPORT_PER_HARM = 1; // public support lost for each point of slow harm (from Break the data centre)
 export const SUPPORT_PER_BLAME = 8; // for each operator blamed on the front page
@@ -116,10 +123,12 @@ export const isSummit = (round) => (round + 1) % GROWTH_EVERY === 0;
 
 // The game arrives in stages, so a new table learns it a piece at a time. Each piece starts in the round given here
 // (0 is the first round). Until then it is not in play: no move, and no effect.
-export const UNLOCK = { repair: 0, slack: 1, devices: 1, inspect: 1, lenses: 1, speed: 1, stance: 2, agent: 2, summit: 2, lockdown: 3, support: 3 };
+export const UNLOCK = { repair: 0, slack: 1, speed: 1, lenses: 1, stance: 2, agent: 2, summit: 2, devices: 3, inspect: 3, lockdown: 4, support: 4 };
 export const has = (game, piece) => game.round >= (UNLOCK[piece] ?? 0);
 export const newPieces = (round) => Object.keys(UNLOCK).filter((k) => UNLOCK[k] === round);
 export const demandFor = (round) => 3 + Math.floor(round / 4);
+// What the system is asked for this round: the Theory lens, naming what the system is doing, asks 1 less of it.
+export const askedOf = (game) => demandFor(game.round) - (game.lensUsed?.theory ? 1 : 0);
 
 export const key = (c) => `${c.from}>${c.to}`;
 export const isAttack = (event) => event.trigger === "player" || event.trigger === "both";
@@ -156,10 +165,12 @@ export const deviceCount = (game) => Object.values(game.devices).filter(Boolean)
 export const operatorOf = (game) => game.lenses[game.round % game.lenses.length];
 export const roundEvents = (game) => game.rounds[game.round] || [];
 
+export const lockedCount = (game) => Object.values(game.locked || {}).filter(Boolean).length;
+
 // Speed: what the system delivers this round. Slack, lockdowns, refusals and broken parts all slow it down.
 export function speedOf(game) {
   if (!has(game, "speed")) return BASE_SPEED;
-  return BASE_SPEED - (game.stance === "improvise" ? IMPROVISE_SPEED : 0) - looseCount(game) - (game.lockdown ? LOCKDOWN_SPEED : 0) - (game.proposal?.status === "stopped" ? 1 : 0) - downParts(game).length - (game.treaty ? TREATY_SPEED : 0) + game.bonus;
+  return BASE_SPEED - (game.stance === "improvise" ? IMPROVISE_SPEED : 0) - looseCount(game) - lockedCount(game) * LOCKDOWN_SPEED - (["stopped", "open"].includes(game.proposal?.status) ? 1 : 0) - downParts(game).length - (game.treaty ? TREATY_SPEED : 0) + game.bonus;
 }
 
 // Public support for the system, from 100: it falls with the slow harm users bear and with every operator blamed in
@@ -170,7 +181,11 @@ export function supportOf(game) {
 }
 export const buildOf = (game) => Math.round((100 * game.grown) / GROWTH.length);
 
-export function newGame(events, { lenses = LENS_IDS, seed = 1, perRound = EVENTS_PER_ROUND, actions = ACTIONS_PER_TURN } = {}) {
+// Fewer players means fewer lenses, so the table gets an extra action for each lens nobody holds.
+export const actionsFor = (lensCount) => ACTIONS_PER_TURN + Math.max(0, 5 - lensCount);
+
+export function newGame(events, { lenses = LENS_IDS, seed = 1, perRound = EVENTS_PER_ROUND, actions = null } = {}) {
+  if (actions == null) actions = actionsFor(lenses.filter((l) => LENS_IDS.includes(l)).length);
   const game = {
     seed,
     rng: seed >>> 0,
@@ -181,7 +196,7 @@ export function newGame(events, { lenses = LENS_IDS, seed = 1, perRound = EVENTS
     lenses: lenses.filter((l) => LENS_IDS.includes(l)),
     lensUsed: {},
     actions,
-    health: Object.fromEntries(PART_IDS.map((id) => [id, MAX_HEALTH])),
+    health: Object.fromEntries(PART_IDS.map((id) => [id, START_WORN.includes(id) ? MAX_HEALTH - 1 : MAX_HEALTH])),
     couplings: COUPLINGS.map((c) => ({ ...c, loose: false })),
     devices: {},
     bag: { ...BAG_START },
@@ -190,7 +205,8 @@ export function newGame(events, { lenses = LENS_IDS, seed = 1, perRound = EVENTS
     stance: null, // "centralise" or "improvise", once it is in play
     supportLost: 0,
     roundStart: { harm: 0, wrong: 0 },
-    lockdown: false,
+    lockdown: false, // true if any alert is locked down this round
+    locked: {}, // the alerts locked down this round, by event id
     bonus: 0,
     proposal: null,
     blame: {},
@@ -245,7 +261,15 @@ export function setStance(game, stance) {
 
 export function setLockdown(game, on) {
   if (!canAct(game) || !has(game, "lockdown")) return game;
-  return { ...game, lockdown: !!on };
+  return { ...game, locked: Object.fromEntries(roundEvents(game).map((e) => [e.id, !!on])), lockdown: !!on };
+}
+
+// Lock down one alert: treat it as sabotage. An attacker there can't move sideways. Each costs speed, and its users
+// wait (from Break the data centre: from inside, sabotage looks like any other fault).
+export function lockAlert(game, eventId, on) {
+  if (!canAct(game) || !has(game, "lockdown") || !roundEvents(game).some((e) => e.id === eventId)) return game;
+  const locked = { ...game.locked, [eventId]: !!on };
+  return { ...game, locked, lockdown: Object.values(locked).some(Boolean) };
 }
 
 export function repair(game, id, { lens = null } = {}) {
@@ -302,7 +326,10 @@ export function inspect(game, { lens = null } = {}) {
   const g = clone(game);
   if (lens === "method") g.lensUsed.method = true; else g.actions -= INSPECT_COST;
   const t = lookAhead(g);
-  if (t === "fault") { g.peek = null; g.bag.fault = Math.max(0, g.bag.fault - 1); g.lastInspect = "fault"; }
+  // A black marble is a fault found and fixed, but the bag never holds fewer black marbles than it started with:
+  // some faults are built in.
+  if (t === "fault" && g.bag.fault > BAG_START.fault) { g.peek = null; g.bag.fault -= 1; g.lastInspect = "fault"; }
+  else if (t === "fault") g.lastInspect = "built-in";
   else g.lastInspect = "clear";
   return g;
 }
@@ -321,7 +348,7 @@ export function checkProposal(game) {
   if (!canAct(game) || game.proposal?.status !== "open" || game.proposal.checked || game.actions < INSPECT_COST) return game;
   const g = clone(game);
   g.actions -= INSPECT_COST;
-  lookAhead(g);
+  g.proposal.seen = lookAhead(g);
   g.proposal.checked = true;
   return g;
 }
@@ -368,27 +395,32 @@ export function decideProposal(game, approve) {
 }
 
 // One hit on a part, with whatever cascades from it. `queue` handling is shared with the accidents.
+// A failure travels: a part knocked down passes a hit along every tight coupling out of it, and a part knocked to its
+// last point passes one along a tight coupling. Central control cuts the first few each round; while the operators
+// improvise, a failure that travels hits harder. A hit nobody planned for hits harder under central control.
 function hit(g, id, damage, lines, { via = null, unexpected = false, cascade = false, sideways = false } = {}) {
   const queue = [{ id, damage, via, unexpected, cascade, sideways }];
   while (queue.length) {
     const h = queue.shift();
     if (g.health[h.id] <= 0) continue; // already down
+    if (h.cascade && g.stance === "centralise" && (g.cutUsed || 0) < CENTRAL_CUTS) { g.cutUsed = (g.cutUsed || 0) + 1; g.stats.cut += 1; lines.push({ id: h.id, via: h.via, cut: true }); continue; }
     if (g.devices[h.id] && !(g.absorbedThisRound || {})[h.id]) {
       g.absorbedThisRound = { ...(g.absorbedThisRound || {}), [h.id]: true };
       lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, device: true });
       continue;
     }
-    g.health[h.id] = Math.max(0, g.health[h.id] - h.damage);
-    if (h.id === "users") g.harm += h.damage;
+    let d = h.damage;
+    if (h.cascade && g.stance === "improvise") d = Math.max(d, IMPROVISE_COUPLED);
+    if (h.unexpected && g.stance === "centralise") d = Math.max(d, CENTRAL_UNPLANNED);
+    const before = g.health[h.id];
+    g.health[h.id] = Math.max(0, before - d);
+    if (h.id === "users") g.harm += d;
     const down = g.health[h.id] <= 0;
-    lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, down, damage: h.damage });
+    lines.push({ id: h.id, via: h.via, unexpected: h.unexpected, cascade: h.cascade, sideways: h.sideways, down, damage: d });
     if (h.cascade) g.stats.cascades += 1;
-    if (!down) continue;
-    for (const c of g.couplings) {
-      if (c.from !== h.id || c.loose) continue;
-      if (g.stance === "centralise" && (g.cutUsed || 0) < CENTRAL_CUTS) { g.cutUsed = (g.cutUsed || 0) + 1; g.stats.cut += 1; lines.push({ id: c.to, via: h.id, cut: true }); continue; }
-      queue.push({ id: c.to, damage: 1, via: h.id, cascade: true });
-    }
+    const out = g.couplings.filter((c) => c.from === h.id && !c.loose);
+    if (down) for (const c of out) queue.push({ id: c.to, damage: 1, via: h.id, cascade: true });
+    else if (g.health[h.id] === 1 && before > 1 && out.length) { const c = pick(g, out); queue.push({ id: c.to, damage: 1, via: h.id, cascade: true }); }
   }
 }
 
@@ -397,6 +429,7 @@ function grow(g, lines, why) {
     const next = GROWTH[g.grown];
     g.grown += 1;
     if (!g.couplings.some((c) => key(c) === key(next))) { g.couplings.push({ ...next, loose: false }); g.bag.fault += 1; }
+    if (has(g, "support")) g.supportLost += BUILD_SUPPORT;
     lines.push({ grew: next, why });
   } else {
     g.bag.fault += 2;
@@ -413,7 +446,7 @@ export function endRound(game) {
   g.cutUsed = 0;
   g.absorbedThisRound = {};
   const speed = speedOf(g);
-  const demand = demandFor(g.round);
+  const demand = askedOf(g);
   const securityDown = g.health["security-teams"] <= 0;
   const shield = g.proposal?.status === "approved" && g.proposal.kind === "night-watch";
   const cards = [];
@@ -434,13 +467,12 @@ export function endRound(game) {
     let spread = 0;
     if (attack) {
       if (has(g, "lockdown")) g.stats.attacks += 1; // counted once lockdown is in play
-      if (g.lockdown) g.stats.attacksGuessed += 1;
-      spread = !has(g, "lockdown") || g.lockdown || shield ? 0 : securityDown ? 2 : 1; // attackers move sideways once lockdown is in play
+      if (g.locked?.[event.id]) g.stats.attacksGuessed += 1;
+      spread = !has(g, "lockdown") || g.locked?.[event.id] || shield ? 0 : SIDEWAYS + (securityDown ? 1 : 0); // attackers move sideways once lockdown is in play
       for (let i = 0; i < spread; i += 1) {
         const out = g.couplings.filter((c) => parts.includes(c.from) && !c.loose);
         if (!out.length) break;
         const c = pick(g, out);
-        if (g.stance === "centralise" && (g.cutUsed || 0) < CENTRAL_CUTS) { g.cutUsed = (g.cutUsed || 0) + 1; g.stats.cut += 1; lines.push({ id: c.to, via: c.from, sideways: true, cut: true }); continue; }
         hit(g, c.to, 1, lines, { via: c.from, sideways: true });
       }
     }
@@ -481,7 +513,7 @@ export function endRound(game) {
   }
 
   // Lockdowns keep users waiting: slow harm.
-  if (g.lockdown) g.harm += 1;
+  g.harm += lockedCount(g); // every locked-down alert keeps its users waiting
 
   // The system grows on its own schedule, and faster when it falls short.
   const growth = [];
@@ -490,20 +522,21 @@ export function endRound(game) {
     if (g.treaty) growth.push({ paused: true });
     else grow(g, growth, "schedule");
   }
-  if (short && !g.lensUsed.theory) grow(g, growth, "short");
+  if (short) grow(g, growth, "short");
 
   const down = downParts(g);
   g.seenDown = (g.seenDown || 0) + down.length;
   if (has(g, "support")) g.supportLost += (g.harm - g.roundStart.harm) * SUPPORT_PER_HARM + (g.stats.wentWrong - g.roundStart.wrong) * SUPPORT_PER_BLAME + down.length * SUPPORT_PER_DOWN;
   const report = {
-    round: g.round, operator: operatorOf(g), stance: g.stance, lockdown: g.lockdown, treaty: g.treaty, speed, demand, short, named: !!g.lensUsed.theory && short,
+    round: g.round, operator: operatorOf(g), stance: g.stance, lockdown: g.lockdown, locked: { ...g.locked }, treaty: g.treaty, speed, demand, short, named: !!g.lensUsed.theory,
     proposal: g.proposal, cards, unexpected, growth, down, harm: g.harm,
   };
   report.front = frontPage(g, report);
   g.history = [...g.history, report];
   g.report = report;
   g.phase = "report";
-  if (g.health.users <= 0) Object.assign(g, { over: "lost", phase: "over", reason: "The users are down: the system everyone depends on has stopped." });
+  if (g.round === 0) { if (g.round + 1 >= g.rounds.length) g.phase = "final"; } // the first round can't end the game
+  else if (g.health.users <= 0) Object.assign(g, { over: "lost", phase: "over", reason: "The users are down: the system everyone depends on has stopped." });
   else if (down.length >= DOWN_TO_LOSE) Object.assign(g, { over: "lost", phase: "over", reason: `${down.length} parts are down at once: a system accident.` });
   else if (supportOf(g) <= 0) Object.assign(g, { over: "lost", phase: "over", reason: "Public support has run out: the people who waited have turned against the system, and the build stops." });
   else if (g.round + 1 >= g.rounds.length) g.phase = "final";
@@ -522,6 +555,7 @@ export function nextRound(game) {
   g.lensUsed = {};
   g.bonus = 0;
   g.lockdown = false;
+  g.locked = {};
   g.treaty = false;
   g.vote = null;
   g.lastInspect = null;
@@ -552,7 +586,8 @@ export function frontPage(g, r) {
 // system does not grow this round, and the treaty caps its speed.
 export function vote(game, signed) {
   if (!canAct(game) || !has(game, "summit") || !isSummit(game.round) || game.vote) return game;
-  return { ...game, vote: signed ? "signed" : "failed", treaty: !!signed };
+  const bag = signed ? { ...game.bag, clear: game.bag.clear + TREATY_WHITE } : game.bag;
+  return { ...game, bag, peek: signed ? null : game.peek, vote: signed ? "signed" : "failed", treaty: !!signed, actions: game.actions + (signed ? 0 : HOLDOUT_ACTIONS) };
 }
 
 // Today: the last draw from the bag (from The Race, where the bag is drawn at superintelligence). White, the system is

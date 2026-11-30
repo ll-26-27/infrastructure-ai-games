@@ -42,7 +42,7 @@ export default function Screen({ parts, lenses }) {
   const p = game.proposal;
   const P = p && PROPOSALS[p.kind];
 
-  if (game.over) {
+  if (game.over && (allDrawn || game.finalToken)) {
     return (
       <div className="na-screen">
         <header className="na-screen-head"><h1>Normal Accidents</h1><Status game={game} total={total} /></header>
@@ -75,7 +75,7 @@ export default function Screen({ parts, lenses }) {
               {has(game, "summit") && isSummit(game.round) && <div className="na-card na-summit"><p className="eyebrow">A summit, from The Race</p><h2>Sign a pause treaty, or the system grows</h2><p>{game.vote === "signed" ? "Everyone signed." : game.vote === "failed" ? "Someone held out. No treaty." : "Every seat answers."}</p></div>}
               <div className="na-card">
                 <h2>Something is wrong</h2>
-                <ol className="na-alerts">{evs.map((e) => <li key={e.id}><strong>{e.where}</strong><br /><span className="na-meta">{hitsOf(e).map(label).join(", ") || "no part"}</span></li>)}</ol>
+                <ol className="na-alerts">{evs.map((e) => <li key={e.id}><strong>{e.where}</strong>{game.locked?.[e.id] ? <span className="na-tag is-attack"> locked down</span> : null}<br /><span className="na-meta">{hitsOf(e).map(label).join(", ") || "no part"}</span></li>)}</ol>
               </div>
               {p && (
                 <div className="na-card na-loop">

@@ -6,8 +6,9 @@ import Board, { Status, dateRange, fmtDate } from "./Board.jsx";
 import {
   ACTIONS_PER_TURN, CENTRAL_CUTS, DEVICE_COST, INSPECT_COST, LOCKDOWN_SPEED, MAX_DEVICES, MAX_HEALTH, MAX_SLACK,
   PROPOSALS, REPAIR_COST, RESTART_COST, SLACK_COST, IMPROVISE_SPEED, TREATY_SPEED,
-  checkProposal, decideProposal, demandFor, deviceCount, endRound, finalDraw, has, hitsOf, inspect, installDevice, isSummit,
-  looseCount, newGame, newPieces, nextRound, operatorOf, repair, roundEvents, setLockdown, setStance, speedOf, toggleSlack,
+  BUILD_SUPPORT, CENTRAL_UNPLANNED, HOLDOUT_ACTIONS, SIDEWAYS, TREATY_WHITE,
+  askedOf, checkProposal, decideProposal, deviceCount, endRound, finalDraw, has, hitsOf, inspect, installDevice, isSummit,
+  lockAlert, looseCount, newGame, newPieces, nextRound, operatorOf, repair, roundEvents, setStance, speedOf, toggleSlack,
   useLens, vote,
 } from "./rules.mjs";
 
@@ -25,23 +26,23 @@ function broadcast(message) {
 }
 
 const STANCES = {
-  centralise: { name: "Central control", text: `The control room follows the procedure: the first ${CENTRAL_CUTS} hits that travel along a coupling are cut.` },
-  improvise: { name: "Let the operators improvise", text: `Operators on the spot catch the first hit nobody planned for. It takes time: −${IMPROVISE_SPEED} speed.` },
+  centralise: { name: "Central control", text: `The control room cuts the first ${CENTRAL_CUTS} failures travelling along a coupling. But it follows the procedure, so a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage.` },
+  improvise: { name: "Let the operators improvise", text: `Operators on the spot catch every hit nobody planned for. But nobody is cutting the failures that travel along couplings, and improvising takes time: −${IMPROVISE_SPEED} speed.` },
 };
 
 // Each piece of the game, as it arrives: one sentence, and where it comes from.
 export const PIECES = {
-  repair: { title: "Repair", from: "the course: Perrow", text: `Four real alerts come in each round. Click a part to give it a point back (${REPAIR_COST} action), or restart one that is down (${RESTART_COST}). The parts ringed in yellow are the ones the alerts touch.` },
-  slack: { title: "Slack", from: "the course: Perrow's tight coupling", text: `Click an arrow to loosen it (${SLACK_COST} actions): a hit along a loose coupling is absorbed. But slack slows the system, −1 speed while it is loose.` },
-  devices: { title: "Safety devices", from: "the course: Perrow", text: `A safety device (${DEVICE_COST} actions) absorbs the first hit on its part each round. It is a part too: it puts a black marble in the bag, and it can fail.` },
-  inspect: { title: "The bag", from: "The Race", text: `After the accidents, a marble comes out of the bag for each accident that touched the system, and a black one is a hit nobody saw coming. Inspecting (${INSPECT_COST} action) turns over the next marble, and takes a black one out.` },
-  lenses: { title: "Your lenses", from: "your own piles, September 28", text: "Each of you holds one of the piles the class sorted the course into. Each gives its player one free move a round." },
+  repair: { title: "Repair", from: "the course: Perrow", text: `Four real alerts come in each round. The system is already worn. Click a part to give it a point back (${REPAIR_COST} action), or restart one that is down (${RESTART_COST}). The parts ringed in yellow are the ones the alerts touch. A part knocked to its last point passes a hit along a tight coupling; a part knocked down passes one along all of them.` },
+  slack: { title: "Slack", from: "the course: Perrow's tight coupling", text: `Click an arrow to loosen it (${SLACK_COST} actions): a failure can't travel along a loose coupling. But slack slows the system, −1 speed while it is loose.` },
   speed: { title: "Speed", from: "the course: Winner", text: "The system is asked for speed, more as the weeks go on. Fall short, and it grows a new tight coupling on its own." },
-  stance: { title: "Who runs the system", from: "the course: Perrow", text: "Central control cuts hits that travel along couplings; operators who improvise catch the one nobody planned for. You can't have both." },
-  agent: { title: "The agent", from: "the CNA game's secret simultaneous choice", text: "Each round the agent proposes something. Everyone shows thumbs up or down on three, then the operator decides. If it goes wrong, the operator is blamed." },
-  summit: { title: "Summits", from: "The Race", text: `Every third round the table stops for a summit. If everyone signs a pause treaty, the system doesn't grow that round, but the treaty costs ${TREATY_SPEED} speed.` },
-  lockdown: { title: "Lockdown", from: "Break the data centre's night shift", text: `From now on an attacker moves sideways along a coupling. If you think the alerts are sabotage, lock down: it stops them, for ${LOCKDOWN_SPEED} speed and 1 slow harm.` },
-  support: { title: "The build and public support", from: "Break the data centre", text: "Public support falls with the slow harm users bear, with every operator blamed, and with every part seen to be down. At 0 you lose." },
+  lenses: { title: "Your lenses", from: "your own piles, September 28", text: "Five of the piles the class sorted the course into. Each gives one free move a round. With fewer than five of you, some of you hold two." },
+  stance: { title: "Who runs the system", from: "the course: Perrow", text: "Central control cuts failures that travel along couplings, but is caught out by what nobody planned for. Operators who improvise catch the unplanned, but nobody stops the failures that travel. You can't have both." },
+  agent: { title: "The agent", from: "the CNA game's secret simultaneous choice", text: "Each round the agent proposes something. Everyone shows thumbs up or down on three, then the operator decides. If it goes wrong, the operator is blamed. Until it is approved, it counts as stopped." },
+  summit: { title: "Summits", from: "The Race", text: `Every third round the table stops for a summit. Everyone signs a pause treaty (the system doesn't grow, ${TREATY_WHITE} white marbles go in the bag, −${TREATY_SPEED} speed), or someone holds out (the race goes on: the system grows, and you get ${HOLDOUT_ACTIONS} extra actions).` },
+  devices: { title: "Safety devices", from: "the course: Perrow", text: `A safety device (${DEVICE_COST} actions) absorbs the first hit on its part each round. It is a part too: it puts a black marble in the bag, and it can fail.` },
+  inspect: { title: "Inspecting the bag", from: "The Race", text: `A marble comes out of the bag for each accident that touched the system, and a black one is a hit nobody saw coming. Inspecting (${INSPECT_COST} action) turns over the next marble and fixes a black one, but some black marbles are built in: the bag never holds fewer than it started with.` },
+  lockdown: { title: "Lockdown", from: "Break the data centre's night shift", text: `From now on an attacker moves sideways along ${SIDEWAYS} couplings. Lock down an alert you think is sabotage: it stops an attacker there, for ${LOCKDOWN_SPEED} speed and 1 slow harm each. Lock down an accident and you pay for nothing.` },
+  support: { title: "The build and public support", from: "Break the data centre", text: `Public support falls with the slow harm users bear, with every operator blamed, with every part seen to be down, and by ${BUILD_SUPPORT} every time the build adds to the system. At 0 you lose.` },
 };
 
 export function Line({ l, label }) {
@@ -182,7 +183,6 @@ function LastDraw({ game, onDraw }) {
 
 export default function Table({ parts, events, lenses, proposals, intro, initialGame = null }) {
   const [game, setGame] = useState(initialGame);
-  const [chosen, setChosen] = useState(lenses.map((l) => l.id));
   const [mode, setMode] = useState("repair"); // repair | device | materiality | institution
   const [seed, setSeed] = useState(1);
   const [rules, setRules] = useState(false);
@@ -203,8 +203,8 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   }, [game, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = (f) => setGame((g) => f(g));
-  const start = (ids = chosen, short = false) => {
-    setGame(newGame(short ? events.slice(-SHORT_ROUNDS * 4) : events, { lenses: lenses.map((l) => l.id).filter((id) => ids.includes(id)), seed }));
+  const start = (short = false) => {
+    setGame(newGame(short ? events.slice(-SHORT_ROUNDS * 4) : events, { lenses: lenses.map((l) => l.id), seed }));
     setRules(false);
     setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 50);
   };
@@ -214,33 +214,23 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
       <>
         {intro}
         <div className="na-quick">
-          <button type="button" className="na-button na-start" onClick={() => start(lenses.map((l) => l.id))}>Start the game</button>
-          <button type="button" className="na-button na-start is-quiet" onClick={() => start(lenses.map((l) => l.id), true)}>Short game ({SHORT_ROUNDS} rounds)</button>
-          <span className="na-meta">The full game is {Math.ceil(events.length / 4)} rounds from {fmtDate(events[0].date)}, about 25 minutes; the short game starts at {fmtDate(events[events.length - SHORT_ROUNDS * 4].date)}, about 17. Five players, one lens each. Fewer of you? <a href="#na-lenses">Choose your lenses first</a>. For the projector, open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser.</span>
+          <button type="button" className="na-button na-start" onClick={() => start(false)}>Start the game</button>
+          <button type="button" className="na-button na-start is-quiet" onClick={() => start(true)}>Short game ({SHORT_ROUNDS} rounds)</button>
+          <span className="na-meta">The full game is {Math.ceil(events.length / 4)} rounds from {fmtDate(events[0].date)}, about 25 minutes; the short game starts at {fmtDate(events[events.length - SHORT_ROUNDS * 4].date)}, about 17. Three to five players. For the projector, open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser.</span>
         </div>
-        <section className="na-setup" id="na-lenses" aria-label="Choose your lenses">
-          <h2>Who is at the table?</h2>
-          <p>Three to five of you. Each takes one <strong>lens</strong>: a pile the class sorted the course into on September 28, in the class&apos;s own words. Untick the ones nobody holds, then start below.</p>
+        <section className="na-setup" id="na-lenses" aria-label="Your lenses">
+          <h2>Your lenses</h2>
+          <p>Each of you holds a <strong>lens</strong>: one of the piles the class sorted the course into on September 28, in the class&apos;s own words. All five are always in play; with fewer than five of you, some of you hold two. Each gives one free move a round, from round 2.</p>
           <ul className="na-lenses">
             {lenses.map((l) => (
-              <li key={l.id} className={chosen.includes(l.id) ? "is-on" : ""}>
-                <label>
-                  <input type="checkbox" checked={chosen.includes(l.id)} onChange={(e) => setChosen((c) => (e.target.checked ? [...c, l.id] : c.filter((x) => x !== l.id)))} />
-                  <span className="na-lens-name">{l.name}</span>
-                </label>
+              <li key={l.id} className="is-on">
+                <span className="na-lens-name">{l.name}</span>
                 <p className="na-lens-power">{l.power}</p>
                 <p className="na-meta">With {l.thinker}: <Link href={l.idea.href}>{l.idea.title}</Link></p>
                 <p className="na-meta na-piles">{l.piles.map((p) => <span key={p.id}><Link href={p.href}>{p.group}&apos;s pile {p.label}</Link>{p.cards.length ? `: ${p.cards.join(", ")}` : ""}</span>)}</p>
               </li>
             ))}
           </ul>
-          <div className="na-row">
-            <button type="button" className="na-button na-start" disabled={chosen.length < 3 || chosen.length > 5} onClick={() => start()}>
-              {chosen.length < 3 ? "Choose at least three lenses" : chosen.length > 5 ? "Five at most" : `Start with ${chosen.length} players`}
-            </button>
-            <button type="button" className="na-button na-start is-quiet" disabled={chosen.length < 3 || chosen.length > 5} onClick={() => start(chosen, true)}>Short game ({SHORT_ROUNDS} rounds)</button>
-          </div>
-          <p className="na-meta">For the projector: open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser before you start.</p>
         </section>
       </>
     );
@@ -253,7 +243,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   const P = p && PROPOSALS[p.kind];
   const target = p?.target ? label(p.target) : "";
   const speed = speedOf(game);
-  const demand = demandFor(game.round);
+  const demand = askedOf(game);
   const fresh = planning ? newPieces(game.round) : [];
   const summitNow = planning && has(game, "summit") && isSummit(game.round) && !game.vote;
 
@@ -307,7 +297,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
         </div>
 
         <aside className="na-side" aria-label="This round">
-          {game.over && <Debrief game={game} lensName={lensName} onAgain={() => { setGame(null); setDrawn(0); setSeed(Math.floor(Math.random() * 2 ** 31)); }} />}
+          {game.over && (allDrawn || game.finalToken) && <Debrief game={game} lensName={lensName} onAgain={() => { setGame(null); setDrawn(0); setSeed(Math.floor(Math.random() * 2 ** 31)); }} />}
 
           {planning && fresh.length > 0 && (
             <div className="na-card na-new">
@@ -325,15 +315,15 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                 <ol className="na-alerts">
                   {evs.map((e) => {
                     const hits = hitsOf(e);
-                    return <li key={e.id}><strong>{e.where}</strong> <span className="na-meta">{fmtDate(e.date)}</span><br /><span className="na-meta">{hits.length ? `Touches ${hits.map((h) => (h === "users" ? "Users (who would wait)" : label(h))).join(", ")}` : "Touches no part of the system"}</span></li>;
+                    return (
+                      <li key={e.id}>
+                        <strong>{e.where}</strong> <span className="na-meta">{fmtDate(e.date)}</span><br /><span className="na-meta">{hits.length ? `Touches ${hits.map((h) => (h === "users" ? "Users (who would wait)" : label(h))).join(", ")}` : "Touches no part of the system"}</span>
+                        {has(game, "lockdown") && <label className="na-lock"><input type="checkbox" checked={!!game.locked?.[e.id]} onChange={(ev) => act((g) => lockAlert(g, e.id, ev.target.checked))} /> Lock down: sabotage?</label>}
+                      </li>
+                    );
                   })}
                 </ol>
-                {has(game, "lockdown") && (
-                  <label className="na-toggle">
-                    <input type="checkbox" checked={game.lockdown} onChange={(e) => act((g) => setLockdown(g, e.target.checked))} />
-                    <span><strong>Lock down:</strong> treat it as sabotage on the night shift. No attacker moves sideways; −{LOCKDOWN_SPEED} speed, 1 slow harm.</span>
-                  </label>
-                )}
+                {has(game, "lockdown") && <p className="na-meta">Each lockdown: −{LOCKDOWN_SPEED} speed and 1 slow harm. An attacker you didn't lock down moves sideways along {SIDEWAYS} couplings.</p>}
               </div>
 
               {has(game, "stance") && (
@@ -356,7 +346,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                   <p className="na-meta">If it works: {P.good(target)} The risk: {P.bad(target)} <Link href={proposals[p.kind].idea.href}>{proposals[p.kind].idea.title}</Link>.</p>
                   {p.status === "open" ? (
                     <>
-                      {p.checked && <p className={`na-peek ${game.peek}`}>You checked: the next marble is {game.peek === "fault" ? "black" : "white"}.</p>}
+                      {p.checked && (p.seen && game.peek === p.seen ? <p className={`na-peek ${game.peek}`}>You checked: the next marble is {game.peek === "fault" ? "black" : "white"}.</p> : <p className="na-meta">You checked, but the bag has changed since.</p>)}
                       <p className="na-meta">Thumbs up or down on three, then the operator decides.</p>
                       <div className="na-row">
                         <button type="button" className="na-button" onClick={() => act((g) => decideProposal(g, true))}>Approve</button>
@@ -398,13 +388,13 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                       );
                     })}
                   </ul>
-                  {has(game, "inspect") && <div className="na-row"><button type="button" className="na-button is-quiet" disabled={game.actions < INSPECT_COST} onClick={() => act((g) => inspect(g))}>Inspect the bag ({INSPECT_COST} action)</button></div>}
-                  {game.lastInspect && <p className={`na-peek ${game.lastInspect}`}>{game.lastInspect === "fault" ? "A black marble: a hidden fault, found and taken out." : "A white marble. It goes back, and it is the next one drawn."}</p>}
+                  {has(game, "inspect") && <div className="na-row"><button type="button" className="na-button is-quiet" disabled={game.actions < INSPECT_COST || game.peek === "clear"} onClick={() => act((g) => inspect(g))}>Inspect the bag ({INSPECT_COST} action)</button></div>}
+                  {game.lastInspect && <p className={`na-peek ${game.lastInspect === "clear" ? "clear" : "fault"}`}>{game.lastInspect === "fault" ? "A black marble: a hidden fault, found and taken out." : game.lastInspect === "built-in" ? "A black marble, but one that is built in: it stays, and it is the next one drawn." : "A white marble. It goes back, and it is the next one drawn."}</p>}
                 </div>
               )}
 
               <div className="na-card na-end">
-                {has(game, "speed") && <p className={speed < demand ? "na-warn" : "na-meta"}>Speed {speed}, {demand} asked for.{speed < demand ? (game.lensUsed.theory ? " You fall short, but you named it: no growth for it." : " You fall short: the system will grow.") : ""}</p>}
+                {has(game, "speed") && <p className={speed < demand ? "na-warn" : "na-meta"}>Speed {speed}, {demand} asked for.{speed < demand ? " You fall short: the system will grow." : ""}</p>}
                 <p className="na-meta">{game.actions} of {ACTIONS_PER_TURN} actions left.</p>
                 <button type="button" className="na-button" onClick={() => { setDrawn(0); act((g) => endRound(g)); }}>The accidents happen</button>
               </div>

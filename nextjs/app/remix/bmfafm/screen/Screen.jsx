@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GOALS, TAKEOVER, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE, longDate, possessive, capFirst, theName } from "../data.mjs";
+import { GOALS, TAKEOVER, TREATY_CLAUSES, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE, longDate, possessive, capFirst, theName } from "../data.mjs";
 import { cardOf, rulesOf, where, odds, ownedKeys, finishedKeys } from "../engine.mjs";
 import { Board, CHANNEL, Debrief, DoomTrail, HEADS, Paper, PlayerScreen, Track } from "../Table.jsx";
 
@@ -58,6 +58,14 @@ export default function Screen() {
           <h2 className="rx-screen-status" style={{ "--pc": g.ended ? "#3b2a1a" : s.color }}>{status}</h2>
           {g.treaty && !g.ended && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {rulesOf(g).treatyRounds} rounds held</p>}
           {g.vote && !g.vote.done && <p className="rx-treaty">Summit: {g.vote.i} of {g.seats.length} have voted</p>}
+          {g.vote && !g.vote.done && (
+            <div className="rx-card rx-ontable">
+              <p className="rx-label">On the table: the pause treaty</p>
+              <p>It starts only if all {g.seats.length} vote yes. While it holds:</p>
+              <ul className="rx-clauses">{TREATY_CLAUSES.map((c) => <li key={c.text}>{c.text}</li>)}</ul>
+              <p>If it is still in force at the end of the {["first", "second", "third", "fourth", "fifth"][rulesOf(g).treatyRounds - 1]} round after signing, everyone shares the win.</p>
+            </div>
+          )}
           {card && <div className="rx-card"><p className="rx-label">Incident for {theName(g.seats[g.queue[0].p])}{card.date ? ` · ${longDate(card.date)}` : ""}</p><h3>{card.title}</h3>{card.where && <p>{card.where}</p>}</div>}
           <div className="rx-tracks">
             <Track label="Doom" value={g.doom} max={TAKEOVER} tone="doom" note={`The AI moves in at ${AI_MIDDLE} and ${AI_INNER}; at ${TAKEOVER} it takes over`} />

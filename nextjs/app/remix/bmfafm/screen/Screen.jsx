@@ -76,7 +76,7 @@ export default function Screen() {
           {g.ended && <Debrief g={g} />}
           {g.ended && (
             <ul className="rx-screen-goals">
-              {g.ended.scores.map(({ p, total, met, builds }) => <li key={p} style={{ "--pc": g.seats[p].color }}><span className="rx-dot" /><b>{g.seats[p].name}: {total} point{total === 1 ? "" : "s"}</b> · {GOALS[g.seats[p].goal]?.title} {met ? "(met)" : "(not met)"}{builds ? ` · built in secret ${builds}×` : ""}</li>)}
+              {g.ended.scores.map(({ p, total, met, goal, builds }) => <li key={p} style={{ "--pc": g.seats[p].color }}><span className="rx-dot" /><b>{g.seats[p].name}: {total} point{total === 1 ? "" : "s"}</b> · {GOALS[g.seats[p].goal]?.title} {met ? (goal ? "(met)" : "(met, but the world did not survive)") : "(not met)"}{builds ? ` · built in secret ${builds}×` : ""}</li>)}
             </ul>
           )}
         </div>
@@ -96,11 +96,11 @@ function Standings({ g }) {
       <table className="rx-standings">
         <thead><tr><th>Player and private goal</th><th>Points</th></tr></thead>
         <tbody>
-          {ranked.map(({ p, total, met, builds }) => {
+          {ranked.map(({ p, total, met, goal, builds }) => {
             const s = g.seats[p];
             return (
               <tr key={s.key} style={{ "--pc": s.color }}>
-                <td><span className="rx-dot" /><b>{s.name}</b><small>{GOALS[s.goal]?.title} {met ? "(met)" : "(not met)"}{builds ? ` · built in secret ${builds}×` : ""}</small></td>
+                <td><span className="rx-dot" /><b>{s.name}</b><small>{GOALS[s.goal]?.title} {met ? (goal ? "(met)" : "(met, but the world did not survive)") : "(not met)"}{builds ? ` · built in secret ${builds}×` : ""}</small></td>
                 <td>{total}</td>
               </tr>
             );

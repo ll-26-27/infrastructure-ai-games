@@ -1,0 +1,40 @@
+/* The essay's figures: live parts of the games between its paragraphs. Everything here is prefixed es-. */
+
+.es-figure { max-width: 740px; margin: 40px 0; padding: 20px 22px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
+.es-figure > .eyebrow { margin-bottom: 14px; }
+.es-figure figcaption { margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.es-figure figcaption a { color: var(--accent); white-space: nowrap; }
+
+.es-widget { display: grid; gap: 12px; }
+.es-widget p { margin: 0; }
+.es-big { font-size: 18px; line-height: 1.45; }
+.es-small { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+
+.es-tokens { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.es-token { width: 24px; height: 24px; border-radius: 50%; display: inline-block; }
+.es-white { background: #f4f1e8; border: 2px solid #c9c2ae; }
+.es-black { background: #0b0b0b; border: 2px solid #666; }
+
+.es-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.es-widget button { padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.es-widget button:hover { background: var(--hover); }
+.es-widget button.es-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.es-widget button.es-quiet { border-color: transparent; background: none; color: var(--muted); padding-left: 0; }
+
+.es-result { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); font-weight: 600; }
+.es-result.es-white { border-color: #c9c2ae; background: none; }
+.es-result.es-black { border-color: var(--error); color: var(--error); background: none; }
+.es-result.es-stopped { color: var(--muted); }
+
+.es-slider { display: grid; gap: 6px; font-size: 15px; }
+.es-slider input { width: 100%; accent-color: var(--accent); }
+.es-meter { height: 10px; border-radius: 5px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; }
+.es-meter span { display: block; height: 100%; background: var(--error); transition: width .15s; }
+
+.es-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.es-table th, .es-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.es-table th { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.es-table td:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+.es-table tr.es-locked td { color: var(--muted); }
+
+@media print { .es-widget button { display: none; } }

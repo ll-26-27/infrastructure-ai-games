@@ -16,20 +16,22 @@ export const sections = [
   { slug: "countdown", title: "Your games", short: "Your games", copy: "The games built from yours, from Monday, November 30, at 12:45." },
   { slug: "cna-game", title: "CNA game", short: "CNA game", copy: "Our game about AI and infrastructure, piece by piece.", route: true },
   { slug: "break-the-datacentre", title: "Break the data centre", short: "Break the data centre", copy: "Stop a data centre being built; if you can't, take a job inside and break it as the impostor on the night shift.", route: true },
+  { slug: "essay", title: "Essay: The winning line", short: "Essay", copy: "What games argue through their rules, what they teach instead, and what the seven games this class has say about infrastructure and the AI race." },
   { slug: "student-games", title: "Student games", short: "Student games", copy: "Seven games: yours as you made them, three combined versions, and one game made from all of them.", route: true },
 ];
 
 // The sections that are routes in app/ rather than folders in content/. Listed here, not looked up on disk, because
 // app/'s source files are not on the server once the site is deployed.
-const routes = new Set(["challenges", "database", "mechanics", "inspirations", "timeline", "countdown", "game", "games", "originals", "gallery", "graphs", "remix", "student-games"]);
+const routes = new Set(["challenges", "database", "mechanics", "inspirations", "timeline", "countdown", "game", "games", "originals", "essay", "gallery", "graphs", "remix", "student-games"]);
 
-// The header links only these four. Everything else sits under one of them (see parent below), and the home page
+// The header links only these. Everything else sits under one of them (see parent below), and the home page
 // still shows a tile for every section.
 const nav = [
   { slug: "database", short: "Database" },
   { slug: "inspirations", short: "Inspirations" },
   { slug: "originals", short: "Originals" },
   { slug: "games", short: "Games" },
+  { slug: "essay", short: "Essay" },
 ];
 
 // The sections that have something in them yet: a content folder or a route.

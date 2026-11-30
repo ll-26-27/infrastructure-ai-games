@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 const units = [["days", 86400], ["hours", 3600], ["minutes", 60], ["seconds", 1]];
 
 // Until the target time this is a clock. After it, the clock gives way to the games.
-export default function Countdown({ target, games = [], note, open = false }) {
+export default function Countdown({ target, games = [], note, open = false, heading, line }) {
   const end = new Date(target).getTime();
   const [now, setNow] = useState(null);
   useEffect(() => {
@@ -18,8 +18,8 @@ export default function Countdown({ target, games = [], note, open = false }) {
   if (open || (now !== null && now >= end)) {
     return (
       <>
-        <h1>{games.length ? "Your games are ready." : "It's ready."}</h1>
-        {games.length > 0 && <p className="cd-when">Each is played by a whole table on one laptop.</p>}
+        <h1>{heading || (games.length ? "Your games are ready." : "It's ready.")}</h1>
+        {games.length > 0 && <p className="cd-when">{line || "Each is played by a whole table on one laptop."}</p>}
         {games.length > 0 && (
           <nav className="cd-games" aria-label="The games">
             {games.map(({ href, title, from, copy }) => (

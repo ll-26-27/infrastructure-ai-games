@@ -21,13 +21,14 @@ export const sections = [
 
 // The sections that are routes in app/ rather than folders in content/. Listed here, not looked up on disk, because
 // app/'s source files are not on the server once the site is deployed.
-const routes = new Set(["challenges", "database", "mechanics", "inspirations", "timeline", "countdown", "game", "games", "gallery", "graphs", "remix", "student-games"]);
+const routes = new Set(["challenges", "database", "mechanics", "inspirations", "timeline", "countdown", "game", "games", "originals", "gallery", "graphs", "remix", "student-games"]);
 
-// The header links only these three. Everything else sits under one of them (see parent below), and the home page
+// The header links only these four. Everything else sits under one of them (see parent below), and the home page
 // still shows a tile for every section.
 const nav = [
   { slug: "database", short: "Database" },
   { slug: "inspirations", short: "Inspirations" },
+  { slug: "originals", short: "Originals" },
   { slug: "games", short: "Games" },
 ];
 
@@ -43,7 +44,7 @@ export async function readySections() {
 const parent = {
   cards: "inspirations", "games-history": "inspirations", takeover: "inspirations", gallery: "inspirations", stories: "inspirations",
   mechanics: "inspirations", timeline: "inspirations", challenges: "inspirations", graphs: "inspirations",
-  countdown: "games", remix: "games", "student-games": "games", "normal-accidents": "games", race: "games", "cna-game": "games", "break-the-datacentre": "games", game: "inspirations",
+  countdown: "games", remix: "games", "student-games": "games", "normal-accidents": "games", race: "originals", "cna-game": "originals", "break-the-datacentre": "originals", game: "inspirations",
 };
 
 export async function SiteHeader({ current = "" }) {

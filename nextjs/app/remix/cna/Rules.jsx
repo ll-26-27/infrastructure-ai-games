@@ -24,13 +24,13 @@ export default function Rules({ countries = {} }) {
                 <p><b>Your hand:</b> every year each leader is dealt seven cards: two attacks, two to develop AI, two to reinforce, and a wildcard. One of them always helps your weakest bar. The countries the game runs choose from every card.</p>
                 <ul>{Object.entries(KINDS).map(([k, v]) => <li key={k} className={`k-${k}`}><b className="cx-dot">{v.label}:</b> {v.copy}</li>)}</ul>
                 <p>A wildcard is three face-down cards: half are good news, half are real breakdowns from the database that now happen to you. Lethal autonomous weapons are the strongest attack, and the most dangerous for everyone: two doom tokens go in your bag.</p>
-                <p>Cards resolve in order: protests, then reinforce, then develop, then wildcards, then attacks. So a protest can stop a build the same year, shoring up your defences protects you the same year, and an inspection catches what was built in secret that year. A successful hack, attack or assassination makes the target lose next year&apos;s turn.</p>
+                <p>Cards resolve in order: protests, then reinforce, then develop, then wildcards, then attacks. So a protest can stop a build the same year, shoring up your defences protects you the same year, and an inspection catches what was built in secret that year. A successful hack, military strike, lethal autonomous weapons or assassination makes the target lose next year&apos;s turn.</p>
                 <p><b>Knock-on failures:</b> a heavy hit (10 or more off one bar) runs along the country&apos;s couplings, so Taiwan&apos;s trouble reaches everyone who buys its chips.</p>
               </div>
               <div>
                 <h3>The AI and the pause</h3>
                 <ul>
-                  <li><b>The AI</b> rolls every year and stops in one country, or more as the world gets riskier. That country draws an incident.</li>
+                  <li><b>The AI</b> rolls every year and stops in one country, or more as the world gets riskier. That country draws an incident; one incident is the AI offering a deal: next year, before you play, take 10 AI and 2 doom tokens, or refuse.</li>
                   <li><b>A pause</b> is called with a card and voted on the next year, by everyone at once. It needs every yes. While it holds, AI doesn&apos;t grow and safe tokens come easier.</li>
                   <li><b>Breaking it:</b> play a card that grows AI and the pause ends, openly, for 10 allies. Or build in secret: it looks like Internal investment, and the envelope stays sealed until the pause ends. Inspect their data centres is dealt only around a pause, to catch it.</li>
                 </ul>
@@ -49,7 +49,7 @@ export default function Rules({ countries = {} }) {
                 <ul>
                   <li><b>One country wins:</b> it switches on superintelligence and draws white, or is the last one standing, or is the only country within {BLOC} AI of the leader with at least {ALLIES_TO_WIN} allies when time runs out.</li>
                   <li><b>Some countries win:</b> a pause holds {PAUSE_YEARS} years (2 in a four-year game), or several draw white the same year, or, when time runs out, every country within {BLOC} AI of the leader that has at least {ALLIES_TO_WIN} allies.</li>
-                  <li><b>Everyone loses:</b> a black token at the centre, the AI taking over (risk 100), world war (tension 100; it eases by {TENSION_COOLS} at the end of every year), or every economy giving out at once.</li>
+                  <li><b>Everyone loses:</b> a black token at the centre, the AI taking over (risk 100), world war (tension 100; it eases by {TENSION_COOLS} at the end of every year), or the bubble bursting (the economies of the countries still standing average below 15).</li>
                 </ul>
               </div>
               <div className="cx-wide">

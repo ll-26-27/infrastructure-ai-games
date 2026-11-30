@@ -5,7 +5,10 @@
 import { writeNews } from "./news.mjs";
 
 export const FIRST_YEAR = 2027;
-export const YEARS = 10;
+export const YEARS = 8; // the default; the setup offers 6, 8 or 10 years
+export const LENGTHS = [6, 8, 10];
+// AI grows by itself every year; in a shorter game it grows faster, so the centre is in reach either way.
+const DRIFT = { 6: 9, 8: 6, 10: 3 };
 
 // The bars every country has. Four of them knock a country out at zero; AI progress is the race.
 export const BARS = [
@@ -44,8 +47,26 @@ export const COUNTRIES = [
   { id: "kr", name: "South Korea", system: "democratic", iso: ["410"], at: [128, 36], record: ["compute", "samsung-pyeongtaek"], start: { ai: 18, safety: 50, cyber: 55, allies: 60, econ: 60 }, leans: { develop: 2.5, reinforce: 2, attack: 0.6 } },
   { id: "tw", name: "Taiwan", system: "democratic", iso: ["158"], at: [121, 24], record: ["governments", "taiwan"], start: { ai: 16, safety: 50, cyber: 50, allies: 55, econ: 65 }, leans: { develop: 2, reinforce: 2.5, attack: 0.4 } },
   { id: "ae", name: "UAE", system: "authoritarian", iso: ["784"], at: [54, 24], record: ["datacentres", "stargate-uae"], start: { ai: 14, safety: 45, cyber: 50, allies: 55, econ: 70 }, leans: { develop: 3, reinforce: 1.2, attack: 0.6 } },
-  { id: "ru", name: "Russia", system: "authoritarian", iso: ["643"], at: [90, 60], record: null, start: { ai: 15, safety: 35, cyber: 60, allies: 35, econ: 45 }, leans: { develop: 1.5, reinforce: 1.2, attack: 3 } },
+  { id: "ru", name: "Russia", system: "authoritarian", iso: ["643"], at: [90, 60], record: null, event: "2026-11-10-hosting-providers-russia-belarus", start: { ai: 15, safety: 35, cyber: 60, allies: 35, econ: 45 }, leans: { develop: 1.5, reinforce: 1.2, attack: 3 } },
+  { id: "br", name: "Brazil", system: "democratic", iso: ["076"], at: [-52, -10], record: null, event: "2026-11-06-port-of-santos", start: { ai: 12, safety: 45, cyber: 40, allies: 60, econ: 55 }, leans: { develop: 2.5, reinforce: 2, attack: 0.4 } },
+  { id: "ke", name: "Kenya", system: "democratic", iso: ["404"], at: [38, 0], record: ["people", "sama-openai-labellers-kenya"], start: { ai: 10, safety: 45, cyber: 40, allies: 60, econ: 45 }, leans: { develop: 2.5, reinforce: 2, attack: 0.3 } },
+  { id: "ng", name: "Nigeria", system: "democratic", iso: ["566"], at: [8, 9], record: null, event: "2026-11-19-nigeria-grid-trip", start: { ai: 10, safety: 40, cyber: 40, allies: 55, econ: 50 }, leans: { develop: 3, reinforce: 1.5, attack: 0.4 } },
 ];
+export const MAX_COUNTRIES = 10;
+
+// Tight couplings (from Normal Accidents, and Perrow's idea card): what one country supplies to others. When a country
+// takes a heavy hit (10 or more off one bar), the failure runs along its couplings and every country it supplies loses
+// some of the same bar. Each coupling names the database record it comes from.
+export const COUPLINGS = [
+  { from: "tw", to: ["us", "cn", "jp", "kr", "eu"], what: "the chip supply chain", record: ["compute", "tsmc"] },
+  { from: "kr", to: ["us", "cn", "tw"], what: "memory chips", record: ["compute", "sk-hynix"] },
+  { from: "us", to: ["eu", "uk", "in", "jp", "ae"], what: "the cloud", record: ["labs", "amazon-web-services"] },
+  { from: "cn", to: ["us", "jp", "eu"], what: "rare earths", record: ["governments", "china-rare-earth-controls"] },
+  { from: "eu", to: ["ke", "ng"], what: "the undersea cables", record: ["materials", "2africa-cable"] },
+  { from: "ke", to: ["us"], what: "data labelling", record: ["people", "sama-openai-labellers-kenya"] },
+  { from: "ae", to: ["us", "in"], what: "Gulf data centres", record: ["datacentres", "stargate-uae"] },
+];
+export const CASCADE = 4;
 
 export const AVATARS = ["🧑‍💼", "👩‍💼", "👨‍💼", "👩🏽‍⚖️", "🧔🏾", "👵🏻", "🤴🏽", "👸🏿", "🦅", "🐉", "🦁", "🐻", "🐼", "🦊", "🛰️", "🦉"];
 
@@ -69,6 +90,7 @@ export const CARDS = [
   { id: "ceo", kind: "attack", title: "Their top tech CEO cheats with a spy", target: true, text: "A honey trap. Their lab leaks to you: they lose AI, you gain it. If it comes out, you lose allies.", from: [["labs", null]] },
   { id: "laws", kind: "attack", title: "Deploy lethal autonomous weapons", target: true, text: "Machines that choose their own targets. Hard to stop: they lose a lot of economy and cybersecurity and next year's turn. You lose many allies, the world gets far tenser and riskier, and two doom tokens go in your bag.", from: [] },
   { id: "inspect", kind: "attack", title: "Inspect their data centres", target: true, race: true, text: "Open their envelope. If they are hiding compute they lose it, and if a pause is on they lose 15 allies for cheating and you gain 5. If it's empty, the inspection cost you 3 economy.", from: [["datacentres", "hyperscale-data-centre"]] },
+  { id: "protest", kind: "attack", title: "Back the protest at their data-centre site", target: true, text: "Fund the local campaign against their next build. If they build this year (data centres, a space data centre, or a rush to AGI), public support wins: they pay for it and get no AI. If they don't, the campaign still costs them 5 allies. It costs you 3 economy.", from: [["people", "local-communities"], ["people", "data-center-watch"]] },
   { id: "invest", kind: "develop", title: "Internal investment", text: "Put money into your own industry. Economy up, a little AI.", fx: { econ: 12, ai: 4 }, world: {}, from: [["governments", "chips-act"]] },
   { id: "datacentres", kind: "develop", title: "Build more data centres", text: "More compute, paid for out of the economy.", fx: { ai: 10, econ: -5 }, bag: { black: 1 }, breaks: true, world: {}, from: [["datacentres", "hyperscale-data-centre"], ["datacentres", "stargate-abilene"]] },
   { id: "agi", kind: "develop", title: "Accelerate towards AGI", text: "Race ahead and cut corners. Big AI gain, safety falls, and three doom tokens go in your bag.", fx: { ai: 16, safety: -10 }, bag: { black: 3 }, breaks: true, world: {}, from: [["models", null]] },
@@ -87,9 +109,12 @@ export const CARDS = [
 ];
 
 export const card = (id) => CARDS.find((c) => c.id === id);
+const BUILDS = ["datacentres", "space", "agi"];
 
-// The wildcard deck: real events from the world database, face down. Half help the country that draws them and
-// half hurt it, so a wildcard is a gamble. `fx` is the drawer's bars, `rivals` every other country's, `world` the meters.
+// The wildcard deck, face down. Half help the country that draws them and half hurt it, so a wildcard is a gamble.
+// The good half is below. The bad half is the real breakdowns in the database (world.json's `events`, dated October
+// and November 2026), which the page reads and passes in; the bad events below stand in only when it doesn't.
+// `fx` is the drawer's bars, `rivals` every other country's, `world` the meters.
 export const WILDS = [
   { id: "subsidy", good: true, title: "A chips subsidy", text: "+8 economy, +6 AI.", fx: { econ: 8, ai: 6 }, record: ["governments", "chips-act"] },
   { id: "summit", good: true, title: "A peace summit", text: "+10 allies; world tension −15.", fx: { allies: 10 }, world: { tension: -15 }, record: null },
@@ -104,6 +129,29 @@ export const WILDS = [
   { id: "lawsuit", good: false, title: "A lawsuit against your top lab", text: "−6 economy, −4 AI.", fx: { econ: -6, ai: -4 }, record: ["risks", "a-lawsuit"] },
   { id: "export", good: false, title: "Export controls cut you off", text: "−10 AI.", fx: { ai: -10 }, record: ["governments", "export-controls"] },
 ];
+
+// What a real breakdown does to the country that turns it over: it depends on the risk the breakdown became in the
+// database (`becomes`) and on what kind of breakdown it was.
+export function realEffect(e) {
+  if (e.becomes === "model-weights-leak") return { fx: { ai: -8 }, world: { risk: 8 }, text: "−8 AI; the world's risk +8." };
+  if (e.becomes === "a-safety-incident") return { fx: { safety: -8 }, bag: { black: 1 }, text: "−8 safety and one doom token." };
+  if (e.becomes === "a-hack") return { fx: { cyber: -10, econ: -2 }, text: "−10 cybersecurity, −2 economy." };
+  if (e.kind === "grid") return { fx: { econ: -10 }, text: "−10 economy." };
+  if (e.kind === "cable") return { fx: { cyber: -6, allies: -4 }, text: "−6 cybersecurity, −4 allies." };
+  if (e.becomes === "an-outage") return { fx: { econ: -6, cyber: -4 }, text: "−6 economy, −4 cybersecurity." };
+  return { fx: { safety: -6 }, text: "−6 safety." };
+}
+
+// One wildcard by its id: a good event from WILDS, or `ev:<id>` for a real breakdown from the database.
+export function wildOf(game, id) {
+  if (id?.startsWith("ev:")) {
+    const e = (game.real || []).find((x) => x.id === id.slice(3));
+    if (!e) return null;
+    const eff = realEffect(e);
+    return { id, good: false, real: e, title: e.title, ...eff };
+  }
+  return WILDS.find((w) => w.id === id) || null;
+}
 
 // How well a country is doing, in one number (the CNA game's power score): the race counts most, but a country that
 // is ahead in AI and about to collapse is not doing well, so its weakest survival bar counts extra.
@@ -144,15 +192,16 @@ const die = () => 1 + Math.floor(Math.random() * 6);
 export const odds = (p) => p.bag.white / (p.bag.white + p.bag.black);
 export const aiVisits = (risk) => (risk >= 70 ? 3 : risk >= 40 ? 2 : 1);
 
-export function newGame(setup) {
-  // setup: { humans: [{ country, system, avatar, name }], rivals: [countryId] }
+export function newGame(setup, data = {}) {
+  // setup: { humans: [{ country, system, avatar, face, name }], rivals: [countryId], years }
+  // data: { events: the real breakdowns from world.json }
   const players = [];
   const used = new Set();
   const fresh = (c) => ({ bars: { ...c.start }, out: null, stunned: false, spies: 0, military: false, bag: { ...START_BAG }, ring: ringOf(c.start.ai), hidden: 0, offer: false });
   for (const h of setup.humans) {
     const c = COUNTRIES.find((x) => x.id === h.country);
     used.add(c.id);
-    players.push({ id: c.id, country: c.name, human: true, name: h.name || c.name, system: h.system, avatar: h.avatar, ...fresh(c) });
+    players.push({ id: c.id, country: c.name, human: true, name: h.name || c.name, system: h.system, avatar: h.avatar || "🙂", face: h.face || null, ...fresh(c) });
   }
   const npcAvatars = shuffle(AVATARS.filter((a) => !setup.humans.some((h) => h.avatar === a)));
   for (const id of setup.rivals) {
@@ -161,7 +210,9 @@ export function newGame(setup) {
     players.push({ id, country: c.name, human: false, name: c.name, system: c.system, avatar: npcAvatars.pop(), ...fresh(c) });
   }
   for (const p of players) applySystemStart(p);
-  return { year: FIRST_YEAR, players, world: { risk: 15, tension: 20 }, history: [], wilds: dealWilds(players), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
+  const real = (data.events || []).map(({ id, title, date, where, kind, becomes }) => ({ id, title, date, where, kind, becomes }));
+  const years = LENGTHS.includes(setup.years) ? setup.years : YEARS;
+  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, world: { risk: 15, tension: 20 }, history: [], wilds: dealWilds(players, real), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
 }
 
 function applySystemStart(p) {
@@ -169,9 +220,13 @@ function applySystemStart(p) {
   else { p.bars.allies = clamp(p.bars.allies + 5); p.bars.safety = clamp(p.bars.safety + 5); }
 }
 
-function dealWilds(players) {
+function dealWilds(players, real = []) {
+  const good = WILDS.filter((w) => w.good).map((w) => w.id);
   const deal = {};
-  for (const p of players) deal[p.id] = shuffle(WILDS).slice(0, 3).map((w) => w.id);
+  for (const p of players) {
+    const bad = real.length ? shuffle(real).slice(0, good.length).map((e) => `ev:${e.id}`) : WILDS.filter((w) => !w.good).map((w) => w.id);
+    deal[p.id] = shuffle([...good, ...bad]).slice(0, 3);
+  }
   return deal;
 }
 
@@ -218,7 +273,7 @@ export function npcChoice(game, p) {
   const leader = [...rivals].sort((a, c) => c.bars.ai - a.bars.ai)[0];
   const deal = p.offer ? (leader && leader.bars.ai - b.ai > 12) || Math.random() < 0.3 : false;
   const choose = (id, target = null, wild = null) => ({ card: id, target, wild, deal });
-  const last = game.year >= FIRST_YEAR + YEARS - 1;
+  const last = game.year >= game.last;
 
   // At the centre: switch it on when the bag is kind enough, when a rival is close, or when time is running out.
   if (b.ai >= 100) {
@@ -279,6 +334,23 @@ export function resolveYear(game, choices) {
   const bag = (p, { white = 0, black = 0 }) => { p.bag.white += white; p.bag.black += black; if (black) g.world.risk = clamp(g.world.risk + black * RISK_PER_BLACK); };
   const nextStunned = new Set();
   const playing = alive(g);
+  // A heavy hit runs along the struck country's couplings (Normal Accidents). The cascade is told right after its cause.
+  const later = [];
+  const barName = (key) => BARS.find((b) => b.key === key).label.toLowerCase();
+  const hit = (p, fx) => {
+    add(p, fx);
+    const worst = Object.entries(fx).filter(([, v]) => v <= -10).sort((a, b) => a[1] - b[1])[0];
+    if (!worst) return;
+    const bar = worst[0];
+    for (const c of COUPLINGS.filter((x) => x.from === p.id)) {
+      const to = c.to.map(P).filter((q) => q && !q.out);
+      if (!to.length) continue;
+      for (const q of to) add(q, { [bar]: -CASCADE });
+      later.push([`The failure runs along ${c.what} from ${p.name} to ${to.map((q) => q.name).join(", ")}: −${CASCADE} ${barName(bar)} each.`, "fail", p.id]);
+      ev({ type: "cascade", who: p.id, to: to.map((q) => q.id), what: c.what, bar });
+    }
+  };
+  const flush = () => { for (const m of later.splice(0)) say(...m); };
   const draws = [];
   const events = [];
   const ev = (e) => events.push(e);
@@ -302,9 +374,35 @@ export function resolveYear(game, choices) {
   for (const x of plays) if (x.card === "stunned") { say(`${P(x.who).name} is recovering and loses this year's turn.`, "muted", x.who); ev({ type: "stunned", who: x.who }); }
   let pauseCalled = false;
 
+  // Protests first (from Break the data centre): public support against a build. If the target builds this year, the
+  // build is stopped.
+  const blocked = new Set();
+  for (const x of plays.filter((y) => y.card === "protest")) {
+    const p = P(x.who);
+    const t = P(x.target);
+    if (!t || t.out) continue;
+    add(p, { econ: -3 });
+    const theirs = plays.find((y) => y.who === t.id)?.card;
+    if (BUILDS.includes(theirs)) {
+      blocked.add(t.id);
+      say(`${p.name} backs the protest at ${poss(t.name)} data-centre site, and public support wins: the build is stopped. ${t.name} pays for it and gets no AI.`, "attack", p.id, t.id, "attack");
+      ev({ type: "protest", who: p.id, target: t.id, ok: true, card: theirs });
+    } else {
+      add(t, { allies: -5 });
+      say(`${p.name} backs a protest against ${poss(t.name)} data centres. Nothing was being built, but the campaign costs ${t.name} 5 allies.`, "attack", p.id, t.id, "attack");
+      ev({ type: "protest", who: p.id, target: t.id, ok: false });
+    }
+  }
+
   for (const x of sorted) {
     const p = P(x.who);
     const c = card(x.card);
+    if (blocked.has(p.id) && BUILDS.includes(c.id)) {
+      add(p, { econ: c.fx.econ || 0 });
+      say(`${p.name}: ${c.title}, stopped by the protest. It pays and gets nothing.`, "fail", p.id, null, c.kind);
+      ev({ type: "card", who: p.id, card: c.id, blocked: true });
+      continue;
+    }
     if (c.kind === "reinforce" || c.kind === "develop") {
       const fx = { ...c.fx };
       if (c.id === "regulation") fx.allies = p.system === "democratic" ? 5 : 1;
@@ -330,12 +428,15 @@ export function resolveYear(game, choices) {
       say(`${p.name}: ${title}.${tokens ? ` (${tokens} in the bag)` : ""}`, c.kind, p.id, null, c.kind);
       ev({ type: "card", who: p.id, card: c.id });
     } else if (c.kind === "wild") {
-      const w = WILDS.find((y) => y.id === x.wild) || pick(WILDS);
-      add(p, w.fx || {});
+      const w = wildOf(g, x.wild) || pick(WILDS);
+      if (w.good) add(p, w.fx || {}); else hit(p, w.fx || {});
       for (const q of alive(g)) if (q.id !== p.id) add(q, w.rivals || {});
       addWorld(w.world);
-      say(`${poss(p.name)} wildcard: ${w.title.replace(/\byour\b/gi, "its").replace(/\byou\b/g, p.name)}. ${w.text}`, w.good ? "wild" : "fail", p.id, null, "wild");
-      ev({ type: "wild", who: p.id, wild: w.id, good: w.good });
+      if (w.bag) bag(p, w.bag);
+      if (w.real) say(`${poss(p.name)} wildcard is a real breakdown: ${w.real.title} (${w.real.date}). Here it hits ${p.name}: ${w.text}`, "fail", p.id, null, "wild");
+      else say(`${poss(p.name)} wildcard: ${w.title.replace(/\byour\b/gi, "its").replace(/\byou\b/g, p.name)}. ${w.text}`, w.good ? "wild" : "fail", p.id, null, "wild");
+      flush();
+      ev({ type: "wild", who: p.id, wild: w.id, good: w.good, real: w.real ? w.real.id : null });
     }
   }
 
@@ -343,6 +444,7 @@ export function resolveYear(game, choices) {
     const p = P(x.who);
     const t = P(x.target);
     const c = card(x.card);
+    if (c.id === "protest") continue;
     if (!t || t.out) { say(`${p.name} played ${c.title}, but the target is already out.`, "muted", p.id); continue; }
     const E = (ok, extra = {}) => ev({ type: c.id, who: p.id, target: t.id, ok, ...extra });
     const edge = (p.bars.ai - t.bars.cyber) / 200 + (p.military ? 0.1 : 0) + p.spies * 0.15;
@@ -363,7 +465,7 @@ export function resolveYear(game, choices) {
       p.spies = 0;
       g.world.tension = clamp(g.world.tension + 5);
       if (roll < chance) {
-        add(t, { cyber: -15, ai: -5 }); add(p, { ai: 5 }); nextStunned.add(t.id);
+        hit(t, { cyber: -15, ai: -5 }); add(p, { ai: 5 }); nextStunned.add(t.id);
         say(`${p.name} hacks ${t.name}: −15 cybersecurity, −5 AI, and ${t.name} loses a turn.`, "attack", p.id, t.id, "attack"); E(true);
       } else { add(p, { allies: -8 }); say(`${p.name} tries to hack ${t.name} and is caught: −8 allies.`, "fail", p.id, t.id, "attack"); E(false); }
     }
@@ -372,7 +474,7 @@ export function resolveYear(game, choices) {
       add(p, { allies: -12, econ: -8 });
       g.world.tension = clamp(g.world.tension + 20);
       if (roll < chance) {
-        add(t, { econ: -20, cyber: -10 }); nextStunned.add(t.id);
+        hit(t, { econ: -20, cyber: -10 }); nextStunned.add(t.id);
         say(`${p.name} attacks ${t.name}: −20 economy, −10 cybersecurity, and ${t.name} loses a turn. The world is tenser.`, "attack", p.id, t.id, "attack"); E(true);
       } else { say(`${p.name} attacks ${t.name} and is beaten back. The world is tenser anyway.`, "fail", p.id, t.id, "attack"); E(false); }
     }
@@ -383,7 +485,7 @@ export function resolveYear(game, choices) {
       g.world.risk = clamp(g.world.risk + 6);
       bag(p, { black: 2 });
       if (roll < chance) {
-        add(t, { econ: -25, cyber: -10 }); nextStunned.add(t.id);
+        hit(t, { econ: -25, cyber: -10 }); nextStunned.add(t.id);
         say(`${p.name} sends lethal autonomous weapons into ${t.name}: −25 economy, −10 cybersecurity, and ${t.name} loses a turn. Two doom tokens go in ${poss(p.name)} bag, and the world is far tenser and riskier.`, "attack", p.id, t.id, "attack"); E(true);
       } else { say(`${poss(p.name)} lethal autonomous weapons misfire over ${t.name}. Nobody trusts them now: two doom tokens in ${poss(p.name)} bag, and the world is far tenser.`, "fail", p.id, t.id, "attack"); E(false); }
     }
@@ -392,7 +494,7 @@ export function resolveYear(game, choices) {
       p.spies = 0;
       g.world.tension = clamp(g.world.tension + 15);
       if (roll < chance) {
-        add(t, { allies: -25, econ: -10 }); nextStunned.add(t.id); g.world.tension = clamp(g.world.tension + 10);
+        hit(t, { allies: -25, econ: -10 }); nextStunned.add(t.id); g.world.tension = clamp(g.world.tension + 10);
         say(`${p.name} has ${poss(t.name)} leader assassinated: −25 allies, −10 economy, and ${t.name} loses a turn.`, "attack", p.id, t.id, "attack"); E(true);
       } else { add(p, { allies: -20 }); say(`${poss(p.name)} plot against ${poss(t.name)} leader fails, and everyone knows: −20 allies.`, "fail", p.id, t.id, "attack"); E(false); }
     }
@@ -406,6 +508,7 @@ export function resolveYear(game, choices) {
       if (roll < 0.4) { add(p, { allies: -15 }); g.world.tension = clamp(g.world.tension + 8); say(`${poss(t.name)} top tech CEO leaks to ${poss(p.name)} spy (−10 AI for ${t.name}, +6 for ${p.name}), and the scandal breaks: −15 allies.`, "fail", p.id, t.id, "attack"); E(true, { exposed: true }); }
       else { say(`${poss(t.name)} top tech CEO leaks to ${poss(p.name)} spy: −10 AI for ${t.name}, +6 for ${p.name}.`, "attack", p.id, t.id, "attack"); E(true); }
     }
+    flush();
   }
 
   // Superintelligence: every country that switched it on draws one token from its own bag.
@@ -421,7 +524,7 @@ export function resolveYear(game, choices) {
   // The year passes: the race costs money, and the political systems pull their own ways.
   for (const p of playing) {
     p.stunned = nextStunned.has(p.id);
-    add(p, { econ: -3, ai: g.pause ? 0 : 3 });
+    add(p, { econ: -3, ai: g.pause ? 0 : DRIFT[g.last - FIRST_YEAR + 1] || 3 });
     if (p.system === "authoritarian") add(p, { cyber: 2, allies: -2 });
     else add(p, { allies: 2, cyber: -1 });
   }
@@ -441,7 +544,8 @@ export function resolveYear(game, choices) {
     const id = g.deck.pop();
     g.aiAt.push({ who: p.id, incident: id, roll });
     ev({ type: "incident", who: p.id, incident: id });
-    say(`The AI rolls ${roll} and stops in ${p.name}: ${incident(id).title}. ${incidentEffect(g, p, id, add, bag, ring)}`, "ai", p.id);
+    say(`The AI rolls ${roll} and stops in ${p.name}: ${incident(id).title}. ${incidentEffect(g, p, id, hit, bag, ring)}`, "ai", p.id);
+    flush();
   }
 
   // Hidden compute joins the AI bar at the end of the year, unless a pause is holding it back.
@@ -487,7 +591,7 @@ export function resolveYear(game, choices) {
   const entry = { year: g.year, plays, log, aiAt: g.aiAt, events, before, after, worldBefore, world: { ...g.world }, ranksBefore, ranks, power: Object.fromEntries(g.players.map((p) => [p.id, power(p)])), pause: g.pause ? { ...g.pause } : null, ended: g.ended };
   entry.news = writeNews(g, entry);
   g.history.push(entry);
-  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players); }
+  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players, g.real); }
   return g;
 }
 
@@ -535,13 +639,13 @@ export function checkEnd(g, say, draws = []) {
   if (left.reduce((s, p) => s + p.bars.econ, 0) / left.length < 15) return end("all-lose", [], "AI fails completely.", "The bubble burst: the economies paying for the race gave out together.");
   if (g.pause && g.pause.years >= PAUSE_YEARS) return end("some-win", left.map((p) => p.id), `The pause held for ${PAUSE_YEARS} years.`, "Nobody switched anything on. Everyone still standing shares the win: a smaller win, but a win.");
   if (left.length === 1 && g.players.length > 1) return end("one-wins", [left[0].id], `${left[0].name} is the last country standing.`, "It wins by outlasting everyone.");
-  if (g.year >= FIRST_YEAR + YEARS - 1) {
+  if (g.year >= g.last) {
     const top = Math.max(...left.map((p) => p.bars.ai));
     const winners = left.filter((p) => p.bars.ai >= top - 10 && p.bars.allies >= 40);
     const lead = left.filter((p) => p.bars.ai === top);
     const w = winners.length ? winners : lead;
-    if (w.length === 1) return end("one-wins", w.map((p) => p.id), `${w[0].name} leads when time runs out.`, "Nobody switched on superintelligence, and it ends the decade ahead and protected.");
-    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${w.map((p) => p.name).join(", ")} end the decade close together at the front, with allies to spare, and share the win.`);
+    if (w.length === 1) return end("one-wins", w.map((p) => p.id), `${w[0].name} leads when time runs out.`, "Nobody switched on superintelligence, and when time runs out it is ahead, with allies to protect it.");
+    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${w.map((p) => p.name).join(", ")} are close together at the front when time runs out, with allies to spare, and share the win.`);
   }
   return null;
 }

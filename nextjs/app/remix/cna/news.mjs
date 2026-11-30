@@ -73,7 +73,16 @@ export function writeNews(g, entry) {
     const tc = t ? castOf(t) : null;
     const tn = t ? named(t) : null;
     const spy = any(SPIES);
-    if (e.type === "card") brief.push(BRIEF[e.card]?.(n, c) || `${n} plays ${e.card}.`);
+    if (e.type === "card" && e.blocked) brief.push(`${cap(n)} tried to build, but the protesters got there first. ${c.ceo} watches the cranes leave.`);
+    else if (e.type === "card") brief.push(BRIEF[e.card]?.(n, c) || `${n} plays ${e.card}.`);
+    if (e.type === "protest") {
+      if (e.ok) add(7, "Public support", `Protesters stop ${poss(tn)} data centre`, `Neighbours of ${poss(tc.lab)} new site, backed by money traced to ${n}, win the vote on the permit. The cranes leave, and ${tn} has paid for a building it won't get.`, "attack");
+      else brief.push(`${cap(n)} funds protests against data centres in ${tn}. Nothing was being built, but ${tc.leader} loses friends over it anyway.`);
+    }
+    if (e.type === "cascade") {
+      const to = e.to.map((id) => named(P(id)));
+      add(5, "Knock-on", `${cap(n)}'s trouble spreads along ${e.what}`, `What broke in ${n} didn't stay there. Through ${e.what}, it reaches ${to.join(", ")}. "Tightly coupled," say the engineers, as if that helps.`, "bad");
+    }
     if (e.type === "stunned") brief.push(`${n} spends the year picking up the pieces. ${c.leader} cancels all public appearances.`);
     if (e.type === "wild") {
       const lines = {
@@ -90,7 +99,9 @@ export function writeNews(g, entry) {
         lawsuit: `${c.lab} is sued by every author, artist and newspaper in ${n} at once.`,
         export: `Export controls cut ${n} off from the newest chips. ${c.ceo} calls it "a learning opportunity".`,
       };
-      add(e.good ? 2 : 3, e.good ? "Wildcard · good news" : "Wildcard · bad news", e.good ? `Lucky break for ${n}` : `Bad luck for ${n}`, lines[e.wild] || "", e.good ? "good" : "bad");
+      const real = e.real ? (g.real || []).find((x) => x.id === e.real) : null;
+      if (real) add(4, "Wildcard · it really happened", `${real.title}, again, in ${n}`, `It happened for real on ${real.date}${real.where ? `, in ${real.where}` : ""}. This year the same thing hits ${n}, and ${c.leader} has to explain why the backup didn't work.`, "bad");
+      else add(e.good ? 2 : 3, e.good ? "Wildcard · good news" : "Wildcard · bad news", e.good ? `Lucky break for ${n}` : `Bad luck for ${n}`, lines[e.wild] || "", e.good ? "good" : "bad");
     }
     if (e.type === "hack") {
       const crew = any(CREWS);

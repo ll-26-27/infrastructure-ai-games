@@ -323,3 +323,50 @@
 .cx-paper .cx-log .t-win { color: #2d7a3a; }
 .cx-pick.k-wild h3 { color: var(--k-wild); }
 .cx-screen .cx-reveal { font-size: 18px; }
+
+/* Make your own leader */
+.cx-president-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; }
+@media (max-width: 760px) { .cx-president-grid { grid-template-columns: 1fr; } }
+.cx-field-label { margin: 14px 0 8px !important; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cx-facemaker { display: grid; gap: 10px; }
+.cx-face-preview { display: flex; align-items: center; gap: 14px; }
+.cx-face-preview svg { border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+.cx-face-parts { display: grid; gap: 6px; }
+.cx-face-row { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; }
+.cx-face-row > span { font-size: 12px; color: var(--muted); }
+.cx-face-opts { display: flex; flex-wrap: wrap; gap: 4px; }
+.cx-face-opts button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; }
+.cx-face-opts button.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.cx-swatch { display: block; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); }
+.cx-face-svg { display: inline-block; vertical-align: middle; flex: none; }
+.cx-emoji { display: inline-block; line-height: 1; }
+.cx-avatar .cx-face-svg { border-radius: 50%; }
+.cx-cover-face { display: grid; place-items: center; margin: 8px 0; }
+.cx-cover-face svg { border-radius: 50%; background: var(--paper); border: 3px solid var(--accent); }
+.cx-about { margin: 8px 0 0 !important; }
+
+/* The reveal as a cut scene: night, then morning */
+.cx-night, .cx-morning { padding: 48px 28px; border-radius: 16px; text-align: center; animation: cx-pop .6s ease both; }
+.cx-night { min-height: 360px; display: grid; place-content: center; gap: 6px; background: radial-gradient(circle at 50% 20%, #24285a, #07081a 70%); color: #dfe3ff; cursor: pointer; }
+.cx-night h2 { margin: 6px 0; font-size: clamp(36px, 6vw, 64px); letter-spacing: -.04em; }
+.cx-night p { margin: 0 auto 10px; max-width: 520px; color: #aab0e0; }
+.cx-night .cx-btn.is-ghost { justify-self: center; color: #dfe3ff; border-color: #4a4f8a; }
+.cx-moon { font-size: 64px; animation: cx-moon 2.8s ease both; }
+@keyframes cx-moon { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cx-morning { background: linear-gradient(180deg, #ffe7a8, #fff6dc 60%); color: #2a2111; text-align: left; }
+.cx-morning .eyebrow, .cx-morning h2 { text-align: center; }
+.cx-morning h2 { margin: 6px auto 20px; max-width: 760px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -.03em; }
+.cx-sun { font-size: 56px; text-align: center; animation: cx-moon 1.2s ease both; }
+.cx-narration { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; padding: 0; list-style: none; }
+.cx-narration li { padding: 14px 18px; border-left: 5px solid #c9a23a; border-radius: 8px; background: rgba(255, 255, 255, .7); font-family: Georgia, serif; font-size: 19px; line-height: 1.45; opacity: 0; animation: cx-appear .7s ease both; }
+@keyframes cx-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cx-narration li:first-child { font-size: 23px; }
+.cx-narration li.t-attack, .cx-narration li.t-out, .cx-narration li.t-bad, .cx-narration li.t-fail { border-left-color: #d2453b; }
+.cx-narration li.t-good { border-left-color: #2f9e6b; }
+.cx-morning .cx-actions { justify-content: center; opacity: 0; animation: cx-appear .6s ease both; }
+
+/* The rest of the paper, folded away */
+.cx-more { margin-top: 16px; padding-top: 12px; border-top: 1px solid #1b1a17; }
+.cx-more > summary { cursor: pointer; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #8a2a20; }
+.cx-more[open] > summary { margin-bottom: 12px; }
+.cx-side-wide { padding-left: 0; border-left: 0; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin: 14px 0; }

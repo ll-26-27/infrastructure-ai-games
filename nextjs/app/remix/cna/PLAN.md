@@ -4,7 +4,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## How a game goes
 
-1. **Set up**, right under the one-minute how-to. Choose how many people are playing (one to five, on one laptop) and how long the game runs: 6, 8 or 10 years from 2027. Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules fold away, and open any time during play.
+1. **Set up**, right under the one-minute how-to. Choose how many people are playing (one to five, on one laptop) and how long the game runs: 4, 6, 8 or 10 years from 2027 (4 for four or five people, 6 for fewer, unless you choose). Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules fold away, and open any time during play.
 2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. The hand fits on one screen: pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what.
 3. **Night falls.** When the last leader has chosen, the cards are turned over in the dark, and the AI moves. Nothing on the board changes until everyone wakes up.
 4. **Morning.** Everyone wakes up and a narrator tells what happened: the biggest story first, then the next few.
@@ -48,7 +48,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## The game's length
 
-A full decade ran too long for a class. The game now offers 6, 8 or 10 years (6 by default). In a shorter game AI grows faster by itself each year, so the centre, and the draw from the bag, is in reach whichever length you choose.
+A full decade ran too long for a class. The game now offers 4, 6, 8 or 10 years. It starts at 4 for four or five people and 6 for one to three, and you can change it. A year takes about 45 seconds for each person to choose, plus about a minute for the morning and the paper: about 4 minutes a year for four people, so about 16 minutes for four years. In a shorter game AI grows faster by itself each year, so the centre, and the draw from the bag, is in reach whichever length you choose.
 
 ## How it ends, in numbers
 

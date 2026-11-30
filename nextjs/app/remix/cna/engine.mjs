@@ -5,10 +5,14 @@
 import { writeNews } from "./news.mjs";
 
 export const FIRST_YEAR = 2027;
-export const YEARS = 6; // the default; the setup offers 6, 8 or 10 years
-export const LENGTHS = [6, 8, 10];
+export const YEARS = 6; // the default for one to three people; four or five play SHORT_YEARS (the setup offers 4, 6, 8 or 10)
+export const SHORT_YEARS = 4;
+export const yearsFor = (people) => (people >= 4 ? SHORT_YEARS : YEARS);
+// About how long a year takes at the table: about 45 seconds for each person to choose, and a minute for the morning and the paper.
+export const minutesPerYear = (people) => Math.round((1 + 0.75 * people) * 2) / 2;
+export const LENGTHS = [4, 6, 8, 10];
 // AI grows by itself every year; in a shorter game it grows faster, so the centre is in reach either way.
-const DRIFT = { 6: 9, 8: 6, 10: 3 };
+const DRIFT = { 4: 18, 6: 9, 8: 6, 10: 3 };
 
 // The bars every country has. Four of them knock a country out at zero; AI progress is the race.
 export const BARS = [

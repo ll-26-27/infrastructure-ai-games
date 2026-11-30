@@ -28,7 +28,7 @@ const mechanics = [
   ["Bluffing", "Building in secret looks like an ordinary investment to everyone else, so an inspection is a guess."],
   ["Take That", "Backing a protest at a rival's data-centre site stops their build if they build that year."],
   ["Cooperative Play", "A pause that holds three years is a win for everyone still standing."],
-  ["Time Track", "Six, eight or ten years from 2027; if nobody switches it on, the last year decides."],
+  ["Time Track", "Four, six, eight or ten years from 2027; if nobody switches it on, the last year decides."],
   ["Player Elimination", "Any one of four bars at zero and your country is out."],
   ["Multiple Loss Conditions", "World war, AI takeover, a black token at the centre, economic collapse: four ways for everyone to lose."],
 ];

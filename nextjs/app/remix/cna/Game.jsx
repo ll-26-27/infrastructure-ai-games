@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BARS, COUNTRIES, FIRST_YEAR, HAND, KINDS, LENGTHS, MAX_COUNTRIES, PAUSE_YEARS, YEARS, alive, card, cardFx, countryOf, holdVote, newGame, npcChoice, odds, playable, resolveYear } from "./engine.mjs";
+import { BARS, COUNTRIES, FIRST_YEAR, HAND, KINDS, LENGTHS, MAX_COUNTRIES, PAUSE_YEARS, alive, minutesPerYear, yearsFor, card, cardFx, countryOf, holdVote, newGame, npcChoice, odds, playable, resolveYear } from "./engine.mjs";
 import { Bag, Ending, FrontPage, Morning, Night, Players, Ranking, Topline, VoteResult, WorldMap, colorsFor } from "./Board.jsx";
 import { Avatar, Face, FaceMaker } from "./Face.jsx";
 import Intro from "./Intro.jsx";
@@ -209,11 +209,13 @@ function StartLine({ country, about }) {
 
 function Setup({ onStart, info }) {
   const [count, setCount] = useState(2);
-  const [years, setYears] = useState(YEARS);
+  const [chosenYears, setYears] = useState(null); // null: follow the table (4 years for four or five people, 6 for fewer)
   const [editing, setEditing] = useState(null);
   const [humans, setHumans] = useState(START_COUNTRIES.map(([country, system], i) => ({ country, system, face: START_FACES[i], name: "" })));
   const [rivals, setRivals] = useState(new Set(["cn", "eu", "tw", "in", "ru"]));
   const playing = humans.slice(0, count);
+  const years = chosenYears ?? yearsFor(count);
+  const perYear = minutesPerYear(count);
   const taken = new Set(playing.map((h) => h.country));
   const npcIds = COUNTRIES.filter((c) => rivals.has(c.id) && !taken.has(c.id)).map((c) => c.id);
   const total = playing.length + npcIds.length;
@@ -230,7 +232,8 @@ function Setup({ onStart, info }) {
           <div className="cx-seg">{Array.from({ length: MAX_PLAYERS }, (_, k) => k + 1).map((n) => <button key={n} className={n === count ? "is-on" : ""} onClick={() => { setCount(n); if (editing >= n) setEditing(null); }}>{n}</button>)}</div>
         </div>
         <div className="cx-field"><span>Length</span>
-          <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· about {Math.round(n * (1 + count * 0.8))} min</small></button>)}</div>
+          <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· about {Math.round(n * perYear)} min</small></button>)}</div>
+          <p className="cx-muted cx-small">About {perYear} minutes a year for {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}: each person takes about 45 seconds to choose, and the morning and the paper about a minute.{chosenYears === null ? ` ${years} years suits ${count >= 4 ? "four or five" : "one to three"} people.` : ""}</p>
         </div>
       </section>
 

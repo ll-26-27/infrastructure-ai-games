@@ -174,7 +174,7 @@
 .na-new p { margin: 6px 0; font-size: 0.92rem; line-height: 1.45; }
 .na-from { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cyan); }
 .na-front-credit { font-size: 0.78rem; color: var(--muted); margin: 8px 0 0; }
-.na-front.is-big h2 { font-size: 2.6rem; }
+.na-front.is-big h2 { font-size: 2.2rem; }
 .na-front.is-big ul { font-size: 1.15rem; }
 .na-side .na-accs { grid-template-columns: 1fr; gap: 8px; }
 .na-side .na-acc { padding: 10px 12px; }

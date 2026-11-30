@@ -1,124 +1,166 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/Chrome.jsx";
-import Game from "./Game.jsx";
-import { BREAKDOWNS, CARDS, CASCADE_MARKS, CEASEFIRE_ROUNDS, KINDS, ROLES, SYSTEMS, WEEKS, recordHref } from "./engine.mjs";
-import "./btd.css";
+import { loadDatabase } from "../../database/load.mjs";
+import BreakGame from "./BreakGame.jsx";
+import { ACTIONS, ARGUMENTS, PLACES, STATIONS, VOTE, WEEK_EVENTS } from "./rules.mjs";
+import "./night.css";
 
 export const metadata = {
-  title: "Break the data centre, combined",
-  description: "Break into a data centre, or keep it running: five players, secret cards, a backup bag, a cascade track and a ceasefire, with ideas from the CNA game and The Race.",
+  title: "Break the data centre",
+  description: "Stop a data centre being built, walking Hensen Juang round the town; if it goes up anyway, break into it at night. Built from the break-the-datacentre group's game, with ideas from the CNA game, The Race and Normal Accidents.",
 };
 
-const mechanics = [
-  ["Simultaneous Action Selection", "Every player chooses a card in secret; all are turned over at once."],
-  ["Card Driven", "Everything a player does, they do by playing a card."],
-  ["Asymmetric Gameplay", "Breakers, keepers and the town want different things and hold different cards."],
-  ["Variable Player Powers", "Each of the five players has a hand of their own."],
-  ["Press Your Luck", "Every shortcut puts a black token in the backup bag; when a system fails, a token is drawn."],
-  ["Time Track", "Ten weeks for the keepers to hold out, and twelve steps on the cascade track."],
-  ["Multiple Loss Conditions", "Five systems, any one of which can fail; the racks; the cascade."],
-  ["Wild Card", "Choose one of three real breakdowns."],
-  ["Negotiation", `The ceasefire: everyone must agree, and ${CEASEFIRE_ROUNDS} weeks of peace is a shared win.`],
-  ["Bluffing", "Everyone sees who played a card face down, never which: a backdoor, a skipped test, or nothing at all."],
+// The mechanics the game uses, by their names in the mechanics list.
+const MECHANICS = [
+  ["Action Points", "three a week, spent at the places round the town"],
+  ["Race", "build against public support: whichever reaches 100% first"],
+  ["Point-to-Point Movement", "you walk Hensen between the places of the town, and the stations of the data centre"],
+  ["Dialogue Tree", "the boardroom: three investors, and what Hensen chooses to say to each"],
+  ["Voting", "the community benefits agreement, decided by hands round the table"],
+  ["Chit-Pull System", "the backup bag: when the main power is cut, a token decides whether the generators start"],
+  ["Avoiding Unkillable Objects", "the night shift: you can't fight the guards, only keep out of their flashlights, distract them and shut doors on them"],
+  ["Deadline", "the developer finishes after ten weeks; the day shift comes at 6 am"],
+  ["Multiple Loss Conditions", "power, cooling and the connection to the world: knock out two and the data centre goes dark"],
+  ["Cooperative Play", "the whole table plays Hensen, passing the laptop"],
+];
+const slug = (name) => name.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
+
+const IDEA_CARDS = [
+  ["star", "Susan Leigh Star", "Infrastructure becomes visible upon breakdown: the data centre is invisible until a station goes down, and every station that goes down shows a real case when it did."],
+  ["hasan", "Nafis Hasan", "Slow violence and citizenship: part one is the slow work of citizens against a project, a permit and a hearing at a time, while people tire every week."],
+  ["perrow", "Charles Perrow", "Tight coupling: cut the main power and the chillers stop too, so one failure becomes two."],
+  ["winner", "Langdon Winner", "Artifacts have politics: who decides where a data centre goes, and who lives next to it."],
+  ["bogost", "Ian Bogost", "The game argues through what it makes you do: the tools you buy in part one are a bet that the campaign will fail."],
 ];
 
-const ideas = [
-  ["star", "Susan Leigh Star", "The data centre is only as strong as the boring things it depends on: power, cooling, water, cables, the people who run it."],
-  ["perrow", "Charles Perrow", "Tightly coupled systems turn one failure into many: the cascade track spreads every outage to everything built on the data centre."],
-  ["bogost", "Ian Bogost", "The game argues through what it makes you do: every shortcut that saves you this week goes into the bag you draw from later."],
-  ["winner", "Langdon Winner", "The town next door has a stake in a building it doesn't run, and a vote on what happens to it."],
-];
+const COURSE_IDEAS = ["visible-upon-breakdown", "invisible-work", "slow-violence", "vacant-citizenship", "poetics-of-infrastructure", "study-boring-things"];
+const STUDENT_CARDS = ["session-01-card-017", "session-01-card-018", "session-01-card-014", "session-02-card-003", "session-03-card-008", "session-02-card-041"];
+const EXTRA_RECORDS = ["hyperscale-data-centre", "building-a-data-centre", "closed-loop-liquid-cooling", "local-communities", "electricity-grid"];
+const EXTRA_EVENTS = ["2026-10-20-google-cloud-london-power", "2026-11-15-aws-us-east-1"];
 
-export default function BreakTheDataCentreCombined() {
-  const records = new Map();
-  for (const r of [...CARDS.flatMap((c) => c.from), ...ROLES.map((x) => x.record), ...SYSTEMS.map((s) => s.record)]) if (r[1]) records.set(r.join("/"), r);
+export default async function BreakTheDataCentre() {
+  const { shelves } = await loadDatabase();
+  const world = new Map(shelves.world.records.map((r) => [r.id, r]));
+  const course = new Map(shelves.course.records.map((r) => [r.id, r]));
+  const events = new Map(shelves.world.events.map((e) => [e.id, e]));
+  const studentCats = new Map(shelves.students.categories.map((x) => [x.id, x.label]));
+  const students = new Map(shelves.students.cards.map((x) => [x.id, x]));
+
+  // Every record the game names, read from the database when the page loads.
+  const recordIds = new Set([
+    ...PLACES.map((p) => p.record), ...ACTIONS.map((a) => a.record), ...WEEK_EVENTS.map((e) => e.record),
+    ...ARGUMENTS.map((a) => a.id), ...STATIONS.map((s) => s.record), VOTE.record, ...EXTRA_RECORDS,
+  ].filter(Boolean));
+  const records = {};
+  for (const id of recordIds) {
+    const r = world.get(id);
+    if (r) records[id] = { title: r.title, description: r.description, text: r.text || "", href: `/database/world/${r.category}#${id}` };
+  }
+  const eventIds = [...STATIONS.map((s) => s.case).filter(Boolean), ...EXTRA_EVENTS];
+  const evs = {};
+  for (const id of eventIds) {
+    const e = events.get(id);
+    if (e) evs[id] = { title: e.title, date: e.date, where: e.where, href: `/timeline?show=accidents#${id}` };
+  }
+  const ideas = {};
+  for (const id of COURSE_IDEAS) {
+    const r = course.get(id);
+    if (r) ideas[id] = { title: r.title, description: r.description, href: `/database/course/${r.category}#${id}` };
+  }
+  const db = { records, events: evs, course: ideas };
+  const cards = STUDENT_CARDS.map((id) => students.get(id)).filter(Boolean);
+
   return (
     <>
       <SiteHeader current="remix" />
       <main id="main" className="home-shell btd-shell">
-        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>Break the data centre, combined</span></nav>
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>Break the data centre</span></nav>
         <header className="home-heading">
-          <p className="eyebrow">A combined game · A first version, until the break-the-datacentre game arrives</p>
+          <p className="eyebrow">A student game, combined · Built from the break-the-datacentre group&apos;s game</p>
           <h1>Break the data centre</h1>
         </header>
         <div className="btd-intro">
-          <p>A data centre is a building full of servers, and it only runs while everything around it keeps running: the power, the cooling, the water, the cables, the people. The hacker and the insider are trying to break it. The security team and the grid operator are trying to keep it running for {WEEKS} weeks. The town next door wants it to keep running without taking everything else down with it.</p>
-          <p>Every week everyone picks one card in secret, and then all the cards are turned over at once. Every shortcut you take puts a black token in the backup bag, and when something fails, the bag decides whether the backup starts.</p>
+          <p>A data centre is coming to town. First you try to stop it being built: walk round the town, organise the neighbours, fight the permits, take it to court. If it goes up anyway, you go in at night and break it, station by station, past the night shift&apos;s flashlights.</p>
+          <p>You play Hensen Juang, chief executive of the world&apos;s biggest chip company, in his leather jacket. He has sold the chips for a thousand data centres. This one, he wants to stop.</p>
         </div>
 
-        <Game />
+        <BreakGame db={db} />
 
         <section className="btd-rules">
           <h2>How to play</h2>
           <div className="btd-rules-grid">
             <div>
-              <h3>The players</h3>
-              <ul>{ROLES.map((r) => <li key={r.id}><b>{r.avatar} {r.name}:</b> {r.goal}</li>)}</ul>
-            </div>
-            <div>
-              <h3>A week</h3>
+              <h3>Part one: the town</h3>
               <ul>
-                <li>Everyone picks one card in secret. Pass the screen; the game plays anyone nobody is playing.</li>
-                <li>The cards are turned over and resolve in this order: {Object.values(KINDS).map((k) => k.label.toLowerCase()).join(", then ")}. A system repaired this week is harder to break this week.</li>
-                <li>Then everything runs down a little: the data centre uses power, cooling and water every week.</li>
-                <li>Any system at zero tries the backup: draw a token from the bag. White, the backup starts (and the bag gets a black token: it&apos;s more worn). Black, the data centre goes dark.</li>
-                <li>Caught breaking in, or found by an audit, and you lose next week&apos;s turn.</li>
+                <li>One player has the keyboard each week; pass the laptop when the paper comes out.</li>
+                <li>Walk with <b>WASD</b> or the arrow keys; press <b>E</b> at a door (a purple dot). Each place has its own actions, costing 1 to 3 of your <b>3 action points</b> a week.</li>
+                <li>Every week the build goes up 12%, less for every rule that slows it, and support drops 2% as people tire. Something happens in the world, and the town&apos;s paper reports the week.</li>
+                <li>Doing the same thing again gives less: walk round the town.</li>
+                <li>In week 4 the developer offers a community benefits agreement, and the table votes.</li>
+                <li><b>You win</b> when public support reaches 100%, or when the investors pull out in the boardroom (it opens at 40% support). <b>You fail</b> when the build reaches 100%, or after week 10.</li>
               </ul>
             </div>
             <div>
-              <h3>The endings</h3>
+              <h3>Part two: the data centre at night</h3>
               <ul>
-                <li><b>The breakers win</b> if the break-in team reaches the racks, or a system fails and the backup doesn&apos;t start.</li>
-                <li><b>The keepers win</b> if the data centre is still running after {WEEKS} weeks. The town wins with them if the cascade is still under 4.</li>
-                <li><b>Everyone wins</b> if a ceasefire holds for {CEASEFIRE_ROUNDS} weeks.</li>
-                <li><b>Everyone loses</b> if the cascade track reaches 12. {CASCADE_MARKS.map((m) => `At ${m.at}: ${m.text}`).slice(0, 2).join(" ")}</li>
+                <li>Five stations: the main power, the backup generators, the chillers, the cooling towers&apos; water and the fibre. Hold <b>E</b> at one until the ring fills. Sabotage by hand is slow and loud; a tool or an ally makes it quick and quiet.</li>
+                <li>When the main power goes, draw from the backup bag: do the generators start?</li>
+                <li>A data centre needs power, cooling and its connection to the world. Knock out <b>two of the three</b> and it goes dark. Then get out through the loading dock.</li>
+                <li>Guards walk their rounds. In a flashlight, suspicion rises; noise brings them to look. <b>Shift</b> runs (loud), <b>Space</b> jumps the cable trays, <b>E</b> shuts a fire door, <b>Q</b> throws a ringing phone, <b>C</b> calls in your ally.</li>
+                <li>Caught: you lose half an hour and the next player takes over. What you broke stays broken. <b>Dawn</b> at 6 am and you&apos;ve lost.</li>
               </ul>
+            </div>
+            <div>
+              <h3>The class screen</h3>
+              <p>Open <Link href="/remix/break-the-datacentre/screen">the class screen</Link> in the same browser and put it on the projector: it shows the town or the data centre as it is played, the two bars, and the town&apos;s paper.</p>
             </div>
           </div>
         </section>
 
         <section className="btd-rules">
-          <h2>What it is built from</h2>
+          <h2>Built from</h2>
           <div className="btd-rules-grid">
             <div>
-              <h3>At its core</h3>
-              <p>At its core: <b>the break-the-datacentre game</b> (branch break-the-datacentre). That game is not here yet. Until it is, this version starts from its name: a data centre, and people trying to break it. When the group&apos;s game arrives, this one will be rebuilt around it.</p>
-              <h3>From the <Link href="/cna-game">CNA game</Link> (branch cna-game)</h3>
+              <h3>At its core: the break-the-datacentre game</h3>
+              <p>Built from what the group showed the class on November 23: a campaign to stop a data centre being built, with build racing public support, and if it fails, a walk-around level inside the data centre where you sabotage stations by holding a key while the night shift patrols with flashlights. The avatar is the chip company&apos;s chief executive.</p>
+              <h3>What you asked for</h3>
               <ul>
-                <li><b>Secret cards turned over at once</b>, resolved in a fixed order so whoever defended this week is harder to hit this week.</li>
-                <li><b>Bars that knock you out at zero</b>: here, the data centre&apos;s five systems.</li>
-                <li><b>The wildcard</b>: choose one of three real events from the database. Here they are real breakdowns, and a breaker makes one happen here while anyone else learns from it.</li>
-                <li><b>Losing a turn</b> after you&apos;re caught.</li>
-                <li><b>The game plays anyone nobody is playing</b>, and the pass-the-screen cover between players.</li>
-                <li><b>A front page every week</b>, with a made-up cast: here, the local paper of the town next door.</li>
-                <li><b>A class screen for the projector</b>, which follows the game and never shows anyone&apos;s cards.</li>
+                <li><b>Part one played with the same avatar</b>, walking a town, not pressing tabs.</li>
+                <li><b>More ways to sabotage, and escalation:</b> a method that fits each station, tools you buy, people you bring in, and a night that gets harder as stations go down.</li>
+                <li><b>A boardroom</b> where Hensen can talk the investors into dismantling the data centre.</li>
+                <li><b>A bigger world</b> and a plainer look: a site plan seen from above.</li>
+                <li><b>Ways past the guards</b> that don&apos;t hurt anyone: distractions, doors shut behind you, a shift change.</li>
+                <li><b>His story:</b> Hensen Juang, the man who sells the chips.</li>
               </ul>
-              <h3>From <Link href="/race">The Race</Link> (branch BMFAFM)</h3>
+              <h3>From the <Link href="/cna-game">CNA game</Link></h3>
               <ul>
-                <li><b>Rings you step inward through</b>, gate by gate: here, the fence, the building, the server hall and the racks.</li>
-                <li><b>The bag of white and black tokens</b>: here, the backup. Every shortcut adds a black token.</li>
-                <li><b>The doom track</b>: here, the cascade track. Every black token moves it up 1.</li>
-                <li><b>The pause treaty</b>: here, the ceasefire. It starts only if everyone votes yes; while it holds, nobody may break in and repairs are cheaper (in The Race, safety is cheaper); anyone can break it in the open; if it holds for {CEASEFIRE_ROUNDS} rounds, everyone shares the win.</li>
-                <li><b>Players who are not alike</b>, each with powers of their own.</li>
+                <li><b>A front page every week</b>, here the town&apos;s own paper, with a made-up cast.</li>
+                <li><b>A class screen</b> for the projector.</li>
               </ul>
-              <h3>New in this game</h3>
+              <h3>From <Link href="/race">The Race</Link></h3>
               <ul>
-                <li><b>Hidden cards</b>, played face down: a backdoor that waits for the next attack, a skipped generator test, or <i>Lie low</i>, which does nothing and looks the same. They still work during a ceasefire.</li>
-                <li><b>The audit and the press</b>, which turn hidden cards face up.</li>
-                <li><b>The town next door</b>, a player with a goal of its own.</li>
+                <li><b>The bag drawn at the worst moment:</b> here, do the backup generators start? Bringing in the electrician adds a black token; a delivered and tested generator adds a white one.</li>
+                <li><b>A vote round the table</b>: here, the community benefits agreement.</li>
               </ul>
+              <h3>From <Link href="/normal-accidents">Normal Accidents</Link></h3>
+              <ul><li><b>Failures that run along couplings:</b> with the power out, the chillers stop and the building overheats.</li></ul>
             </div>
             <div>
               <h3>Mechanics, from the <Link href="/mechanics">list</Link></h3>
-              <ul>{mechanics.map(([m, why]) => <li key={m}><b>{m}:</b> {why}</li>)}</ul>
-              <h3 style={{ marginTop: 18 }}>Ideas, from the <Link href="/cards">idea cards</Link></h3>
-              <ul>{ideas.map(([slug, name, why]) => <li key={slug}><Link href={`/cards/${slug}`}>{name}</Link>: {why}</li>)}</ul>
+              <ul>{MECHANICS.map(([m, why]) => <li key={m}><Link href={`/mechanics#${slug(m)}`}>{m}</Link>: {why}.</li>)}</ul>
+              <h3>Ideas, from the <Link href="/cards">idea cards</Link></h3>
+              <ul>{IDEA_CARDS.map(([s, name, why]) => <li key={s}><Link href={`/cards/${s}`}>{name}</Link>: {why}</li>)}</ul>
+              <h3>From the course</h3>
+              <ul>{COURSE_IDEAS.filter((id) => ideas[id]).map((id) => <li key={id}><Link href={ideas[id].href}>{ideas[id].title}</Link>: {ideas[id].description}</li>)}</ul>
+              <h3>From your cards (September 28)</h3>
+              <p className="btd-from">{cards.map((x) => <Link key={x.id} href="/database/card-index">{x.text} <small>({x.categories.map((id) => studentCats.get(id)).join(", ")})</small></Link>)}</p>
             </div>
             <div>
               <h3>Records, from the <Link href="/database">database</Link></h3>
-              <p className="btd-from">{[...records.values()].map((r) => <Link key={r.join("/")} href={recordHref(r)}>{r[1].replaceAll("-", " ")}</Link>)}</p>
-              <h3>The wildcards: real breakdowns, from the <Link href="/timeline">Timeline</Link></h3>
-              <ul>{BREAKDOWNS.map((b) => <li key={b.id}><Link href={`/timeline#${b.id}`}>{b.title}</Link> ({b.date})</li>)}</ul>
+              <p className="btd-from">{Object.entries(records).map(([id, r]) => <Link key={id} href={r.href}>{r.title}</Link>)}</p>
+              <h3>Real breakdowns, from the <Link href="/timeline?show=accidents">Timeline</Link></h3>
+              <ul>{Object.entries(evs).map(([id, e]) => <li key={id}><Link href={e.href}>{e.title}</Link> ({e.date})</li>)}</ul>
+              <p>The town, its paper, its mayor and the developer are made up. Hensen Juang is a parody, not a real person.</p>
             </div>
           </div>
         </section>

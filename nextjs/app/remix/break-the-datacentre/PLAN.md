@@ -1,56 +1,47 @@
-# Break the data centre, combined: the plan
+# Break the data centre: the plan
 
-This is the plan for one combined game. **At its core is the break-the-datacentre game**: its premise, its board or screens, its main mechanics and its look stay at the centre. Into it we fold the best ideas from two other games made the same day: **the CNA game** (from the cna-game branch, at `/cna-game`) and **The Race** (from the BMFAFM branch, at `/race`, rules at `/race/rules`).
+This game is built around **the break-the-datacentre game**, as the group showed it to the class on November 23. Its two parts stay at the centre: first a campaign to stop a data centre being built, where **build** races **public support** to 100%; then, if the campaign fails, a walk-around level **inside the data centre at night**, where you sabotage stations by holding a key while the night shift patrols with flashlights. The avatar is the chief executive of the world's biggest chip company, here called **Hensen Juang** (a parody, in the leather jacket). Ideas from the CNA game, The Race and Normal Accidents are folded in, and the world comes from the class database.
 
-The break-the-datacentre game will lead. Each borrowed idea below says what it does in its own game and where it could plug into a game about breaking a data centre. We keep the ones that fit the group's game and drop the ones that don't.
+Play it at [/remix/break-the-datacentre](/remix/break-the-datacentre). The class screen for the projector is at [/remix/break-the-datacentre/screen](/remix/break-the-datacentre/screen).
 
-## What a data centre game has to work with
+## Part one: the town
 
-A data centre is a building full of servers, but it only runs while everything around it keeps running. The database already describes those dependencies, and every borrowed idea below is tied to them:
+- One avatar, Hensen, walked round a town with WASD or the arrow keys, instead of pressing tabs. **E** at a door goes in.
+- Nine places: Elm Street (the neighbours), the town hall, the investor tower, the courthouse, the permit office, the union hall, the hardware store, the town paper and the site, where the data centre goes up as the build bar fills.
+- Three action points a week. The build goes up 12% a week, minus every rule that slows it; support falls 2% a week as people tire. Repeating the same action gives less, so the campaign has to move round the town.
+- Each action is a real case in the database: ending automatic approval (`loudoun-county-data-centre-rules`), fighting a tax break (`georgia-data-centre-tax-break-veto`), packing the council meeting (`tucson-project-blue`), challenging the water permit (`data-centre-water-use`) and the turbines' air permit (`xai-memphis-turbines`), making it bring its own power (`ireland-data-centre-grid-rules`), going to court (`a-lawsuit`, `prince-william-digital-gateway`), the building trades and a strike (`tsmc-arizona-construction-unions`, `a-strike`), the neighbours and the national count (`local-communities`, `data-center-watch`).
+- Every week something happens in the world, drawn from the database (turbines arrive, the turbine backlog, a tax break, the grid queue, power bills, a dry month, promised jobs), and the town's paper prints a front page.
+- **The vote (week 4):** the developer offers a community benefits agreement. The table votes with hands. Accepting slows the build but costs support; refusing gains support and the build speeds up.
+- **The boardroom:** once support reaches 40%, Hensen can spend a whole week at the investor tower. Three investors each have one worry (returns, power, their name); for each, pick the argument that answers it, each argument a record in the database. All three convinced, with 50% support, and they dismantle the plan: another way to win.
+- **Win** at 100% support or in the boardroom. **Fail** when the build reaches 100%, or after week 10.
 
-- **What it needs:** power from the `electricity-grid`, `cooling`, `water`, and the `undersea-cables` that connect it (all in `world.json`). A `hyperscale-data-centre` "needs" the grid and cooling and is "connected by" undersea cables.
-- **Who is around it:** `hackers`, `security-teams`, `grid-operators`, `local-communities`, `data-workers`, and `a-strike` (people and labour).
-- **What goes wrong:** the eight risks (`a-hack`, `an-outage`, `a-drought`, `an-earthquake-in-taiwan`, `model-weights-leak`, `a-safety-incident`, `prompt-injection`, `a-lawsuit`) and the 43 real breakdowns from October 20 to November 22, 2026, on the [Timeline](/timeline) and in the database.
+## Part two: the data centre at night
 
-## From the CNA game (cna-game branch)
+- A top-down plan of the building: the generator yard, the chiller plant, the cooling towers, the server hall, the electrical room, the security office, the fibre room and the loading dock.
+- Five stations, each what a data centre depends on in the database: the main power feed (`electricity-grid`), the backup generators (`onsite-gas-for-data-centres`), the chillers (`cooling`), the cooling tower water (`data-centre-water-use`) and the fibre (`undersea-cables`). Hold **E** until the ring fills. When a station goes down, the real case is shown: a blackout from a storm, a backup battery that didn't start, an undersea cable fault.
+- **What it needs:** power (the grid or the backup), cooling, and its connection to the world. Knock out two of the three and it goes dark; then get out through the loading dock before 6 am.
+- **Couplings, from Normal Accidents:** with the power out, the chillers stop, and the building starts to overheat; with no water, it overheats more slowly.
+- **The bag, from The Race:** when the main power is cut, a token is drawn. White, the generators start, and you have to sabotage them too; black, they never start, as in London on October 20.
+- **The night shift:** guards walk their rounds with flashlights. In a beam, suspicion rises; at 100% you're caught, lose half an hour, and the next player takes the laptop. What you broke stays broken. Noise (running, sabotage by hand) brings guards to look. It gets harder as you go: every station down makes the guards faster and their flashlights reach further, and after two a supervisor joins them.
+- **Getting past people without hurting them:** shut a fire door behind you (a guard needs four seconds to open it), jump the cable trays that guards have to walk round, throw a ringing phone, call a shift change.
+- **Tools and people from part one:** bolt cutters, a laptop, a pipe wrench, phones and a hi-vis vest from the hardware store; the retired electrician, the union steward and the reporter from round the town. Each makes one station quicker and quieter, or gives you a way past the guards. Buying them is a bet that the campaign will fail.
 
-1. **Secret cards, revealed at once.** In the CNA game every country picks one card in secret and all the cards are turned over together (the mechanic *Simultaneous Action Selection*). Cards resolve in a fixed order: reinforce, then develop, then wildcards, then attacks, so whoever defended this year is harder to hit this year. **Here:** each round the people trying to break the data centre and the people keeping it running choose their moves in secret and reveal them together. Repairs resolve before attacks, so a team that patched the right system in time is protected that round.
+## From the other games
 
-2. **Bars that knock you out at zero.** Each CNA country has five bars (AI progress, safety, cybersecurity, allies, economy), and any of four at zero puts it out. **Here:** the data centre's bars are its systems: **Power**, **Cooling**, **Water**, **Network** and **Security**, one for each thing it depends on in the database. Any one at zero is an outage. This is *Multiple Loss Conditions*: the defenders can be beaten from five directions at once and have to decide which one is nearest.
+- **From the CNA game:** a front page every week (here the town's paper, with a made-up cast) and a class screen that follows the game.
+- **From The Race:** the bag drawn at the worst moment, and a vote round the table.
+- **From Normal Accidents:** failures that run along couplings.
 
-3. **Two meters everyone shares.** The CNA game has world **risk** and world **tension**, and if either reaches 100 everyone loses. **Here:** a shared meter for how much of the world depends on this one building. When the data centre goes down, the meter shows who goes down with it (banks, airlines, emergency calls), as in the real breakdowns in the database. This is where [Perrow's](/cards/perrow) idea lives: tightly coupled systems turn one failure into many.
+## What the group asked for, and where it is
 
-4. **The wildcard: choose one of three real events.** A CNA wildcard deals you three real events from the database and you set off one. **Here:** the wildcard deals three of the real breakdowns from the database, matched to the data centre's systems (a storm that downs transmission towers hits Power; an undersea cable fault hits Network; ransomware hits Security). The mechanic is *Wild Card*.
+- Part one made interactive, with the same avatar: the town.
+- More ways to sabotage, tools to buy, people to bring in, and escalation: the stations' methods, the hardware store, the allies, the guards who get faster.
+- A boardroom where he can talk the investors into dismantling the data centre: the investor tower.
+- A bigger world, and a look less like Roblox: a site plan seen from above, a town of nine places and a building of eight rooms.
+- Acting against the guards, without hurting them: doors, phones, a shift change, a reporter at the gate.
 
-5. **A front page every year, and a class screen.** The CNA game tells each year as a newspaper with a made-up cast, and has a second screen for the projector that follows the game without showing anyone's cards. **Here:** the town next door's local paper reports each week at the data centre, and the class screen shows the building, its systems, the backup bag, the cascade and the paper, so the laptop can be passed around while everyone else watches the projector.
+## Next, if there is time
 
-6. **Who you are changes what your cards do.** In the CNA game, democracies and authoritarian states get different results from the same card ([Winner's](/cards/winner) idea that technical choices have politics). **Here:** who owns the data centre (a lab, a cloud company, a government) could change what each defence costs and who gets blamed.
-
-## From The Race (BMFAFM branch)
-
-1. **Rings you step inward through.** The Race's board is three rings around a center, and you pay compute at each gate to step inward. **Here:** the data centre as rings: the **fence and substation** outside, the **building**, the **server hall**, and at the centre the **racks** themselves. Breaking in means paying at each gate. Each step inward is harder and more noticed. If the break-the-datacentre game has its own map, its spaces take the place of the rings.
-
-2. **A bag of tokens you draw from at the worst moment.** In The Race each player has a bag of black and white tokens; whoever reaches the center draws one, and a black token means everyone loses (*Press Your Luck*). **Here:** the defenders' bag is the **backup**. Every shortcut (skipping a test, delaying maintenance, running hot to save water) adds a black token. When the power fails, the defenders draw: white, the backup generators start; black, they don't. Two real breakdowns in the database are exactly this: a London data centre whose backup generators never started (October 20) and an emergency call centre in Canberra whose first backup battery didn't start (November 19).
-
-3. **The doom track.** In The Race every black token anywhere moves a doom track, and at 12 the AI takes over (*Time Track*). **Here:** a **cascade track**. Every black token moves it up, and at set marks the failure spreads outward from the building: first the data centre's own customers, then the services built on them, then emergency calls and the grid.
-
-4. **The pause treaty.** In The Race, a player who stops on a summit calls a vote, and the treaty starts only if everyone votes yes. While it holds, no one may step inward, safety is cheaper, and no one may hold more than 6 compute; anyone can break it by stepping inward anyway, and if it holds for three full rounds everyone shares the win (*Negotiation*). **Here:** a **ceasefire**. While it holds, nobody attacks or breaks in and repairs do more. Anyone can break it in the open with an attack or a break-in, and if it holds for three weeks, everyone shares the win.
-
-5. **Players who are not alike.** The Race gives each of its five players a different power: export controls, espionage, raising capital, shipping products, cheap power (*Variable Player Powers*). **Here:** roles from the database, each with one power: the **hacker** (`hackers`), the **insider** (`data-workers`), the **security team** (`security-teams`), the **grid operator** (`grid-operators`), and the **town next door** (`local-communities`), who can vote down the next expansion or call `a-strike`.
-
-## New in this game
-
-Neither game has hidden cards, so these are additions of our own:
-
-- **Hidden cards, played face down.** A backdoor that waits for the next attack, a skipped generator test that quietly puts black tokens in the backup bag, or *Lie low*, which does nothing at all. Everyone sees who played a card face down, but never which one (*Bluffing*). They still work during a ceasefire, which makes a ceasefire a good time to cheat.
-- **The audit and the press.** The security team's audit finds backdoors, and the town can tell the press, which turns every hidden card face up for a week.
-
-## How the pieces fit
-
-- **A round:** everyone chooses a card in secret (from the CNA game) → reveal → repairs, then operations, then wildcards, then attacks → attackers who got through step inward toward the server hall (from The Race) → any system at zero is an outage, and the defenders draw from the backup bag (from The Race) → black tokens move the cascade track.
-- **How it ends:** the attackers reach the racks; or a system hits zero and the backup fails; or the cascade track reaches its last mark and everyone loses; or a ceasefire holds for three rounds and everyone shares the win; or the defenders keep the building running until time runs out (a *Time Track* of rounds, from the CNA game's ten years).
-- **What it argues:** a data centre is only as strong as the boring things it depends on ([Star](/cards/star)), and when those things are tightly coupled, one failure becomes many ([Perrow](/cards/perrow)). Every shortcut that saves time today goes into the bag ([Bogost](/cards/bogost): the game makes its argument through what it makes you do).
-
-## What stays from the break-the-datacentre game
-
-The premise, the board or screens, the main mechanics, and the look are the break-the-datacentre game's own. Under the game, the page says what it is built from: *at its core, the break-the-datacentre game*, and for each idea folded in, which game it came from (the CNA game or The Race).
+- A second data centre level, after the first goes dark (the group wanted a bigger world).
+- More stations: the building management system, the substation outside the fence.
+- Allies who walk with you in part two, not just a key to press.

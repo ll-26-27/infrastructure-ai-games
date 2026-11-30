@@ -19,7 +19,8 @@ export function buildWorld(shelf) {
     const r = records.get(id);
     if (!r) throw new Error(`No record for site ${id}`);
     keyOf[id] = k;
-    const needs = r.relations.filter((x) => NEEDS.includes(x.rel) && records.has(x.to)).map((x) => ({ id: x.to, title: records.get(x.to).title, href: href(x.to) }));
+    // what powers and cools it, as the record says; a bare "cooling" says nothing a player can use
+    const needs = r.relations.filter((x) => NEEDS.includes(x.rel) && records.has(x.to) && x.to !== "cooling").map((x) => ({ id: x.to, rel: x.rel, title: records.get(x.to).title, href: href(x.to) }));
     // A town is already fighting it: the site is tied to its neighbours, or a rule or a campaign targets it.
     const contestedBy = [
       ...r.relations.filter((x) => x.to === "local-communities").map(() => "local-communities"),
@@ -32,14 +33,13 @@ export function buildWorld(shelf) {
     };
   }));
 
-  // Couplings (Normal Accidents): two sites are coupled when one is connected to the other, or both hang on the same
-  // connection (a grid queue, a sister campus) or the same kind of power in the database (gas, the grid, renewables).
+  // Couplings (Normal Accidents): two sites are coupled only when the database connects them: one is connected to the
+  // other (a sister campus), or both are connected to the same thing (the same grid queue). Running on the same kind of
+  // power on different continents is not a coupling.
   const couplings = {};
   const link = (a, b) => { if (a === b) return; (couplings[a] ||= new Set()).add(b); (couplings[b] ||= new Set()).add(a); };
   const via = {};
   Object.entries(keyOf).forEach(([id, k]) => {
-    // Sites powered by the same kind of power in the database are coupled through it too.
-    records.get(id).relations.filter((x) => x.rel === "powered by").forEach((x) => (via[x.to] ||= []).push(k));
     records.get(id).relations.filter((x) => x.rel === "connected to").forEach((x) => {
       if (keyOf[x.to]) link(k, keyOf[x.to]);
       else (via[x.to] ||= []).push(k);

@@ -23,9 +23,9 @@ const MECHANICS = [
   ["Differing Player Goals", "new", "each player's private goal"],
   ["Bluffing", "new", "building in secret under the treaty, and keeping a straight face"],
   ["Voting", "the CNA game", "the summit vote"],
-  ["Simultaneous Action Selection", "the CNA game", "votes cast in private and revealed together"],
+  ["Simultaneous Action Selection", "the CNA game", "an autocracy's vote cast in private and revealed with the rest; a democracy's is public at once"],
   ["Take That", "the CNA game", "covert ops"],
-  ["Wild Card", "the CNA game", "the face-down deck of real events"],
+  ["Wild Card", "the CNA game", "the face-down deck of kinds of real events"],
   ["Multiple Loss Conditions", "the CNA game", "the AI takes over, an unsafe superintelligence, or world war"],
   ["Catch-Up (Rubber-Banding)", "Break the data centre", "a town's campaign can stop a rival's building site"],
   ["Changing / Dynamic Board", "Normal Accidents", "sites go dark, and failures run along their couplings"],
@@ -104,7 +104,7 @@ export default async function RemixRacePage() {
           <div>
             <h3>From <Link href="/remix/break-the-datacentre">Break the data centre</Link> and <Link href="/normal-accidents">Normal Accidents</Link></h3>
             <ul>
-              <li><b>The land pushes back</b> (Break the data centre, where a town&apos;s public support races the construction). A data centre you buy is a building site until your next turn. A rival who stops there can back the town&apos;s campaign for {CAMPAIGN_COST} capital (free where the database already records a fight, at {sites.filter((s) => s.contested).map((s) => s.title).join(" and ")}), and the build is stopped.</li>
+              <li><b>The land pushes back</b> (Break the data centre, where a town&apos;s public support races the construction). A data centre you buy is a building site until your next turn. A rival who stops there can back the town&apos;s campaign for {CAMPAIGN_COST} capital (free where the database already records a fight, at {(() => { const xs = sites.filter((s) => s.contested).map((s) => s.title); return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`; })()}), and the build is stopped.</li>
               <li><b>Failures run along couplings</b> (Normal Accidents, after Perrow). A grid failure, a power failure or a strike takes a site dark, and every site coupled to it in the database goes dark too, whoever owns it: the Abilene campuses hang together, and so do the two Colossus sites and the two Fairwater sites.</li>
             </ul>
           </div>

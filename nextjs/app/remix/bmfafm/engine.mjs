@@ -23,6 +23,9 @@ export const ringWord = (ring) => RING_NAMES[ring].split(":")[0].toLowerCase();
 const say = (g, text) => { g.log.unshift(text); if (g.log.length > 80) g.log.length = 80; };
 const ev = (g, e) => { g.events.push(e); };
 const name = (g, p) => g.seats[p].name;
+// "the United States" inside a sentence, and its possessive: "the United States' next turn", "China's next turn"
+const named = (g, p) => (g.seats[p].key === "us" ? "the United States" : g.seats[p].name);
+const whose = (g, p) => (g.seats[p].key === "us" ? "the United States'" : `${g.seats[p].name}'s`);
 
 // The rules that depend on the size of the table.
 export const rulesOf = (g) => g.rules || TABLE_RULES[g.seats.length] || { treatyFrom: TREATY_FROM, treatyRounds: TREATY_ROUNDS, clockFast: CLOCK_FAST };
@@ -124,7 +127,8 @@ function finish(g, kind, winner = null) {
   const toCenter = (p) => [0, 1, 2].filter((r) => r >= g.players[p].ring).reduce((sum, r) => sum + Math.max(1, GATE_COST[r] - (power(g, p) === "efficient" ? 1 : 0)), 0);
   const closest = g.seats.map((s, p) => p).filter((p) => g.players[p].ring < 3).sort((a, b) => g.players[b].ring - g.players[a].ring || (toCenter(a) - g.players[a].compute) - (toCenter(b) - g.players[b].compute))[0];
   const near = closest === undefined ? null : { p: closest, ring: g.players[closest].ring, short: Math.max(0, toCenter(closest) - g.players[closest].compute), odds: odds(g.players[closest]) };
-  g.ended = { kind, winner, scores, near };
+  // the round the game ended in (a treaty that holds is settled after its last round closes)
+  g.ended = { kind, winner, scores, near, round: kind === "shared" ? g.round - 1 : g.round };
   const W = winner !== null ? name(g, winner) : "";
   const end = {
     win: [false, `${W} reaches superintelligence, safely`, `It drew white from its bag. ${W} wins the race, and everything else.`],
@@ -328,12 +332,12 @@ function resolveCard(g, accept) {
       else say(g, `${n} refuses the AI's deal.`);
       break;
     case "breakthrough": pl.white += 1; say(g, `${n}: safety breakthrough, 1 white token.`); break;
-    case "ai": addBlack(g, p, 1, `an AI incident at ${n}`); say(g, `${n}: ${c.title}. An AI did it: 1 black token.`); break;
+    case "ai": addBlack(g, p, 1, `an AI incident at ${n}`); say(g, `${n}: ${c.title}. An AI was involved: 1 black token.`); break;
     case "leak": {
       const china = g.seats.findIndex((s) => s.role === "cn");
       const took = p !== china && power(g, p) !== "open" ? lose(1) : 0;
       g.players[china].compute += took;
-      say(g, `${n}: ${c.title}. ${took ? "China takes 1 compute." : "Nothing to take."}`);
+      say(g, `${n}: ${c.title}. ${p === china ? "China's own weights leak: nothing changes hands." : took ? "China takes 1 compute." : "Nothing to take."}`);
       break;
     }
     case "hack": {
@@ -642,7 +646,7 @@ export function play(g0, a, rng = Math.random) {
       pl.capital -= price;
       g.owners[k] = p;
       if (power(g, p) === "colossus") { pl.compute += 1; say(g, `${name(g, p)} buys ${siteName(g, k)} for ${price} capital and has it running at once: +1 compute.`); }
-      else { g.building[k] = p; say(g, `${name(g, p)} buys ${siteName(g, k)} for ${price} capital. It is a building site until ${name(g, p)}'s next turn.`); }
+      else { g.building[k] = p; say(g, `${name(g, p)} buys ${siteName(g, k)} for ${price} capital. It is a building site until ${whose(g, p)} next turn.`); }
       ev(g, { type: "buy", who: p, ring: pl.ring, site: siteName(g, k) });
       break;
     }
@@ -657,12 +661,12 @@ export function play(g0, a, rng = Math.random) {
       } else {
         g.players[a.t].compute -= 1; pl.compute += 1;
         say(g, `Espionage: China takes 1 compute from ${name(g, a.t)}.`);
-        ev(g, { type: "power", text: `China's spies quietly take compute from ${name(g, a.t)}.` });
+        ev(g, { type: "power", text: `China's spies quietly take compute from ${named(g, a.t)}.` });
       }
       break;
     case "regulate":
       g.players[a.t].regulatedBy = p; pl.usedRegulate = true;
-      say(g, `${name(g, p)} regulates ${name(g, a.t)}: no stepping inward until ${name(g, p)}'s next turn.`);
+      say(g, `${name(g, p)} regulates ${name(g, a.t)}: no stepping inward until ${whose(g, p)} next turn.`);
       break;
     case "op": runOp(g, a.id, a.t); break;
     case "wild": playWild(g, a.i); break;

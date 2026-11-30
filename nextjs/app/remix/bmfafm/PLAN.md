@@ -23,7 +23,7 @@ The board of three rings around Superintelligence, the gates and the sprint inwa
 
 - **The CNA game:** world tension and world war; covert ops (hack, spies, a military strike, lethal autonomous weapons); political systems (democracies have a free press and public votes; autocracies roll higher, vote in secret and can turn inspectors away); face-down wildcards; the secret summit vote; and The Daily Compute, the front page after every round.
 - **Break the data centre:** the land pushes back. A data centre you buy is a building site until your next turn, and a rival who stops there can back the town's campaign and stop it. Where the database already records a fight (Colossus 1, Meta Hyperion, Data Center Alley), backing the campaign is free.
-- **Normal Accidents:** failures run along couplings. When a site goes dark (an outage, a grid failure, a power failure, a strike), the sites coupled to it go dark too, whoever owns them. Sites are coupled when the database connects them or powers them the same way (gas, the grid, renewables).
+- **Normal Accidents:** failures run along couplings. When a site goes dark (an outage, a grid failure, a power failure, a strike), the sites coupled to it go dark too, whoever owns them. Sites are coupled only where the database connects them: sister campuses, or sites on the same grid queue.
 
 ## The course, the class's cards, and the class screen
 

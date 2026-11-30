@@ -162,8 +162,8 @@ export const EVENTS_PER_DECK = 15; // real events shuffled in with The Race's fi
 
 // What a real event does to whoever draws it, by what kind of breakdown it was. Events an AI took part in come first.
 export const EFFECTS = {
-  ai: { label: "An AI did it", text: "Add 1 black token to your bag." },
-  leak: { label: "Leaked weights", text: "China takes 1 compute from you." },
+  ai: { label: "An AI was involved", text: "Add 1 black token to your bag." },
+  leak: { label: "Leaked weights", text: "China takes 1 compute from you.", china: "Your own lab's weights leak: nothing changes hands, but now the world has them." },
   hack: { label: "Hacked", text: "Lose 1 compute." },
   outage: { label: "Outage", text: "One of your data centres goes dark until your next income, and so do the ones coupled to it. If you own none, skip your next income." },
   cable: { label: "Cable cut", text: "You can't use the market until your next turn." },
@@ -175,7 +175,9 @@ export const EFFECTS = {
 export function effectOf(event) {
   const exposed = event.exposed || [];
   if (event.becomes === "model-weights-leak") return "leak";
-  if (exposed.includes("an-ai-agent") || exposed.includes("frontier-model")) return "ai";
+  // An AI took part, as the record says: an agent or a model in a hack, a leak or a safety incident. An AI product that
+  // simply stops working is an outage like any other.
+  if (event.kind !== "outage" && (exposed.includes("an-ai-agent") || exposed.includes("frontier-model"))) return "ai";
   return EFFECTS[event.kind] ? event.kind : "other";
 }
 
@@ -229,6 +231,14 @@ export function spaceType(ring, i) {
 export const dcSpaces = (ring) => Array.from({ length: SIZES[ring] }, (_, i) => i).filter((i) => spaceType(ring, i) === "dc");
 
 export const recordHref = ([category, id]) => `/database/world/${category}${id ? `#${id}` : ""}`;
+
+// "2026-11-10" -> "November 10, 2026"
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function longDate(iso) {
+  const [y, m, d] = String(iso || "").split("-").map(Number);
+  if (!y || !m) return iso || "";
+  return d ? `${MONTHS[m - 1]} ${d}, ${y}` : `${MONTHS[m - 1]} ${y}`;
+}
 
 // The course, met in the game: a record from course.json where a move makes its point. Its title and description are
 // read from the record when the page loads, so a corrected record corrects the game.

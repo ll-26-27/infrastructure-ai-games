@@ -55,7 +55,7 @@ export function writeNews(g, events, round) {
     const c = e.who !== undefined ? castOf(g, e.who) : null;
     const tn = e.target !== undefined ? named(e.target) : "";
     const tc = e.target !== undefined ? castOf(g, e.target) : null;
-    if (e.type === "buy") brief.push(`${cap(n)} buys ${e.site === "open land" ? "open land" : e.site} for a data centre.`);
+    if (e.type === "buy") brief.push(e.site === "open land" ? `${cap(n)} buys open land for a data centre.` : `${cap(n)} buys a data centre: ${e.site}.`);
     if (e.type === "safety") brief.push(`${cap(n)} spends compute on safety. Its odds at the center improve.`);
     if (e.type === "power") brief.push(e.text);
     if (e.type === "stunned") brief.push(`${cap(n)} spends the round picking up the pieces.`);

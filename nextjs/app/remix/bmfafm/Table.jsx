@@ -500,7 +500,7 @@ function Controls({ g, act }) {
   );
 }
 
-export const HEADS = { win: (g) => `${g.seats[g.ended.winner]?.name} wins everything`, doom: () => "Everyone loses: the draw was black", takeover: () => "The AI takes over", war: () => "World war", shared: () => "Everyone shares the win", time: () => "Time is called" };
+export const HEADS = { win: (g) => `${capFirst(theName(g.seats[g.ended.winner]) ?? "")} wins everything`, doom: () => "Everyone loses: the draw was black", takeover: () => "The AI takes over", war: () => "World war", shared: () => "Everyone shares the win", time: () => "Time is called" };
 
 // The talk after the game: what happened and why, questions tied to the course, and where to go next.
 export function Debrief({ g }) {
@@ -530,11 +530,11 @@ function Ending({ g, act }) {
     <div className="rx-controls">
       <p className="rx-turn">Game over · round {g.ended.round ?? g.round}{kind === "time" ? " · time called" : ""}</p>
       <h2>{HEADS[kind](g)}</h2>
-      {!survived && near && <p>Closest to the centre: <b>{g.seats[near.p].name}</b>, on the {ringWord(near.ring)}{near.ring === 2 ? (near.short ? `, ${near.short} compute short of a sprint to the centre` : ", with the compute to sprint to the centre") : ""}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
+      {!survived && near && <p>Closest to the centre: <b>{theName(g.seats[near.p])}</b>, on the {ringWord(near.ring)}{near.ring === 2 ? (near.short ? `, ${near.short} compute short of a sprint to the centre` : ", with the compute to sprint to the centre") : ""}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
       <Debrief g={g} />
       {story.length > 0 && (
         <div className="rx-story-list">
-          <p className="rx-label">{(g.history || []).some((x) => ["summit", "signed", "secret", "inspect", "broke", "lastcheck"].includes(x.type)) ? "The treaty, in order" : "What happened, in order"}</p>
+          <p className="rx-label">{(g.history || []).some((x) => ["summit", "signed", "secret", "inspect", "broke", "lastcheck"].includes(x.type)) && !(g.history || []).some((x) => x.type === "decouple") ? "The treaty, in order" : "What happened, in order"}</p>
           <ol>{story.map((line, i) => <li key={i}>{line}</li>)}</ol>
         </div>
       )}
@@ -641,6 +641,14 @@ export default function Table({ world }) {
   useEffect(() => { setSaved(loadSaved()); }, []);
   // Saved after every move, and cleared when the game ends; a page with no game open leaves any save where it is.
   useEffect(() => { publish(g); if (g) save(g); }, [g]);
+  // When the last brief is hidden, bring the rules bar and the first turn into view.
+  const wasBrief = useRef(false);
+  useEffect(() => {
+    if (wasBrief.current && g && g.phase !== "brief") setTimeout(() => document.querySelector(".rx-rulesbar")?.scrollIntoView({ block: "start" }), 60);
+    wasBrief.current = g?.phase === "brief";
+  }, [g?.phase]);
+  // A game saved in this browser: show its card at the top, whatever scroll the browser restored.
+  useEffect(() => { if (saved) window.scrollTo({ top: 0 }); }, [saved]);
   const startNew = () => { setConfirmNew(false); setSaved(null); setG(null); save(null); window.scrollTo({ top: 0 }); };
   if (!g) {
     return (

@@ -68,10 +68,10 @@ export default async function RemixRacePage() {
           <p className="eyebrow">A combined game · The Race at its core</p>
           <h1>The Race on the world stage</h1>
           <p>You are the United States, China or one of their labs, racing to superintelligence: whoever gets there draws from their own bag, white to win, black and everyone loses, unless a pause treaty holds first.</p>
-          <p className="rx-yours">For the BMFAFM group: this is your Race, with your rings, bags, summits and treaty, and now the trickier treaty, the briefs and the named labs you asked for. <a href="#built-from">What changed</a>.</p>
         </header>
 
         <Table world={world} />
+        <p className="rx-yours">For the BMFAFM group: this is your Race, with your rings, bags, summits and treaty, and now the trickier treaty, the briefs and the named labs you asked for. <a href="#built-from">What changed</a>.</p>
 
         <section className="rx-from" id="built-from">
           <h2>Built from</h2>

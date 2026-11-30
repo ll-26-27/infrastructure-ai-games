@@ -58,7 +58,7 @@ export default function Screen() {
           <h2 className="rx-screen-status" style={{ "--pc": g.ended ? "#3b2a1a" : s.color }}>{status}</h2>
           {g.treaty && !g.ended && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {rulesOf(g).treatyRounds} rounds held</p>}
           {g.vote && !g.vote.done && <p className="rx-treaty">Summit: {g.vote.i} of {g.seats.length} have voted</p>}
-          {card && <div className="rx-card"><p className="rx-label">Incident for {g.seats[g.queue[0].p].name}{card.date ? ` · ${longDate(card.date)}` : ""}</p><h3>{card.title}</h3>{card.where && <p>{card.where}</p>}</div>}
+          {card && <div className="rx-card"><p className="rx-label">Incident for {theName(g.seats[g.queue[0].p])}{card.date ? ` · ${longDate(card.date)}` : ""}</p><h3>{card.title}</h3>{card.where && <p>{card.where}</p>}</div>}
           <div className="rx-tracks">
             <Track label="Doom" value={g.doom} max={TAKEOVER} tone="doom" note={`The AI moves in at ${AI_MIDDLE} and ${AI_INNER}; at ${TAKEOVER} it takes over`} />
             <Track label="Tension" value={g.tension} max={WAR} tone="tension" note={`At ${WAR}, world war`} />

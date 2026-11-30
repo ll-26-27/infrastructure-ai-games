@@ -23,6 +23,8 @@ export const ringWord = (ring) => RING_NAMES[ring].split(":")[0].toLowerCase();
 const say = (g, text) => { g.log.unshift(text); if (g.log.length > 80) g.log.length = 80; };
 const ev = (g, e) => { g.events.push(e); };
 const name = (g, p) => g.seats[p].name;
+// the log's possessive: "United States'", "China's"
+const nameOf = (g, p) => (g.seats[p].key === "us" ? "United States'" : `${g.seats[p].name}'s`);
 // "the United States" inside a sentence, and its possessive: "the United States' next turn", "China's next turn"
 const named = (g, p) => (g.seats[p].key === "us" ? "the United States" : g.seats[p].name);
 const whose = (g, p) => (g.seats[p].key === "us" ? "the United States'" : `${g.seats[p].name}'s`);
@@ -412,8 +414,8 @@ function runOp(g, id, t) {
     if (works) {
       const take = shielded ? 0 : Math.min(1, tg.compute);
       tg.compute -= take; pl.compute += take; pl.spies = 1;
-      say(g, `${me}'s spies get into ${them} (${rolled}): ${take ? "+1 compute" : "nothing worth stealing"}, and the next op is likelier.`);
-    } else say(g, `${me}'s spy is caught in ${them} (${rolled}).${failed(2)}`);
+      say(g, `${nameOf(g, p)} spies get into ${them} (${rolled}): ${take ? "+1 compute" : "nothing worth stealing"}, and the next op is likelier.`);
+    } else say(g, `${nameOf(g, p)} spy is caught in ${them} (${rolled}).${failed(2)}`);
   }
   if (id === "laws" || id === "strike") {
     if (g.treaty) breakTreaty(g, p, id === "laws" ? "with lethal autonomous weapons" : "with a military strike");
@@ -423,8 +425,8 @@ function runOp(g, id, t) {
       const k = destroy(g, t);
       tg.stunned = true;
       say(g, `${me} ${id === "laws" ? "sends lethal autonomous weapons against" : "strikes"} ${them} (${rolled}): ${take ? `${take} compute lost, ` : ""}${k ? `${siteName(g, k)} destroyed, ` : ""}and ${them} loses its next turn.`);
-    } else say(g, `${me}'s ${id === "laws" ? "weapons misfire over" : "strike is beaten back by"} ${them} (${rolled}).${failed(0)}`);
-    if (id === "laws") addBlack(g, p, 1, `${me}'s autonomous weapons`);
+    } else say(g, `${nameOf(g, p)} ${id === "laws" ? "weapons misfire over" : "strike is beaten back by"} ${them} (${rolled}).${failed(0)}`);
+    if (id === "laws") addBlack(g, p, 1, `${nameOf(g, p)} autonomous weapons`);
   }
   ev(g, { type: id, who: p, target: t, ok: works });
   addTension(g, op.tension);
@@ -445,7 +447,7 @@ function playWild(g, index) {
   if (id === "defector") { pl.compute += 1; pl.white += 1; }
   if (id === "fab") { pl.capital += 2; pl.compute += 1; }
   if (id === "shortage") g.players.forEach((x, i) => { if (i !== p) lose(x, 1); });
-  if (id === "leak") { lose(pl, 2); addBlack(g, p, 1, `${n}'s weights leaked`); }
+  if (id === "leak") { lose(pl, 2); addBlack(g, p, 1, `${nameOf(g, p)} weights leaked`); }
   if (id === "drought") pl.capital = Math.max(0, pl.capital - Math.max(1, ownedKeys(g, p).length));
   if (id === "outage") pl.skipIncome = true;
   if (id === "quake") lose(pl, 2);
@@ -469,13 +471,13 @@ function inspect(g, t) {
     result = "caught";
     const fine = Math.min(INSPECT_FINE, tg.capital);
     tg.capital -= fine; pl.capital += fine;
-    say(g, `${me}'s inspectors find ${them} building in secret: ${tg.hidden} hidden compute is seized${fine ? `, and ${them} pays ${me} ${fine} capital` : ""}. The treaty holds, for now.`);
+    say(g, `${nameOf(g, p)} inspectors find ${them} building in secret: ${tg.hidden} hidden compute is seized${fine ? `, and ${them} pays ${me} ${fine} capital` : ""}. The treaty holds, for now.`);
     tg.hidden = 0; tg.caught = true; pl.caughtSomeone = true; pl.catches = (pl.catches || 0) + 1; g.stats.caught += 1;
   } else {
     result = "clean";
     const pay = Math.min(FALSE_ALARM, pl.capital);
     pl.capital -= pay; tg.capital += pay;
-    say(g, `${me}'s inspectors find nothing at ${them}. ${me} pays ${pay} capital for the insult, and world tension rises 1.`);
+    say(g, `${nameOf(g, p)} inspectors find nothing at ${them}. ${me} pays ${pay} capital for the insult, and world tension rises 1.`);
     addTension(g, 1);
   }
   g.lastInspect = { p, t, result, roll };

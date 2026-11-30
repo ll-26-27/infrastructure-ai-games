@@ -252,3 +252,13 @@
 .rx-howto-fold { margin-top: 16px; }
 .rx-howto-fold > summary { cursor: pointer; font-weight: 700; font-size: 18px; }
 .rx-now { margin: 0; font-size: 15px; line-height: 1.45; }
+
+/* Round 3: the class screen read from the back of a room. */
+.rx-waiting p { font-size: 20px; max-width: 60ch; margin: 0 auto; line-height: 1.5; }
+@media (min-width: 1600px) {
+  .rx-screenview .rx-now { font-size: 22px; }
+  .rx-screenview .rx-side > .rx-label, .rx-screenview .rx-debrief .rx-label { font-size: 15px; }
+  .rx-screenview .rx-debrief p, .rx-screenview .rx-debrief li, .rx-screenview .rx-treaty, .rx-screenview .rx-screen-goals li { font-size: 20px; }
+  .rx-screenview .rx-card h3 { font-size: 26px; }
+  .rx-screenview .rx-card p { font-size: 20px; }
+}

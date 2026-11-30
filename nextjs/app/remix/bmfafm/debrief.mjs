@@ -37,7 +37,10 @@ export function whatHappened(g) {
   if (kind === "time") lines.push(`The table called time, and the game ended with round ${round}. Nobody reached the centre; the doom track stood at ${g.doom} of ${TAKEOVER}, world tension at ${g.tension} of ${WAR}.`);
   if (kind !== "takeover" && top.length) lines.push(`The doom track rose most from ${andList(top)}.`);
   if (!signed.length) lines.push(h.some((x) => x.type === "summit") ? "Summits were called, but no treaty was ever signed." : "Nobody called a summit, so there was never a treaty to keep or break.");
-  else if (broke.length) lines.push(`${andList(broke.map((b) => `${Nm(g, b.p)} broke the treaty in round ${b.round}`))}.`);
+  else if (broke.length) {
+    const who = [...new Set(broke.map((b) => b.p))].map((p, i) => { const rs = broke.filter((b) => b.p === p).map((b) => b.round); return `${i ? nm(g, p) : Nm(g, p)} broke the treaty in round${rs.length > 1 ? "s" : ""} ${rounds(rs)}`; });
+    lines.push(`${andList(who)}.`);
+  }
   if (g.stats.cascades) lines.push(`Failures ran along the couplings ${g.stats.cascades} time${g.stats.cascades > 1 ? "s" : ""}.`);
   return lines;
 }

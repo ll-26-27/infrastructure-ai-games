@@ -47,7 +47,7 @@ export default function Screen() {
     : g.treaty ? "Everyone else: watch the doom track. If it rises in the night, someone may be building in secret. Who would you inspect?"
     : "Everyone else: watch the board and the two tracks, and plan your turn. Who is racing, and should you call a summit?";
   return (
-    <div className="rx rx-screenview">
+    <div className={`rx rx-screenview${g.ended ? " rx-ended" : ""}`}>
       <div className="rx-top">
         <div className="rx-boardwrap"><Board g={g} /><Standings g={g} /></div>
         <div className="rx-side">
@@ -81,6 +81,26 @@ export default function Screen() {
 
 // Who has what, one row a player, big enough for the room: on a wide projector it stands in for the player cards.
 function Standings({ g }) {
+  if (g.ended) {
+    // At the end, the envelopes are open: each player's goal and points, best first.
+    const ranked = [...g.ended.scores].sort((a, b) => b.total - a.total);
+    return (
+      <table className="rx-standings">
+        <thead><tr><th>Player and private goal</th><th>Points</th></tr></thead>
+        <tbody>
+          {ranked.map(({ p, total, met, builds }) => {
+            const s = g.seats[p];
+            return (
+              <tr key={s.key} style={{ "--pc": s.color }}>
+                <td><span className="rx-dot" /><b>{s.name}</b><small>{GOALS[s.goal]?.title} {met ? "(met)" : "(not met)"}{builds ? ` · built in secret ${builds}×` : ""}</small></td>
+                <td>{total}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    );
+  }
   return (
     <table className="rx-standings">
       <thead><tr><th>Player</th><th>Compute</th><th>Capital</th><th>Data centres</th><th>Bag safe</th></tr></thead>

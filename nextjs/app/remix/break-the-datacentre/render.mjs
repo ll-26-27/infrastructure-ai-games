@@ -70,11 +70,12 @@ function doorNotes(ctx, T, done) {
     const d = p.door, text = `${done && p.id === "tower" ? "the board has met" : PLACE_DO[p.id]}`;
     // the words on the street side of the door
     let x = T(d.x + 0.5), y = T(d.y + 0.5), dir = 1;
-    if (d.y >= p.y + p.h) y = T(d.y + 1.5);
-    else if (d.y < p.y) { y = T(d.y - 0.5); dir = -1; }
-    else x = T(d.x + 1.2); // a door in a side wall: the words go to its right (beside the union hall; inside the site's fence)
     const w = ctx.measureText(text).width + 16;
-    if (d.x >= p.x + p.w || d.x < p.x) x += w / 2;
+    if (d.y >= p.y + p.h) y = T(d.y + 1.5);
+    else if (d.y < p.y && p.kind === "shop") y = T(d.y + 1.6); // a small shop: the words just inside its top wall, under the door, above its name
+    else if (d.y < p.y) { y = T(d.y - 0.5); dir = -1; }
+    else if (d.x >= p.x + p.w) { x = T(d.x - 0.1) - w / 2; y = T(d.y + 1.5); } // the union hall's side door: the words inside the hall, below its name
+    else x = T(d.x + 1.2) + w / 2; // the site's gate: the words inside the fence
     x = Math.max(w / 2 + 4, Math.min(T(TOWN.w) - w / 2 - 4, x));
     // keep the labels apart
     for (let k = 0; k < 6; k++) {

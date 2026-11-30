@@ -1,4 +1,4 @@
-# The Race on the world stage
+# The Race, combined
 
 This game keeps The Race at its centre (the BMFAFM group's game, at `/race` and `/race/rules`) and builds on it with real labs and places from the world database, a treaty you can cheat on, and ideas from the other games. It lives at `/remix/bmfafm`. Three to five players share one laptop; a game takes about 25 to 35 minutes; longer if the table talks.
 

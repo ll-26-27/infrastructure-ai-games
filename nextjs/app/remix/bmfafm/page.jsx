@@ -7,7 +7,7 @@ import { buildWorld } from "./world.mjs";
 import "./remix.css";
 
 export const metadata = {
-  title: "The Race on the world stage",
+  title: "The Race, combined",
   description: "The Race, with real labs, real data centres and real breakdowns, a treaty you can cheat on, and world tension, covert ops and wildcards from the CNA game.",
 };
 
@@ -63,10 +63,10 @@ export default async function RemixRacePage() {
     <>
       <SiteHeader current="remix" />
       <main id="main" className="rx-page">
-        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>The Race on the world stage</span></nav>
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>The Race, combined</span></nav>
         <header className="rx-intro">
-          <p className="eyebrow">A combined game · The Race at its core</p>
-          <h1>The Race on the world stage</h1>
+          <p className="eyebrow">On the world stage · The Race at its core</p>
+          <h1>The Race, combined</h1>
           <p>You are the United States, China or one of their labs, racing to superintelligence: whoever gets there draws from their own bag, white to win, black and everyone loses, unless a pause treaty holds first.</p>
         </header>
 

@@ -1,4 +1,4 @@
-// The Race on the world stage: every number and every card in the game. Change one here and the board, the screens
+// The Race, combined: every number and every card in the game. Change one here and the board, the screens
 // and the rules on the page follow. The board, the bags, the doom track, the treaty and the AI are The Race's. World
 // tension, covert ops, political systems, wildcards, the secret vote and the front page come from the CNA game. The
 // players, the places and the incidents come from the world database (public/database/world.json).

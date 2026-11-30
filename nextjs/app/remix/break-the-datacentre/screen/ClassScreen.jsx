@@ -38,7 +38,7 @@ function lastPaper(lines, s, phase) {
   if (!ev) return null;
   const card = EVENTS.find((e) => `Event: ${e.name}` === ev.name);
   const advance = Number((/moves (-?\d+) points/.exec(ev.text || "") || [])[1]) || 0;
-  const outcome = phase === "built" || phase === "stopped" ? phase : null;
+  const outcome = s.build >= 100 ? "built" : phase === "stopped" ? "stopped" : null; // the last paper keeps its headline inside
   return writePaper({ turn: ev.turn, lines: lines.filter((l) => l.turn === ev.turn && !l.event).reverse(), ev: card || { name: ev.name.replace(/^Event: /, ""), msg: ev.text, rec: ev.rec, d: {} }, advance, s, outcome });
 }
 
@@ -95,7 +95,7 @@ export default function ClassScreen() {
           <p className="eyebrow">{partOne ? "Part one · stop the build" : "Part two · break it from inside"}</p>
           {phase === "build"
             ? <p className="bdx-sc-turn">Turn <strong>{Math.min(s.turn, TURNS)}</strong> of {TURNS}<span>Action points <strong>{s.ap}</strong> of {AP_PER_TURN}</span><span>Funds <strong>${s.funds}</strong></span></p>
-            : <p className="bdx-sc-turn">The town&apos;s campaign ended after turn <strong>{Math.min(Math.max(1, s.turn - 1), TURNS)}</strong> of {TURNS}</p>}
+            : <p className="bdx-sc-turn">The town&apos;s campaign ended after turn {Math.min(Math.max(1, s.turn - 1), TURNS)} of {TURNS}</p>}
         </div>
         <Meter label={`Build · ${stageName}`} value={Math.round(s.build)} tone="pink" marks={STAGES} />
         <Meter label="Public support" value={Math.round(s.support)} tone="cyan" />

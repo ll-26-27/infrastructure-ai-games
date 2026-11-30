@@ -30,3 +30,11 @@
 .bdx-sc-wait h1 { font-size: clamp(40px, 6vw, 110px); line-height: 1; letter-spacing: -0.04em; }
 .bdx-sc-wait p { font-size: clamp(16px, 1.3vw, 24px); }
 .bdx-muted { color: var(--muted); }
+/* The Ledger at projector size: the laptop's sizes are too small for the back of the room. */
+.bdx-sc .bdx-paper { padding: 20px 26px; }
+.bdx-sc .bdx-paper-mast { font-size: 15px; }
+.bdx-sc .bdx-paper-dek { font-size: clamp(17px, 1.3vw, 24px); line-height: 1.45; }
+.bdx-sc .bdx-paper-figures { font-size: clamp(15px, 1vw, 19px); }
+.bdx-sc .bdx-paper-kicker { font-size: 13px; }
+.bdx-sc .bdx-paper-stories h4 { font-size: clamp(18px, 1.3vw, 24px); }
+.bdx-sc .bdx-paper-stories p, .bdx-sc .bdx-paper-rec { font-size: clamp(15px, 1.05vw, 19px); line-height: 1.45; }

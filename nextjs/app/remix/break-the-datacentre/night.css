@@ -257,3 +257,7 @@ details.btd-rules[open] > summary { margin-bottom: 16px; }
   .btn-hud > .btn-hud-cell.wide:has(.btn-pillars) { flex: 0 1 auto; }
   .btn-hud > .btn-hud-cell.wide:has(.btn-bar) { flex: 1 1 180px; min-width: 180px; }
 }
+
+/* the page heading: "Break the data centre, combined" on one line in a laptop window, and room under it for the comma
+   when a narrower window wraps it */
+.btd-shell .home-heading h1 { max-width: none; font-size: clamp(40px, 5.5vw, 72px); margin-bottom: 14px; }

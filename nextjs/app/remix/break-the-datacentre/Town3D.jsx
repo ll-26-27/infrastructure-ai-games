@@ -79,6 +79,7 @@ export default function Town3D({ s, setS, log = [], setLog, setPhase, tutorial, 
   const sRef = useRef(s);
   sRef.current = s;
   const stats = useRef({ acted: 0, gambles: 0 });
+  const turnStart = useRef({ build: s.build, support: s.support }); // the build and support when this turn began, for The Ledger
   const tut = useRef(tutorial ? 0 : -1);
   const [hud, setHud] = useState({ prompt: "", toast: "", tut: tut.current });
   const [popup, setPopupState] = useState(null);
@@ -112,9 +113,11 @@ export default function Town3D({ s, setS, log = [], setLog, setPhase, tutorial, 
         setPopup(null);
       } else if (pop.kind === "end") {
         const r = endTurn(s);
+        const before = turnStart.current; // from the start of the turn, so the moves, flyers, card and growth all count
+        turnStart.current = { build: r.s.build, support: r.s.support };
         setS(r.s);
-        setLog((l) => [{ name: `Event: ${r.ev.name}`, text: `${r.ev.msg} The build moves ${r.advance} points.`, ok: null, turn: s.turn, event: true, rec: r.ev.rec }, ...l]);
-        setPopup({ kind: "event", ev: r.ev, advance: r.advance, outcome: r.outcome, turn: s.turn, before: { build: s.build, support: s.support } });
+        setLog((l) => [{ name: `Event: ${r.ev.name}`, text: `${r.ev.msg} The build moves ${r.advance} points.`, ok: null, turn: s.turn, event: true, rec: r.ev.rec, before }, ...l]);
+        setPopup({ kind: "event", ev: r.ev, advance: r.advance, outcome: r.outcome, turn: s.turn, before });
       } else if (pop.kind === "event") {
         setPopup(null);
         if (pop.outcome) setPhase(pop.outcome);

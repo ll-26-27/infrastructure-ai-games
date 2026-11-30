@@ -24,7 +24,7 @@ export default function BreakGame() {
   // The class screen follows the game (from the CNA game): only what the whole room may see.
   useEffect(() => {
     const PART = { intro: 0, build: 1, stopped: 1, built: 2, inside: 2, caught: 2, broken: 2, boardroom: 2, dismantled: 2, boardlost: 2 };
-    const last = log[0] ? { turn: log[0].turn, name: log[0].name, text: log[0].text, ok: log[0].ok ?? null, event: !!log[0].event } : null;
+    const last = log[0] ? { turn: log[0].turn, name: log[0].name, text: log[0].text, ok: log[0].ok ?? null, event: !!log[0].event, before: log[0].before || null } : null;
     publish({ phase, part: PART[phase] ?? 0, turn: s.turn, turns: TURNS, ap: s.ap, apPerTurn: AP_PER_TURN, build: s.build, support: s.support, funds: s.funds, last, token, ending: writeMorning(phase, s) });
   }, [phase, s, log, token]);
   // Each new scene starts with its top in view: the turn, the bars and the map, not the map alone scrolled up to the

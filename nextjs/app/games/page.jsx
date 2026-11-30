@@ -10,7 +10,7 @@ export default function GamesPage() {
     <>
       <SiteHeader current="games" />
       <CountdownHero as="main" id="main" open>
-        <p className="cd-more">The groups' own games, and the plan behind each combined game: <Link href="/student-games">Student games</Link>.</p>
+        <p className="cd-more">The games each group made at the workshop are in <Link href="/originals">Originals</Link>.</p>
       </CountdownHero>
       <SiteFooter />
     </>

@@ -93,6 +93,12 @@ export default function Markdown({ doc, print = false }) {
           }
           return <Media src={resolved} alt={alt} />;
         },
+        // A quotation that begins "A note before you read" is the page's own warning about how it was written: it is
+        // drawn as an alarm, not as a quotation.
+        blockquote: ({ node, children }) => {
+          const text = (n) => (n?.type === "text" ? n.value : (n?.children || []).map(text).join(""));
+          return <blockquote className={/^\s*A note before you read/i.test(text(node)) ? "slop-note" : undefined}>{children}</blockquote>;
+        },
         p: ({ node, children }) => node?.children?.length === 1 && node.children[0]?.tagName === "img" ? <div className="media-paragraph">{children}</div> : <p>{children}</p>,
       }}
     >

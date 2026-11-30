@@ -2,7 +2,7 @@
 
 Normal Accidents is the course's own game, with all three of your games inside it. Three to five of you run the system that runs AI, from the gas plants to the users, through real accidents from the class database, four a round: the 28 latest, from November 12, 2026, or all 43 from October 20 in the full game. It is cooperative, on one laptop, with the class screen at `/normal-accidents/screen` on the projector. The game is the 7 latest rounds, about 20 to 30 minutes, longer if the table talks; the full game is all 11, about 30 to 45. Out of time? "Last round" at the top makes the round in play the last one, and the game goes to its last draw and its debrief. Play it at `/normal-accidents`.
 
-The argument is Charles Perrow's, from *Normal Accidents* (read on November 16): in a system whose parts interact in ways nobody planned, joined with no slack between them, accidents are normal. Nobody makes one mistake.
+The argument is Charles Perrow's, from "Complexity, Coupling, and Catastrophe" (read in the week of November 16, 2026): in a system whose parts interact in ways nobody planned, joined with no slack between them, accidents are normal. Nobody makes one mistake.
 
 ## How it goes
 

@@ -329,7 +329,8 @@ export function installDevice(game, id) {
 // Turn over the next token in the bag. A fault is found and fixed (taken out of the bag); a clear token stays on top,
 // known. With the Method lens it is free once a round.
 export function inspect(game, { lens = null } = {}) {
-  if (!canAct(game) || !has(game, "inspect")) return game;
+  // The Method lens looks in the bag from round 2, when the lenses arrive; paying to inspect comes later.
+  if (!canAct(game) || (lens !== "method" && !has(game, "inspect"))) return game;
   if (lens === "method") { if (!has(game, "lenses") || !game.lenses.includes("method") || game.lensUsed.method) return game; }
   else if (game.actions < INSPECT_COST) return game;
   const g = clone(game);

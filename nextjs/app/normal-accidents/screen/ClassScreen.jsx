@@ -6,6 +6,22 @@ import { AccidentCard, CHANNEL, Debrief, FrontPage, Marble, MarbleEffect, PIECES
 import { PROPOSALS, has, hitsOf, isSummit, newPieces, operatorOf, roundEvents } from "../rules.mjs";
 
 // The class screen follows the game running in another window of the same browser, and shows what everyone may see.
+
+const WHAT = "Class screen. The game is played on the laptop, at /normal-accidents.";
+const GOAL = "The table is trying to keep the system that runs AI running, from the gas plants to the users, through real accidents, to today, and then draw a white marble. It loses if four parts go down at once, if the users go down, or if public support runs out.";
+
+// What is happening now, in one sentence.
+function nowLine(game, drawn, total) {
+  const r = `Round ${game.round + 1} of ${total}`;
+  if (game.phase === "plan") {
+    const summit = has(game, "summit") && isSummit(game.round) && !game.vote;
+    return `${r}: four alerts are in, and the table is repairing the system before the accidents happen${summit ? ". The round ends with a vote on a pause treaty" : ""}.`;
+  }
+  const marbles = game.report?.unexpected?.length || 0;
+  if (game.phase === "final" && drawn >= marbles) return "The last draw: one marble from the bag decides whether the system is still running today.";
+  if (drawn < marbles) return `${r}: the accidents have happened, and the table is drawing marbles from the bag, one for each accident that touched the system, to see what nobody planned for.`;
+  return `${r}: the accidents have happened. The front page tells the round, then the table moves on.`;
+}
 export default function Screen({ parts, lenses, links = {} }) {
   const [state, setState] = useState(null);
 
@@ -24,6 +40,8 @@ export default function Screen({ parts, lenses, links = {} }) {
       <div className="na-screen-wait">
         <p className="eyebrow">Normal Accidents · class screen</p>
         <h1>Waiting for the operators</h1>
+        <p className="na-screen-what">{WHAT}</p>
+        <p className="na-meta">{GOAL}</p>
         <p className="na-meta">Start a game at /normal-accidents in another window of this browser, and this screen will follow it. Put this window on the projector.</p>
       </div>
     );
@@ -45,7 +63,7 @@ export default function Screen({ parts, lenses, links = {} }) {
   if (game.over && (allDrawn || game.finalToken)) {
     return (
       <div className="na-screen">
-        <header className="na-screen-head"><h1>Normal Accidents</h1><Status game={game} total={total} /></header>
+        <header className="na-screen-head"><h1>Normal Accidents</h1><span className="na-screen-what">{WHAT} The game is over: here is how it ended.</span><Status game={game} total={total} /></header>
         <div className="na-screen-grid">
           <Board game={game} parts={parts} justHit={justHit} />
           <Debrief game={game} lensName={lensName} label={label} links={links} big />
@@ -58,6 +76,8 @@ export default function Screen({ parts, lenses, links = {} }) {
     <div className="na-screen">
       <header className="na-screen-head">
         <h1>Normal Accidents</h1>
+        <p className="na-screen-what">{WHAT}</p>
+        <p className="na-screen-now"><strong>{nowLine(game, drawn, total)}</strong> {GOAL}</p>
         <span className="na-meta">Round {game.round + 1} of {total} · {dateRange(game.phase === "plan" ? evs : report?.cards.map((c) => c.event) || evs)}</span>
         <Status game={game} total={total} />
         <BuildSupport game={game} big />

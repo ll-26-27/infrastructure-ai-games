@@ -230,3 +230,6 @@
 .na-confirm { font-size: 0.9rem; color: var(--muted); }
 .na-pile { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
 .na-yours { max-width: 72ch; margin: 6px 0 4px; padding: 8px 12px; border-left: 3px solid var(--yellow); background: var(--wash); line-height: 1.5; }
+.na-screen-what { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.na-screen-now { margin: 4px 0 8px; flex-basis: 100%; font-size: 1.15rem; line-height: 1.45; color: var(--muted); }
+.na-screen-now strong { color: var(--ink); }

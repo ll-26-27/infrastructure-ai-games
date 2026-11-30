@@ -18,7 +18,7 @@ export const LABELS = {
 // The course records the game is built on, beyond the lenses' and the proposals' own.
 export const COURSE_IDEAS = [
   ["complexity-and-coupling", "the whole game: parts that interact in ways nobody planned, joined with no slack between them"],
-  ["perrow-complexity-coupling-and-catastrophe", "the reading the game is built on (Nov 16)"],
+  ["perrow-complexity-coupling-and-catastrophe", "the reading the game is built on (the week of November 16, 2026)"],
   ["visible-upon-breakdown", "the system is invisible until it breaks: you see the accidents' real names only when they have happened"],
   ["moral-crumple-zone", "when an approved proposal goes wrong, the blame lands on the operator"],
   ["slow-violence", "what lands on the users is not a crash but waiting, counted as slow harm"],

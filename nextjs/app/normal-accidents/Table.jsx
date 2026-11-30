@@ -28,7 +28,7 @@ function broadcast(message) {
 }
 
 const STANCES = {
-  centralise: { name: "Central control", text: `A control room runs the system. It cuts the first ${CENTRAL_CUTS} failures travelling along couplings each round. But it follows the procedure, so a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage.` },
+  centralise: { name: "Central control", text: `This is a rule, not a choice: a control room runs the system by the procedure. It cuts the first ${CENTRAL_CUTS} failures travelling along couplings each round, and a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage.` },
 };
 
 // Each piece of the game, as it arrives: one sentence, and where it comes from.
@@ -37,7 +37,7 @@ export const PIECES = {
   slack: { title: "Slack", from: "the course: Perrow's tight coupling", text: `Click an arrow to loosen it (${SLACK_COST} actions): a failure can't travel along a loose coupling. But slack slows the system, −1 speed while it is loose.` },
   speed: { title: "Speed", from: "the course: Winner", text: "The system is asked for speed, more as the weeks go on. Fall short, and it grows a new tight coupling on its own." },
   lenses: { title: "Your lenses", from: "your own piles, September 28", text: "Five of the piles the class sorted the course into. Each gives one free move a round. With fewer than five of you, some of you hold two." },
-  stance: { title: "Central control", from: "the course: Perrow", text: `From now on a control room runs the system. It cuts the first ${CENTRAL_CUTS} failures travelling along couplings each round, but a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage. Operators free to improvise would catch those, but then nobody would cut what travels: Perrow's point is that a system both complex and tightly coupled can't have both.` },
+  stance: { title: "Central control", from: "the course: Perrow", text: `From now on a control room runs the system, by the procedure: it cuts the first ${CENTRAL_CUTS} failures travelling along couplings each round, and a hit nobody planned for (a black marble) does ${CENTRAL_UNPLANNED} damage. There is nothing to choose here. Perrow's point is that a system both complex and tightly coupled would need control from the centre and people free to act on the spot, and can't have both.` },
   agent: { title: "The agent", from: "the CNA game's secret simultaneous choice", text: "Each round the agent proposes something. Everyone shows thumbs up or down on three, then the operator decides. If it goes wrong, the operator is blamed. Until it is approved, it counts as stopped, except after three approvals in a row: then it goes through unless you stop it (approval fatigue)." },
   summit: { title: "Summits", from: "The Race", text: `Every third round ends with a summit, before the accidents happen. Everyone signs a pause treaty (the system doesn't grow, ${TREATY_WHITE} white marbles go in the bag, −${TREATY_SPEED} speed), or someone holds out (the race goes on: the system grows, and you get ${HOLDOUT_ACTIONS} extra actions).` },
   devices: { title: "Safety devices", from: "the course: Perrow", text: `A safety device (${DEVICE_COST} actions) absorbs the first hit on its part each round. It is a part too: it puts a black marble in the bag, and it can fail.` },
@@ -132,7 +132,7 @@ export function Debrief({ game, lensName, label = (id) => id, links = {}, big = 
       </ul>
       {blamed.length > 0 ? <p>Blamed: {blamed.map(([id, n]) => `${lensName(id)} (${n})`).join(", ")}. The blame landed on whoever was nearest, not on the system that made the accident normal.</p> : <p>Nobody was blamed. {s.approved ? "Every proposal you approved worked: was that judgement, or luck?" : "You never approved a proposal."}</p>}
       <p className="na-meta">{game.over === "won" ? "Perrow would say the next accident is already in there." : "No one error caused it."}</p>
-      <p className="na-meta na-next">Next: {NEXT_GAMES.map((x, i) => <span key={x.href}>{i ? ", " : ""}<Link href={x.href}>{x.title}</Link></span>)}.</p>
+      <p className="na-meta na-next">Next: {NEXT_GAMES.map((x, i) => <span key={x.href}>{i ? "; " : ""}<Link href={x.href}>{x.title}</Link></span>)}.</p>
       {onAgain && <button type="button" className="na-button" onClick={onAgain}>Play again</button>}
     </div>
   );
@@ -375,7 +375,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
 
               {has(game, "stance") && (
                 <div className="na-card">
-                  <p className="eyebrow">Who runs the system · central control</p>
+                  <p className="eyebrow">Central control · the rule from round 3</p>
                   <p className="na-meta">{STANCES.centralise.text}</p>
                 </div>
               )}

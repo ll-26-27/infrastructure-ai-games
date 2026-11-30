@@ -16,7 +16,7 @@ He made Cow Clicker to satirize a habit. Some players kept clicking after he too
 
 ## 2. Find out who entered you in the race.
 
-Shut your frontier models down for a year in CNA. Progress falls, safety rises and world risk drops ten points. Your rivals benefit. Before the other countries reveal their cards, catch yourself hoping nobody used the year to pull ahead. Who asked you to keep up? To share the ordinary deadline win you need to finish within ten points of the leader with at least 40 on your allies bar. A rival can change what a good year means for your country without doing a thing to you. [The CNA game](/cna-game)
+Shut your frontier models down for a year in CNA. Progress falls, safety rises and world risk drops ten points. Your rivals benefit. Before the reveal, catch yourself hoping nobody used the year to pull ahead. Who asked you to keep up? To share the ordinary deadline win you need to finish within ten points of the leader with at least 40 on your allies bar. A rival can change what a good year means for your country without doing a thing to you. [The CNA game](/cna-game)
 
 The combined game asks for 25 on the allies bar and a gap of three. A pause takes every vote. Who can afford a no? Who has to prepare for somebody else’s no? Winner’s question about the politics of design belongs here, in the distance between three points and ten. [The combined CNA game](/remix/cna) · [Winner](/cards/winner)
 
@@ -46,7 +46,7 @@ A lockdown keeps users waiting. In Nafis Hasan’s account of land records, an o
 
 ## 7. Amend one rule. Name the case that warrants it.
 
-On paper, start construction at 80. Win a unanimous council vote, then draw a quiet week. The vote takes 20 points off. The builders put 19 back on. You won and the building stands at 79. In Tucson the developers of Project Blue sought annexation to get city water. The council cancelled the hearing and ended negotiations. Our progress bar turns that authority into a delay. [Town rules](/break-the-datacentre) · [Tucson’s motions, August 6, 2025](https://www.tucsonaz.gov/files/sharedassets/public/v/1/government/city-manager-office/documents/motions-adopted-under-aug-6.pdf)
+On paper, start construction at 80. Win a unanimous council vote, then draw a quiet week. The vote takes off 20. The builders add 19. You won. Construction stands at 79. In Tucson the developers of Project Blue sought annexation to get city water. The council cancelled the hearing and ended negotiations. Our progress bar turns that authority into a delay. [Town rules](/break-the-datacentre) · [Tucson’s motions, August 6, 2025](https://www.tucsonaz.gov/files/sharedassets/public/v/1/government/city-manager-office/documents/motions-adopted-under-aug-6.pdf)
 
 Try a Tucson rule on the same paper. A successful vote ends this bid for city water. For a full replay I started at the game’s opening values, knocked and packed the council each turn, and held every roll at 50 out of 100 with quiet weeks. The first three chances of a yes were 39%, 45%, 52%. Under both rules the third vote passed. The published rules sent me to five more meetings. [Try the council odds in the essay](/essay#break-the-data-centre)
 
@@ -54,4 +54,6 @@ Now let a classmate play the developer. Would they move, change the cooling or g
 
 ## A reply to the essay
 
-*The winning line* asks what somebody playing to win gets good at doing. It’s right to send us back for those five meetings. When the winner goes home, who has more work to do? Take one turn for Your Archive. Describe the move, link it to a course idea and keep the question you would ask somebody who never got a move. Leave room for their answer. [The winning line](/essay) · [Your Archive](/database/course/open#your-archive)
+*The winning line* asks whether we need a new game for every town. Try one rule for both. Before construction advances, the builder must show the permission the next step needs. If a decision refuses or voids that permission, cross out the step it authorized. The builder can seek permission again or show how a redesign avoids the need. Tucson closed the route to city water. In Prince William, the court struck out a rezoning the board had already approved. Who gets the next turn in each town? [The winning line](/essay)
+
+For Your Archive, record one disputed move, the course idea it tested and the question you would ask somebody who never got a move. Leave room for their answer. [Your Archive](/database/course/open#your-archive)

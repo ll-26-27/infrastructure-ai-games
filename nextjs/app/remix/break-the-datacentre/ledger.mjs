@@ -60,7 +60,7 @@ export function writeLedger(c, summary) {
   return {
     paper: k.paper, week: summary.week, headline, dek: summary.outcome ? "" : stories[0]?.[2] || "",
     figures: { build: summary.build, support: summary.support, rate: summary.rate },
-    stories: stories.slice(summary.outcome ? 0 : 1).slice(0, 4).map(([kicker, title, body]) => ({ kicker, title, body })),
+    stories: stories.slice(summary.outcome ? 0 : 1).filter(([, title]) => title !== headline).slice(0, 4).map(([kicker, title, body]) => ({ kicker, title, body })),
   };
 }
 

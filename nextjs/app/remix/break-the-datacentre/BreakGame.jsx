@@ -348,7 +348,7 @@ export default function BreakGame({ db }) {
 
       {phase !== "intro" && c && (
         <div className="btn-hud">
-          {(phase === "heist" || phase === "caught" || (phase === "ended" && h)) ? (
+          {(phase === "heist" || phase === "caught" || phase === "case" || (phase === "ended" && h)) ? (
             <>
               <div className="btn-hud-cell"><span className="btd-label">The night</span><strong>{clock(h)}</strong><small>Dawn at 6:00</small></div>
               <div className="btn-hud-cell wide"><Bar label="Suspicion" value={h.suspicion} tone="suspicion" note={h.tools.includes("vest") ? "The hi-vis vest slows it down." : "Being in a flashlight raises it."} /></div>
@@ -426,8 +426,8 @@ export default function BreakGame({ db }) {
                     <p>{k.developer} offers {k.town} a deal: money for the school roof and a park, and closed-loop cooling that gives the water back. Take it, and the build slows to redo the plans, but some of your neighbours stop coming to meetings. Refuse, and the room cheers while {k.developer} pushes ahead. Everyone at the table votes with a hand; the majority decides.</p>
                     <p className="btd-small">From the database: <RecordLink db={db} id="local-communities" />, <RecordLink db={db} id="closed-loop-liquid-cooling" />.</p>
                     <div className="btd-actions">
-                      <button className="btd-btn" onClick={() => { setVoteRes(vote(c, true)); rerender(); }}>We accept (support −12, build −10)</button>
-                      <button className="btd-btn btn-alt" onClick={() => { setVoteRes(vote(c, false)); rerender(); }}>We refuse (support +8, build +4)</button>
+                      <button className="btd-btn" onClick={() => { setVoteRes(vote(c, true)); rerender(); }}>We accept (support {VOTE.accept.support}, build {VOTE.accept.build}, and {VOTE.accept.slow} slower every week)</button>
+                      <button className="btd-btn btn-alt" onClick={() => { setVoteRes(vote(c, false)); rerender(); }}>We refuse (support +{VOTE.refuse.support}, build +{VOTE.refuse.build})</button>
                     </div>
                   </>
                 ) : (

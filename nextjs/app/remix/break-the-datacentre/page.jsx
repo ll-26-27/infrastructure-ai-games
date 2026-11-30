@@ -23,6 +23,9 @@ const MECHANICS = [
   ["Multiple Loss Conditions", "power, cooling and the connection to the world: knock out two and the data centre goes dark"],
   ["Cooperative Play", "the whole table plays Hensen, passing the laptop; inside, a second player is the ally and the rest watch the cameras"],
 ];
+// "2026-11-18" -> "November 18, 2026"
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const longDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
 
 const IDEA_CARDS = [
@@ -60,7 +63,7 @@ export default async function BreakTheDataCentre() {
   const evs = {};
   for (const id of eventIds) {
     const e = events.get(id);
-    if (e) evs[id] = { title: e.title, date: e.date, where: e.where, href: `/timeline?show=accidents#${id}` };
+    if (e) evs[id] = { title: e.title, date: longDate(e.date), where: e.where, href: `/timeline?show=accidents#${id}` };
   }
   const ideas = {};
   for (const id of COURSE_IDEAS) {

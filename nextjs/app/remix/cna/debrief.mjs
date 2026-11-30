@@ -113,7 +113,11 @@ export function questions(game, course = {}) {
   if (t.cascades.length) ask("complexity-and-coupling", `A failure ran along ${t.cascades[0].what} from ${the(t.name(t.cascades[0].who))} in ${t.cascades[0].year}. Perrow would ask whether that coupling had any slack in it. Who paid for it, and who could have loosened it?`);
   if (t.cascades.some((c) => c.who === "ke")) ask("invisible-work", "Kenya's data labelling only showed up in the game when it stopped. Whose work did this game leave out altogether?");
   if (t.real) ask("visible-upon-breakdown", `${t.real === 1 ? "A real breakdown came back as a wildcard" : `Real breakdowns came back ${t.real} times as wildcards`}. Star says infrastructure becomes visible when it breaks: ${t.real === 1 ? "had you heard of it before today?" : "which of them had you never heard of before today?"}`);
-  if (t.deals.length) ask("today-human-in-the-loop", `The AI offered ${t.deals.length} ${t.deals.length === 1 ? "deal" : "deals"}, and ${t.deals.filter((d) => d.ok).length} ${t.deals.filter((d) => d.ok).length === 1 ? "was" : "were"} taken. When a person approves what the AI proposes, who decided?`);
+  if (t.deals.length) {
+    const n = t.deals.length, k = t.deals.filter((d) => d.ok).length;
+    const taken = n === 1 ? (k ? "it was taken" : "it was refused") : k === 0 ? "none was taken" : k === n ? "all were taken" : `${k} ${k === 1 ? "was" : "were"} taken`;
+    ask("today-human-in-the-loop", `The AI offered ${n === 1 ? "a deal" : `${n} deals`}, and ${taken}. When a person approves what the AI proposes, who decided?`);
+  }
   if (t.protests) ask("infrastructure-space", `There ${t.protests === 1 ? "was 1 protest" : `were ${t.protests} protests`} at data-centre sites. Easterling says infrastructure is a place where power is exercised: who in this game got a say over where things were built?`);
   if (t.attacks) ask("artifacts-have-politics", `${t.attacks === 1 ? `${The(t.attackers[0].name)} made the only attack.` : t.attackers[0].n > 1 ? `${The(t.attackers[0].name)} made ${t.attackers[0].n} of the ${t.attacks} attacks.` : "Each attack came from a different country."} The same cards cost democracies and authoritarian states differently: did your political system change what you were willing to play?`);
   if (!t.attacks) ask("artifacts-have-politics", "The same cards did different things in democracies and authoritarian states. Did your political system change what you played?");

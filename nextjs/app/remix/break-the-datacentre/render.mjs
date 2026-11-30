@@ -56,6 +56,40 @@ function label(ctx, text, x, y, size, color = INK, align = "center", weight = 70
 // ---------------------------------------------------------------------------------------------------------------
 const PLACE_COLOURS = { homes: "#2a3a2c", civic: "#30323f", tower: "#2b2f3a", shop: "#3a3127", site: "#26241c" };
 
+// What can be done behind each door, in two or three words: the class screen writes it beside the door so the room
+// can call out where to go.
+export const PLACE_DO = {
+  homes: "knock on doors", hall: "demand a hearing", tower: "the boardroom, from 50% support", court: "go to court",
+  permits: "challenge the permits", union: "talk to the unions", hardware: "tools for the night", ledger: "write to the paper",
+  site: "look through the fence",
+};
+function doorNotes(ctx, T, done) {
+  const placed = [];
+  ctx.font = `800 17px ${FONT}`;
+  for (const p of PLACES) {
+    const d = p.door, text = `${done && p.id === "tower" ? "the board has met" : PLACE_DO[p.id]}`;
+    // the words on the street side of the door
+    let x = T(d.x + 0.5), y = T(d.y + 0.5), dir = 1;
+    if (d.y >= p.y + p.h) y = T(d.y + 1.5);
+    else if (d.y < p.y) { y = T(d.y - 0.5); dir = -1; }
+    else if (d.x >= p.x + p.w) x = T(d.x + 1.2);
+    else x = T(d.x - 0.2);
+    const w = ctx.measureText(text).width + 16;
+    if (d.x >= p.x + p.w) x += w / 2; else if (d.x < p.x) x -= w / 2;
+    x = Math.max(w / 2 + 4, Math.min(T(TOWN.w) - w / 2 - 4, x));
+    // keep the labels apart
+    for (let k = 0; k < 6; k++) {
+      const hit = placed.find((r) => Math.abs(r.x - x) < (r.w + w) / 2 + 6 && Math.abs(r.y - y) < 28);
+      if (!hit) break;
+      y = hit.y + dir * 30;
+    }
+    placed.push({ x, y, w });
+    ctx.fillStyle = "rgba(13,15,13,.88)"; ctx.strokeStyle = "rgba(197,140,255,.8)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - 13, w, 26, 8); ctx.fill(); ctx.stroke();
+    label(ctx, text, x, y, 17, "#e2c8ff", "center", 800);
+  }
+}
+
 export function drawTown(ctx, view, c, me, { fit = false, t = 0, highlight = null } = {}) {
   const tile = 28;
   const cam = camera(view, TOWN.w, TOWN.h, tile, me, fit, 12);
@@ -115,8 +149,17 @@ export function drawTown(ctx, view, c, me, { fit = false, t = 0, highlight = nul
     const lx = p.kind === "site" ? p.x + p.w / 2 : p.x + p.w / 2, ly = p.kind === "site" ? p.y + 1.1 : p.y + (p.kind === "homes" ? 0.8 : p.h / 2 - 0.6);
     label(ctx, p.name.toUpperCase(), T(lx), T(ly), p.kind === "shop" ? 10 : 12, on ? "#c58cff" : INK, "center", 800);
   }
+  if (fit) doorNotes(ctx, T, c?.boardroomDone);
   // Hensen
   drawHensen(ctx, T(me.x), T(me.y), me.face ?? 0, T(0.52), t, me.moving);
+  if (fit) {
+    // on the class screen, Hensen is the one thing to follow: a ring and his name
+    ctx.strokeStyle = "#ffd84a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(T(me.x), T(me.y), T(1.25) + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = `900 20px ${FONT}`;
+    const nw = ctx.measureText("HENSEN JUANG").width + 16;
+    ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.roundRect(T(me.x) - nw / 2, T(me.y) - T(1.25) - 34, nw, 26, 8); ctx.fill();
+    label(ctx, "HENSEN JUANG", T(me.x), T(me.y) - T(1.25) - 21, 20, "#1a1406", "center", 900);
+  }
   if (near && !fit) {
     const tx = T(near.door.x + 0.5), ty = T(near.door.y + 0.5) - T(1.1);
     ctx.fillStyle = "rgba(18,20,18,.9)"; ctx.strokeStyle = "#c58cff"; ctx.lineWidth = 1.5;
@@ -338,6 +381,14 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
   const jump = h.p.jump > 0 ? Math.sin((h.p.jump / 0.5) * Math.PI) : 0;
   if (h.a) drawAlly(ctx, T(h.a.x), T(h.a.y), h.a, t);
   drawHensen(ctx, T(h.p.x), T(h.p.y) - jump * 10, h.p.face, 13 + jump * 3, t, moving);
+  if (fit) {
+    // the class screen: ring Hensen and name him, so the watchers know whom to warn
+    ctx.strokeStyle = "#ffd84a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(T(h.p.x), T(h.p.y), 26 + Math.sin(t * 3) * 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = `900 15px ${FONT}`;
+    const nw = ctx.measureText("HENSEN JUANG").width + 12;
+    ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.roundRect(T(h.p.x) - nw / 2, T(h.p.y) - 54, nw, 20, 6); ctx.fill();
+    label(ctx, "HENSEN JUANG", T(h.p.x), T(h.p.y) - 44, 15, "#1a1406", "center", 900);
+  }
   if (h.p.working) sparks(ctx, T(h.p.x), T(h.p.y), t);
   if (h.a) {
     label(ctx, "HENSEN · WASD", T(h.p.x), T(h.p.y) - 24, 9, "rgba(236,236,230,.75)", "center", 800);

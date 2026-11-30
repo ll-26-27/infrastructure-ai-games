@@ -140,8 +140,8 @@ export default function BreakGame({ db }) {
     const c = C.current;
     const shown = phaseRef.current === "case" ? caseRef.current.map((t) => caseText(db, t)) : null;
     const ending = phaseRef.current === "ended" && c ? endingOf(db, c, H.current) : null;
-    broadcast({ ending, shown, phase: phaseRef.current, c: c && { seed: c.seed, week: c.week, build: c.build, support: c.support, ap: c.ap, tools: c.tools, allies: c.allies, outcome: c.outcome, voted: c.flags.voted, bag: c.bag }, me: me.current, h: H.current && phaseRef.current !== "town" ? H.current : null, paper, keyboard, ...extra }, persist);
-  }, [paper, keyboard, db]);
+    broadcast({ ending, shown, phase: phaseRef.current, c: c && { seed: c.seed, week: c.week, build: c.build, support: c.support, ap: c.ap, tools: c.tools, allies: c.allies, outcome: c.outcome, voted: c.flags.voted, bag: c.bag, players: c.players, log: c.log.slice(-4), opens: openingWeek(c), skipped: !!c.skipped, boardroomDone: !!c.done?.boardroom }, place, me: me.current, h: H.current && phaseRef.current !== "town" ? H.current : null, paper, keyboard, ...extra }, persist);
+  }, [paper, keyboard, db, place]);
 
   useEffect(() => { send(true); }, [phase, paper, send, caseItems]);
 
@@ -191,7 +191,7 @@ export default function BreakGame({ db }) {
   function skipToNight() {
     start();
     const c = C.current;
-    c.build = 100; c.outcome = "built";
+    c.build = 100; c.outcome = "built"; c.skipped = true;
     // a small kit, so a table that skips the town still sees the tools and an ally
     c.tools = [...DEFAULT_KIT.tools]; c.allies = [...DEFAULT_KIT.allies];
     if (c.allies.includes("electrician")) c.bag.black += 1;

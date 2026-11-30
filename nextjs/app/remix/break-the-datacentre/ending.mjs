@@ -40,6 +40,7 @@ export function endingOf(db, c, h) {
   if (c.outcome === "support") what.push(`Public support reached 100% in week ${weeks}, with the build at ${pct(c.build)}.`);
   else if (c.outcome === "boardroom") what.push(`In week ${weeks} Hensen convinced the board to pull out, with support at ${pct(c.support)} and the build at ${pct(c.build)}.`);
   else if (c.outcome === "called") what.push(`Time was called in week ${weeks}, with the build at ${pct(c.build)} and support at ${pct(c.support)}: ${c.support >= c.build ? "the town was ahead, but nothing was stopped yet" : "the build was ahead"}.`);
+  else if (c.skipped) what.push("You skipped the town: the data centre was already built.");
   else if (c.outcome === "built") {
     const last = (c.weeks || []).at(-1);
     what.push(last?.deadline ? `The developer opened in week ${last.week} with the building ${pct(last.builtAt)} finished, and support at ${pct(c.support)}.` : `The build reached 100% in week ${weeks}, with support at ${pct(c.support)}.`);
@@ -56,11 +57,11 @@ export function endingOf(db, c, h) {
   // Questions, each tied to a course record and to what this table did.
   const q = [];
   const idea = (id) => db?.course?.[id] || null;
-  if (h && down.length) q.push({ idea: idea("visible-upon-breakdown"), text: `You took down ${list(downNames)}. Star says infrastructure becomes visible when it breaks: what did you only see once it broke, and would anyone outside have noticed? When Amazon's biggest cloud region went down for three hours this November, almost nobody did.` });
+  if (h && down.length) q.push({ idea: idea("visible-upon-breakdown"), text: `You took down ${list(downNames)}. Star says infrastructure becomes visible when it breaks: what did you only see once it broke, and would anyone outside have noticed? When Amazon's biggest cloud region went down for three hours in November 2026, almost nobody did.` });
   if (allies.length) q.push({ idea: idea("invisible-work"), text: `You brought in ${list(allies)}. Whose work, in the campaign or at night, kept things going that no one would see in the paper?` });
   else q.push({ idea: idea("invisible-work"), text: "Nobody from the town joined Hensen. Whose work keeps a data centre, or a campaign against one, going that no one sees in the paper?" });
-  if (!h || q.length < 3) q.push({ idea: idea("slow-violence"), text: `People tired by ${FATIGUE}% every week for ${weeks} week${weeks === 1 ? "" : "s"}${voted ? `, and in week ${VOTE_WEEK} you ${voted === "accept" ? "took the developer's deal" : "refused the developer's deal"}` : ""}. Who in the town did the waiting, and what wore the campaign down?` });
-  if (q.length < 3 && (c.outcome === "boardroom" || c.outcome === "support")) q.push({ idea: idea("poetics-of-infrastructure"), text: "Larkin says infrastructure is built to be seen, to promise and impress. What was this data centre promising the town, and why did that stop working?" });
+  if (!c.skipped && (!h || q.length < 3)) q.push({ idea: idea("slow-violence"), text: `People tired by ${FATIGUE}% every week ${weeks === 1 ? "for a week" : `for ${weeks} weeks`}${voted ? `, and in week ${VOTE_WEEK} you ${voted === "accept" ? "took the developer's deal" : "refused the developer's deal"}` : ""}. Who in the town did the waiting, and what wore the campaign down?` });
+  if (q.length < 3 && (c.skipped || c.outcome === "boardroom" || c.outcome === "support")) q.push({ idea: idea("poetics-of-infrastructure"), text: "Larkin says infrastructure is built to be seen, to promise and impress. What was this data centre promising the town, and why did that stop working?" });
 
   // The real case behind each station that went down.
   const cases = h ? (h.cases || []).map((x) => {

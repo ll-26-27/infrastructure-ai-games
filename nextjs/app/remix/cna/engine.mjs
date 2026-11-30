@@ -743,6 +743,7 @@ export function checkEnd(g, say, draws = [], war = false) {
   const THE = ["United States", "United Kingdom", "European Union", "UAE"];
   const the = (n) => (THE.includes(n) ? `the ${n}` : n);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
   const name = (id) => cap(the(g.players.find((p) => p.id === id).name));
   const doom = draws.find((d) => !d.safe);
   if (doom) return end("all-lose", [], `${name(doom.who)} draws black.`, "Its superintelligence does not do what anyone wanted. Everyone loses.");
@@ -762,7 +763,7 @@ export function checkEnd(g, say, draws = [], war = false) {
     const lead = left.filter((p) => p.bars.ai === top);
     const w = winners.length ? winners : lead;
     if (w.length === 1) return end("one-wins", w.map((p) => p.id), `${cap(the(w[0].name))} leads when time runs out.`, `Nobody switched on superintelligence, and when time runs out it is ahead, with allies to protect it.${called}`);
-    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${cap(w.map((p) => the(p.name)).join(", "))} are within ${BLOC} AI of the leader when time runs out, each with at least ${ALLIES_TO_WIN} allies, and share the win.${called}`);
+    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${cap(andList(w.map((p) => the(p.name))))} are within ${BLOC} AI of the leader when time runs out, each with at least ${ALLIES_TO_WIN} allies, and share the win.${called}`);
   }
   return null;
 }

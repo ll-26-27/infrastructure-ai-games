@@ -99,7 +99,7 @@ export function questions(game, course = {}) {
     const no = [...new Set(t.votes.flatMap((v) => v.no))].map(t.name);
     const standing = game.players.filter((p) => !p.out);
     const worst = [...standing].sort((a, b) => odds(a) - odds(b))[0];
-    ask("autonomous-technology", `${no.length ? `${list(no)} voted no to the pause.` : "Every country voted for the pause."} At the end, ${worst ? `${poss(worst.name)} bag drew black ${Math.round(100 * (1 - odds(worst)))} times in 100` : "the bags were open"}. Would you have voted differently if you had seen every bag?`);
+    ask("pause-vote", `${no.length ? `${list(no)} voted no to the pause.` : "Every country voted for the pause."} At the end, ${worst ? `${poss(worst.name)} bag drew black ${Math.round(100 * (1 - odds(worst)))} times in 100` : "the bags were open"}. Would you have voted differently if you had seen every bag?`);
   }
   if (t.cascades.length) ask("complexity-and-coupling", `A failure ran along ${t.cascades[0].what} from ${the(t.name(t.cascades[0].who))} in ${t.cascades[0].year}. Perrow would ask whether that coupling had any slack in it. Who paid for it, and who could have loosened it?`);
   if (t.cascades.some((c) => c.who === "ke")) ask("invisible-work", "Kenya's data labelling only showed up in the game when it stopped. Whose work did this game leave out altogether?");

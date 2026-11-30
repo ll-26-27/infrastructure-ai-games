@@ -110,7 +110,7 @@ export default function Game({ data = {} }) {
             <button className="cx-btn" onClick={resume}>Go back to it →</button>
           </div>
         )}
-        <Setup onStart={start} info={data.countries || {}} />
+        <Setup onStart={start} info={data.countries || {}} hasSaved={!!saved} />
         {rules && <details className="cx-rules-fold"><summary>All the rules</summary>{rules}</details>}
       </div>
     );
@@ -224,7 +224,8 @@ function StartLine({ country, about, system }) {
   );
 }
 
-function Setup({ onStart, info }) {
+function Setup({ onStart, info, hasSaved = false }) {
+  const [askNew, setAskNew] = useState(false); // a game is saved in this browser: starting a new one asks first
   const [count, setCount] = useState(3); // a table in class is three to five; three picks the four-year game
   const [chosenYears, setYears] = useState(null); // null: follow the table (4 years for three to five people, 6 for fewer)
   const [editing, setEditing] = useState(null);
@@ -238,6 +239,9 @@ function Setup({ onStart, info }) {
   const clash = new Set(playing.map((h) => h.country)).size < playing.length;
   const ok = total >= 2 && total <= MAX_COUNTRIES && !clash;
 
+  const begin = () => onStart({ humans: playing, rivals: npcIds, years });
+  const go = () => (hasSaved ? setAskNew(true) : begin());
+  const confirm = askNew && hasSaved ? <span className="cx-small cx-confirm">Start over? The game in progress will be lost. <button className="cx-linkbtn" onClick={begin}>Yes, start a new game</button> <button className="cx-linkbtn" onClick={() => setAskNew(false)}>Keep it</button></span> : null;
   const set = (i, patch) => setHumans(humans.map((h, j) => (j === i ? { ...h, ...patch } : h)));
   const toggle = (id) => { const s = new Set(rivals); s.has(id) ? s.delete(id) : s.add(id); setRivals(s); };
 
@@ -247,13 +251,14 @@ function Setup({ onStart, info }) {
         <div className="cx-field"><span>Players, on one laptop</span>
           <div className="cx-seg">{Array.from({ length: MAX_PLAYERS }, (_, k) => k + 1).map((n) => <button key={n} className={n === count ? "is-on" : ""} onClick={() => { setCount(n); if (editing >= n) setEditing(null); }}>{n}</button>)}</div>
         </div>
-        <div className="cx-field"><span>Length</span>
+        <div className="cx-field cx-quickstart"><span>Ready?</span>
+          <button className="cx-btn cx-start" disabled={!ok} onClick={go}>Start in {FIRST_YEAR} →</button>
+          {confirm}
+          <p className="cx-muted cx-small">With {playing.map((h) => countryOf(h.country).name).join(", ")} as set below. Change a leader&apos;s face, name, country or system first if you like.</p>
+        </div>
+        <div className="cx-field cx-length"><span>Length</span>
           <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· {minutesRange(count, n).join(" to ")} min</small></button>)}</div>
           <p className="cx-muted cx-small">About {minutesRange(count, years).join(" to ")} minutes for {years} years with {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}; longer if the table talks. Out of time? &ldquo;Last year&rdquo; at the top ends the game after the year in play.{chosenYears === null ? ` ${years} years suits ${count >= 3 ? "three to five" : "one or two"} people.` : ""}</p>
-        </div>
-        <div className="cx-field cx-quickstart"><span>Ready?</span>
-          <button className="cx-btn cx-start" disabled={!ok} onClick={() => onStart({ humans: playing, rivals: npcIds, years })}>Start in {FIRST_YEAR} →</button>
-          <p className="cx-muted cx-small">With {playing.map((h) => countryOf(h.country).name).join(", ")} as set below. Change a leader&apos;s face, name, country or system first if you like.</p>
         </div>
       </section>
 
@@ -299,7 +304,8 @@ function Setup({ onStart, info }) {
       </section>
 
       <div className="cx-start-row">
-        <button className="cx-btn cx-start" disabled={!ok} onClick={() => onStart({ humans: playing, rivals: npcIds, years })}>Start in {FIRST_YEAR} →</button>
+        <button className="cx-btn cx-start" disabled={!ok} onClick={go}>Start in {FIRST_YEAR} →</button>
+        {confirm}
         <a href="/remix/cna/screen" target="remix-cna-screen" className="cx-btn is-ghost">Open the class screen ↗</a>
         <span className="cx-small cx-muted">Put the class screen on the projector: it follows the game and never shows anyone&apos;s cards.</span>
       </div>

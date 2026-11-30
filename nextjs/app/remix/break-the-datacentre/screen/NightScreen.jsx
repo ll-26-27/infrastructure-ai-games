@@ -140,7 +140,7 @@ function Moves({ c, paper }) {
             r.freeze ? `no building for ${r.freeze} week${r.freeze === 1 ? "" : "s"}` : null,
             r.id === "boardroom" ? (r.result === "dismantle" ? "the investors pull out" : r.result === "pause" ? "build −15" : "build +5") : null,
           ].filter(Boolean).join(", ");
-          return <li key={i}><b>Week {r.week}:</b> {a ? a.label.toLowerCase() : r.id}{fx ? <span> · {fx}</span> : null}</li>;
+          return <li key={i}><b>Week {r.week}:</b> {a ? a.label.charAt(0).toLowerCase() + a.label.slice(1) : r.id}{fx ? <span> · {fx}</span> : null}</li>;
         })}
       </ol>
       {paper && <p className="btn-moves-paper"><b>{paper.paper}, week {paper.week}:</b> {paper.headline}</p>}

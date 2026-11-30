@@ -226,6 +226,18 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
       else localStorage.setItem(SAVED, JSON.stringify({ game, drawn }));
     } catch {}
   }, [game, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
+  // When the game ends, the ending goes in at the top of the side column, which may still be scrolled down to the last
+  // round's accidents: bring it into view.
+  const ended = !!game?.over && (drawn >= (game?.report?.unexpected?.length || 0) || !!game?.finalToken);
+  useEffect(() => {
+    if (!ended) return;
+    const t = setTimeout(() => {
+      const side = document.querySelector(".na-play .na-side");
+      if (side && side.scrollHeight > side.clientHeight) side.scrollTo({ top: 0 });
+      document.querySelector(".na-play .na-over")?.scrollIntoView({ block: "nearest" });
+    }, 50);
+    return () => clearTimeout(t);
+  }, [ended]);
 
   const carryOn = () => { setGame(saved.game); setDrawn(saved.drawn || 0); setSaved(null); setMode("repair"); setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 50); };
   const startOver = () => {

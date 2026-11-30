@@ -114,7 +114,7 @@ export default function Town3D({ s, setS, log = [], setLog, setPhase, tutorial, 
         const r = endTurn(s);
         setS(r.s);
         setLog((l) => [{ name: `Event: ${r.ev.name}`, text: `${r.ev.msg} The build moves ${r.advance} points.`, ok: null, turn: s.turn, event: true, rec: r.ev.rec }, ...l]);
-        setPopup({ kind: "event", ev: r.ev, advance: r.advance, outcome: r.outcome, turn: s.turn });
+        setPopup({ kind: "event", ev: r.ev, advance: r.advance, outcome: r.outcome, turn: s.turn, before: { build: s.build, support: s.support } });
       } else if (pop.kind === "event") {
         setPopup(null);
         if (pop.outcome) setPhase(pop.outcome);
@@ -421,7 +421,7 @@ function TownPopup({ pop, s, cb, log }) {
   }
   if (pop.kind === "event") {
     // the end of the turn is the town paper's front page (from the CNA game): what you did, the builders' card, the figures
-    const paper = writePaper({ turn: pop.turn, lines: log.filter((l) => l.turn === pop.turn), ev: pop.ev, advance: pop.advance, s, outcome: pop.outcome });
+    const paper = writePaper({ turn: pop.turn, lines: log.filter((l) => l.turn === pop.turn), ev: pop.ev, advance: pop.advance, s, before: pop.before, outcome: pop.outcome });
     return (
       <div className="bdx-pop is-event is-paper" role="dialog" aria-label={`${paper.masthead}, ${paper.week}`}>
         <Ledger paper={paper} />

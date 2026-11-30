@@ -75,7 +75,7 @@ export default function BreakGame() {
           <p><strong>Part two: break it from inside.</strong></p>
           <Steps items={[
             ["1. Move.", "W A S D or the arrow keys. W (or ↑) walks down the hall, away from the camera; A and D step left and right between the aisles."],
-            ["2. Jump.", "Space. Jump over the cable trenches and climb crates and stairs one step at a time. Falling into a trench sends you back and makes noise (suspicion +10)."],
+            ["2. Jump.", "Space. Jump over the cable trenches and climb crates and stairs one step at a time. Falling into a trench sends you back and makes noise (suspicion +10; the bag below can make that 5 or 15)."],
             ["3. Follow the pink beacons.", "Each beacon marks one of five systems: the power feed, the cooling loop, the generator, the cooling tower fan and the fibre uplink."],
             ["4. Hold E to sabotage.", "Stand at a system and hold E until the bar fills. Let go and the work pauses."],
             ["5. Stay out of the flashlights.", "Guards can walk right past you: you look like the boss. But if a guard's light falls on you while you are sabotaging, suspicion rises fast. Server racks block their view."],

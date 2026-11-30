@@ -60,7 +60,7 @@ const TUTORIAL = [
   { title: "Find a beacon", text: "The pink beacons mark the five systems you have to break. The first one, the power feed, is in the left aisle. Walk to it: go left through a gap between the racks.", done: (g) => g.reached0 || g.stations[0].done },
   { title: "Sabotage", text: "Stand at the power feed and hold E until the bar fills. If you let go, the work pauses.", done: (g) => g.stations[0].done },
   { title: "Guards", text: "See the guard with the yellow flashlight? You look like the boss, so they ignore you while you walk. But if the light falls on you while you hold E, it turns red and suspicion (top right) rises fast. Racks block their view. Walk on down the hall.", done: (g) => g.maxX > 16.5 },
-  { title: "Cable trench", text: "A cable trench is ahead. Run at it and press Space to jump across. If you fall in, you go back and someone hears the crash (suspicion +10).", done: (g) => g.maxX > 21 },
+  { title: "Cable trench", text: "A cable trench is ahead. Run at it and press Space to jump across. If you fall in, you go back and someone hears the crash (suspicion goes up).", done: (g) => g.maxX > 21 },
   { title: "Climb", text: "The cooling loop is up on the pipe gantry in the right aisle. Climb the two crates one jump at a time, then walk along the gantry and hold E at the beacon.", done: (g) => g.stations[1].done },
   { title: "On your own", text: "Three to go: the generator under the end of the gantry, the cooling tower fan at the top of the stairs past the next trench, and the fibre uplink at the far end of the hall. Follow the beacons. (People say the lift in the far right corner goes up to the boardroom.)", done: (g) => g.stations.every((s) => s.done) },
 ];
@@ -282,7 +282,8 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone, suspicionRat
       if (p.y < -6) {
         Object.assign(p, { x: check.x, y: 0, z: check.z, vx: 0, vy: 0, vz: 0 });
         sus = Math.min(100, sus + 10 * suspicionRate);
-        msg = "You fell into a cable trench. Someone heard the crash. Suspicion +10."; msgT = 3.5;
+        if (sus >= 100) finish("caught"); // checked here too: it falls a little again later in this same step
+        msg = `You fell into a cable trench. Someone heard the crash. Suspicion +${Math.round(10 * suspicionRate)}.`; msgT = 3.5;
       }
 
       // Sabotage.

@@ -31,7 +31,7 @@ const slug = (name) => name.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ 
 const IDEA_CARDS = [
   ["star", "Susan Leigh Star", "Infrastructure becomes visible upon breakdown: the data centre is invisible until a station goes down, and every station that goes down shows a real case when it did."],
   ["hasan", "Nafis Hasan", "Citizens doing the slow work of repair, using Rob Nixon's term slow violence: part one is the campaign against a project, a permit and a hearing at a time, while people tire every week."],
-  ["perrow", "Charles Perrow", "Tight coupling: cut the main power and the chillers stop too, so one failure becomes two."],
+  ["perrow", "Charles Perrow", "Tight coupling: cut the main power and the chillers stop too, so the halls are already warm when you reach the cooling: one failure makes the next one faster."],
   ["winner", "Langdon Winner", "Artifacts have politics: who decides where a data centre goes, and who lives next to it."],
   ["bogost", "Ian Bogost", "The game argues through what it makes you do: the tools you buy in part one are a bet that the campaign will fail."],
 ];
@@ -83,8 +83,7 @@ export default async function BreakTheDataCentre() {
           <h1>Break the data centre</h1>
         </header>
         <div className="btd-intro">
-          <p>A data centre is coming to town. First you try to stop it being built: walk round the town, organise the neighbours, fight the permits, take it to court. If it goes up anyway, you go in at night and break it, station by station, past the night shift&apos;s flashlights.</p>
-          <p>You play Hensen Juang, chief executive of the world&apos;s biggest chip company, in his leather jacket. He has sold the chips for a thousand data centres. This one, he wants to stop.</p>
+          <p>A data centre is coming to town, and you play Hensen Juang, chief executive of the world&apos;s biggest chip company, in his leather jacket. He has sold the chips for a thousand data centres. This one, he wants to stop: first in the town, and if it goes up anyway, inside it at night.</p>
         </div>
 
         <BreakGame db={db} />
@@ -101,7 +100,7 @@ export default async function BreakTheDataCentre() {
                 <li>Doing the same thing again gives less: walk round the town.</li>
                 <li>In week 4 the developer offers a community benefits agreement, and the table votes.</li>
                 <li><b>The boardroom</b> in the investor tower opens at {BOARD_WIN.open}% support, for one meeting: pick an argument for each of the three investors. All three convinced, and they pull out ({BOARD_WIN.two}% support is enough with two).</li>
-                <li><b>You win</b> when public support reaches 100%, or in the boardroom. <b>You fail</b> when the build reaches 100%, or on opening day: week {LAST_WEEK}, pushed back a week for every two points of slowing and every week the site stood still, to week {LATEST_WEEK} at the latest. Win, and you can still go in anyway.</li>
+                <li><b>You win</b> when public support reaches 100%, or in the boardroom. <b>You fail</b> when the build reaches 100%, or on opening day: week {LAST_WEEK}, pushed back a week for every three points of slowing and every week the site stood still, to week {LATEST_WEEK} at the latest. Permits and laws only buy time: only the town, or the money, can stop it. Win, and you can still go in anyway.</li>
               </ul>
             </div>
             <div>
@@ -148,7 +147,7 @@ export default async function BreakTheDataCentre() {
                 <li><b>A vote round the table</b>: here, the community benefits agreement.</li>
               </ul>
               <h3>From <Link href="/normal-accidents">Normal Accidents</Link></h3>
-              <ul><li><b>Failures that run along couplings:</b> with the power out, the chillers stop and the building overheats.</li></ul>
+              <ul><li><b>Failures that run along couplings:</b> with the power out, the chillers stop and the halls warm, so the cooling fails sooner when you close the water or shut the chillers.</li></ul>
             </div>
             <div>
               <h3>Mechanics, from the <Link href="/mechanics">list</Link></h3>

@@ -55,8 +55,8 @@ export function writeLedger(c, summary) {
   if (summary.outcome === "support") headline = `${k.town} says no: the data centre will not be built`;
   else if (summary.outcome === "boardroom") headline = "The money walks away: investors dismantle the data centre";
   else if (summary.outcome === "built") headline = summary.deadline ? `Opening day: the ${k.town} data centre switches on its first hall, ${Math.round(summary.builtAt ?? 0)}% built` : `The ${k.town} data centre is finished, and switched on`;
-  if (summary.deadline) stories.unshift(["The site", "The developer keeps its opening date", "The rest of the building will go up around the servers. Slowing the build pushed opening day back a week for every two points of slowing and every week the site stood still, but only so far."]);
-  else headline = stories[0]?.[1] || `A quiet week in ${k.town}`;
+  if (summary.deadline) stories.unshift(["The site", "The developer keeps its opening date", "The rest of the building will go up around the servers. Slowing the build pushed opening day back a week for every three points of slowing and every week the site stood still, but only so far."]);
+  if (!summary.outcome) headline = stories[0]?.[1] || `A quiet week in ${k.town}`;
   return {
     paper: k.paper, week: summary.week, headline, dek: summary.outcome ? "" : stories[0]?.[2] || "",
     figures: { build: summary.build, support: summary.support, rate: summary.rate },
@@ -78,13 +78,17 @@ export function writeNight(c, h) {
   const k = castOf(c);
   const down = Object.keys(h.down || {});
   const escaped = h.outcome === "escaped";
+  // After "Go in anyway" the town has won: the building Hensen breaks is the next county's, not the town's.
+  const ours = c.outcome === "built";
+  const place = ours ? `the ${k.town} data centre` : "the data centre in the next county";
+  const Place = place[0].toUpperCase() + place.slice(1);
   return {
     paper: k.paper, week: "the morning after",
-    headline: escaped ? `The ${k.town} data centre goes dark overnight` : `Break-in at the ${k.town} data centre; it keeps running`,
+    headline: escaped ? `${Place} goes dark overnight` : `Break-in at ${place}; it keeps running`,
     dek: escaped
-      ? `Night staff say an intruder in a leather jacket was seen near the loading dock. ${k.developer} says service will be restored "as soon as possible".`
-      : `${down.length} systems were damaged, but the day shift arrived at six and the servers stayed up.`,
-    figures: { build: 100, support: c.support, rate: 1 },
+      ? `Night staff say an intruder in a leather jacket was seen near the loading dock. ${ours ? k.developer : "Its owner"} says service will be restored "as soon as possible".`
+      : `${down.length} ${down.length === 1 ? "system was" : "systems were"} damaged, but the day shift arrived at six and the servers stayed up.`,
+    figures: ours ? { build: 100, support: c.support, rate: 1 } : null,
     stories: down.map((id) => ({ kicker: "Overnight", title: NIGHT_LINES[id], body: "" })).slice(0, 4),
   };
 }

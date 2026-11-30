@@ -8,7 +8,7 @@ import {
   vote, voteDue,
 } from "./rules.mjs";
 import { castOf, writeLedger, writeNight } from "./ledger.mjs";
-import { drawHeist, drawMinimap, drawTown } from "./render.mjs";
+import { drawHeist, drawMinimap, drawStationMap, drawTown } from "./render.mjs";
 
 // The class screen (/remix/break-the-datacentre/screen) follows the game in this browser through this channel.
 export const CHANNEL = "break-the-datacentre-night";
@@ -20,7 +20,8 @@ function broadcast(message, persist = false) {
 // WASD is Hensen. The arrow keys are Hensen too in the town; inside the data centre they are the ally.
 const WASD = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-const GAME_KEYS = new Set([...Object.keys(WASD), ...Object.keys(ARROWS), "Space", "Enter", "KeyF"]);
+const GAME_KEYS = new Set([...Object.keys(WASD), ...Object.keys(ARROWS), "Space", "Enter", "KeyF", "Tab"]);
+const SAVE = "break-the-datacentre-save";
 const sum = (k, map) => { let dx = 0, dy = 0; for (const [code, [x, y]] of Object.entries(map)) if (k[code]) { dx += x; dy += y; } return [dx, dy]; };
 
 // --- small pieces, shared with the class screen -------------------------------------------------------------------
@@ -50,7 +51,7 @@ export function Paper({ paper }) {
       <header><span>{paper.paper}</span><span>{typeof paper.week === "number" ? `Week ${paper.week}` : paper.week}</span></header>
       <h3>{paper.headline}</h3>
       {paper.dek && <p className="btn-paper-dek">{paper.dek}</p>}
-      <p className="btn-paper-figures">Build {Math.round(paper.figures.build)}% · Support {Math.round(paper.figures.support)}%{paper.figures.rate === 0 ? " · No building this week" : ""}</p>
+      {paper.figures && <p className="btn-paper-figures">Build {Math.round(paper.figures.build)}% · Support {Math.round(paper.figures.support)}%{paper.figures.rate === 0 ? " · No building this week" : ""}</p>}
       <div className="btn-paper-cols">
         {paper.stories.map((s, i) => (
           <section key={i}><span className="btn-kicker">{s.kicker}</span><h4>{s.title}</h4>{s.body && <p>{s.body}</p>}</section>
@@ -64,7 +65,7 @@ export function Pillars({ h }) {
   const p = pillars(h);
   const rows = [
     ["power", "Power", h.down.power ? (h.backup === "running" && !h.down.generators ? "on the backup generators" : "out") : "on the grid"],
-    ["cooling", "Cooling", p.cooling ? "failed" : h.temp > 0 ? `overheating ${Math.round(h.temp)}%` : "running"],
+    ["cooling", "Cooling", p.cooling ? "failed" : h.down.chillers || h.down.water ? `overheating ${Math.round(h.temp)}%` : h.temp > 0 ? `warm, ${Math.round(h.temp)}%: shut the chillers or the water` : "running"],
     ["network", "Connection to the world", h.down.fibre ? "cut" : "connected"],
   ];
   return (
@@ -113,6 +114,7 @@ export default function BreakGame({ db }) {
   const pressed = useRef({});
   const C = useRef(null); // the campaign
   const H = useRef(null); // the night in the data centre
+  const afterCase = useRef(null); // where the night goes once the case card is read: null (back in), "caught" or "ended"
   const me = useRef({ ...TOWN.start, face: -Math.PI / 2, moving: false });
   const [phase, setPhase] = useState("intro"); // intro, town, place, boardroom, vote, paper, fallen, heist, caught, ended
   const phaseRef = useRef(phase);
@@ -127,6 +129,7 @@ export default function BreakGame({ db }) {
   const [voteRes, setVoteRes] = useState(null);
   const [caseItems, setCaseItems] = useState([]); // what just broke, shown full-screen while the night waits
   const caseRef = useRef([]);
+  const [saved, setSaved] = useState(null); // a game in progress, kept in this browser so a refresh doesn't lose it
   caseRef.current = caseItems;
   const rerender = useCallback(() => setTick((t) => t + 1), []);
   phaseRef.current = phase;
@@ -138,6 +141,36 @@ export default function BreakGame({ db }) {
   }, [paper, keyboard, db]);
 
   useEffect(() => { send(true); }, [phase, paper, send, caseItems]);
+
+  // --- a game in progress survives a refresh ---
+  useEffect(() => {
+    try { const s = JSON.parse(localStorage.getItem(SAVE) || "null"); if (s?.c) setSaved(s); } catch {}
+  }, []);
+  useEffect(() => {
+    try {
+      if (phase === "intro") return;
+      if (phase === "ended") { localStorage.removeItem(SAVE); return; }
+      localStorage.setItem(SAVE, JSON.stringify({ phase, c: C.current, h: H.current, keyboard, me: me.current, paper }));
+    } catch {}
+  }, [phase, paper, keyboard, caseItems]);
+  useEffect(() => {
+    const playing = phase !== "intro" && phase !== "ended";
+    if (!playing) return;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [phase]);
+  function carryOn() {
+    const s = saved;
+    if (!s) return;
+    C.current = s.c; H.current = s.h; me.current = s.me || { ...TOWN.start, face: -Math.PI / 2, moving: false };
+    setKeyboard(s.keyboard || 1); setPaper(s.paper || null); setResult(null); setToasts([]); setVoteRes(null); setCaseItems([]); setSaved(null);
+    afterCase.current = null;
+    // back to where the table was: the night, the town, the paper or the vote (a half-finished panel reopens as the town)
+    const next = s.h ? (s.h.outcome ? "ended" : "heist") : ["paper", "vote", "fallen"].includes(s.phase) ? s.phase : "town";
+    setPhase(next);
+    if (next === "town" || next === "heist") setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30);
+  }
   // when play starts or comes back from a panel, the game fills the window
   useEffect(() => {
     if (phase === "town" || phase === "heist" || phase === "fallen") gameEl.current?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -148,9 +181,9 @@ export default function BreakGame({ db }) {
     C.current = newCampaign(Math.floor(Math.random() * 1e9), players);
     H.current = null;
     me.current = { ...TOWN.start, face: -Math.PI / 2, moving: false };
-    setKeyboard(1); setPaper(null); setResult(null); setToasts([]); setVoteRes(null);
+    setKeyboard(1); setPaper(null); setResult(null); setToasts([]); setVoteRes(null); setSaved(null);
     setPhase("town");
-    setTimeout(() => canvas.current?.focus(), 30);
+    setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30);
   }
   function skipToNight() {
     start();
@@ -162,7 +195,7 @@ export default function BreakGame({ db }) {
     setPhase("fallen");
   }
   function openPlace(p) { setPlace(p.id); setResult(null); setPhase("place"); }
-  function leave() { setPlace(null); setPhase("town"); setTimeout(() => canvas.current?.focus(), 30); }
+  function leave() { setPlace(null); setPhase("town"); setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30); }
   function finishWeek() {
     const c = C.current;
     const summary = endWeek(c);
@@ -179,7 +212,7 @@ export default function BreakGame({ db }) {
     me.current = { ...TOWN.start, face: -Math.PI / 2, moving: false };
     if (voteDue(c)) { setVoteRes(null); setPhase("vote"); return; }
     setPhase("town");
-    setTimeout(() => canvas.current?.focus(), 30);
+    setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30);
   }
   function doAction(id) {
     const c = C.current;
@@ -201,7 +234,7 @@ export default function BreakGame({ db }) {
     H.current.keyboard = keyboard;
     setToasts([]);
     setPhase("heist");
-    setTimeout(() => canvas.current?.focus(), 30);
+    setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30);
   }
 
   // --- the keyboard ---
@@ -260,6 +293,7 @@ export default function BreakGame({ db }) {
           ally: ally ? { dx: ax, dy: ay, run: k.ShiftRight, act: k.Enter, door: pressed.current.Enter } : null,
         }, dt);
         const broke = [];
+        let ended = null;
         for (const e of ev) {
           if (e.type === "down") broke.push({ kind: "case", item: h.cases.find((x) => x.station === e.station) });
           if (e.type === "bag") broke.push({ kind: "bag", black: e.black, bag: e.bag, item: e.black ? h.cases.find((x) => x.station === "backup") : null });
@@ -267,18 +301,19 @@ export default function BreakGame({ db }) {
           if (e.type === "supervisor") addToast({ kind: "text", title: "The supervisor wakes up", body: "A fourth guard starts walking the floor." });
           if (e.type === "shift") addToast({ kind: "text", title: "Shift change", body: "Every guard walks back to the security office for 12 seconds." });
           if (e.type === "reporter") addToast({ kind: "text", title: "The reporter rings the front gate", body: "The nearest guard goes to answer her questions." });
-          if (e.type === "caught") { setKeyboard(e.keyboard); phaseRef.current = h.outcome ? "ended" : "caught"; setPhase(phaseRef.current); }
-          if (e.type === "escaped" || e.type === "dawn") { phaseRef.current = "ended"; setPhase("ended"); }
+          if (e.type === "caught") { setKeyboard(e.keyboard); ended = h.outcome ? "ended" : "caught"; }
+          if (e.type === "escaped" || e.type === "dawn") ended = "ended";
         }
-        // something broke: stop the night, show what it was, and pass the laptop
+        // something broke: stop the night, show what it was, and pass the laptop. If the night also ended in the
+        // same moment, the card comes first and the ending after it.
         if (broke.length && phaseRef.current === "heist") {
-          h.keyboard = (h.keyboard % h.players) + 1;
-          setKeyboard(h.keyboard);
+          if (ended !== "caught") { h.keyboard = (h.keyboard % h.players) + 1; setKeyboard(h.keyboard); }
           setCaseItems(broke);
+          afterCase.current = ended;
           phaseRef.current = "case";
           setPhase("case");
-        }
-        if (ctx) drawHeist(ctx, VIEW, h, { t, scratch: scratch.current, moving: Math.hypot(dx, dy) > 0 });
+        } else if (ended) { phaseRef.current = ended; setPhase(ended); }
+        if (ctx) { drawHeist(ctx, VIEW, h, { t, scratch: scratch.current, moving: Math.hypot(dx, dy) > 0 }); drawStationMap(ctx, VIEW, h); }
         if (now - sent > 100 && phaseRef.current === "heist") { sent = now; send(false); }
       }
       pressed.current = {};
@@ -323,29 +358,27 @@ export default function BreakGame({ db }) {
       {phase === "intro" && (
         <div className="btn-panel btn-intro">
           <p className="eyebrow">Two parts · 3 to 5 players, one laptop · 15 to 20 minutes</p>
-          <h2>How to play</h2>
           <div className="btn-howto">
             <div>
               <h3>Part one: the town</h3>
-              <p>Walk Hensen round the town with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys, and press <kbd>E</kbd> at a door. Each week you have {AP_PER_WEEK} action points to spend at the town hall, the permit office, the neighbours, the court and the rest. Two bars race: <b>build</b> reaches 100% and you fail; <b>public support</b> reaches 100% and you win. Or get the investors to pull out, in the boardroom.</p>
+              <p>Walk Hensen with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, press <kbd>E</kbd> at a door, and spend {AP_PER_WEEK} action points a week. <b>Build</b> at 100% and you fail; <b>public support</b> at 100%, or the investors pulling out, and you win.</p>
             </div>
             <div>
               <h3>Part two: inside the data centre</h3>
-              <p>If it gets built, go in at night. Reach the stations and hold <kbd>E</kbd> to sabotage them. Keep out of the night shift&apos;s flashlights; <kbd>Shift</kbd> to run, <kbd>Space</kbd> to jump the cable trays. Knock out two of its three needs (power, cooling, its connection to the world) and get out before 6 am. The tools and people you gathered in part one come with you.</p>
-              <p><b>Two at the keyboard:</b> a second player takes the arrow keys and plays the ally you brought in (or a night-shift technician who has had enough), and holds <kbd>Enter</kbd> to work a station or shut a door. <b>Everyone else:</b> the class screen is the security cameras. It shows every guard; call them out.</p>
+              <p>If it gets built, go in at night. Hold <kbd>E</kbd> at the stations, keep out of the flashlights, knock out two of its three needs and get back to the van before 6 am.</p>
             </div>
           </div>
-          <p className="btd-small">Pass the laptop: one player has the keyboard each week, and each time the night shift catches you. The class screen for the projector is at <a href="/remix/break-the-datacentre/screen" target="_blank" rel="noreferrer">/remix/break-the-datacentre/screen</a>: open it in this browser and drag that tab out into its own window, so the game keeps running.</p>
           <div className="btn-start">
             <label>Players
               <select value={players} onChange={(e) => setPlayers(+e.target.value)}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select>
             </label>
             <button className="btd-btn" onClick={start}>Start in the town</button>
+            {saved && <button className="btd-btn btn-alt" onClick={carryOn}>Carry on the game in progress ({saved.h ? "the night" : `week ${saved.c.week}`})</button>}
             <button className="btn-link" onClick={skipToNight}>Short on time? Skip to part two →</button>
           </div>
+          <p className="btd-small">Pass the laptop: one player has the keyboard each week, and each time the night shift catches you. For the projector, open <a href="/remix/break-the-datacentre/screen" target="_blank" rel="noreferrer">the class screen</a> in this browser and drag that tab into its own window. The full rules are under the game, in How to play.</p>
         </div>
       )}
-
       {phase !== "intro" && c && (
         <div className="btn-hud">
           {(phase === "heist" || phase === "caught" || phase === "case" || (phase === "ended" && h)) ? (
@@ -433,7 +466,7 @@ export default function BreakGame({ db }) {
                 ) : (
                   <>
                     <p>{voteRes.text}</p>
-                    <button className="btd-btn" onClick={() => { if (c.outcome) { finishWeek(); return; } setPhase("town"); setTimeout(() => canvas.current?.focus(), 30); }}>Back to the town →</button>
+                    <button className="btd-btn" onClick={() => { if (c.outcome) { finishWeek(); return; } setPhase("town"); setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30); }}>Back to the town →</button>
                   </>
                 )}
               </div>
@@ -496,7 +529,7 @@ export default function BreakGame({ db }) {
                 <h2>Caught by the night shift</h2>
                 <p>{h.dark ? "In the dark, the guards hold Hensen in the security office. Half an hour later he slips out of it: get to the van." : "Hensen is walked out to the car park, and sneaks back in through the loading dock half an hour later."} Everything already broken stays broken. The night shift is warier now: a little faster, and their flashlights reach a little further.</p>
                 <p>Pass the laptop to <b>player {keyboard}</b>.</p>
-                <button className="btd-btn" onClick={() => { setPhase("heist"); setTimeout(() => canvas.current?.focus(), 30); }}>Back in →</button>
+                <button className="btd-btn" onClick={() => { setPhase("heist"); setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30); }}>Back in →</button>
               </div>
             </div>
           )}
@@ -519,7 +552,7 @@ export default function BreakGame({ db }) {
                     {t.kind === "dark" && (
                       <div className="btn-case">
                         <span className="btn-kicker">The data centre goes dark</span>
-                        <h4>Two of the three things it needs have failed. Now get Hensen out to the van at the loading dock.</h4>
+                        <h4>Two of the three things it needs have failed. Now get Hensen out: back to the van at the loading dock, from inside the building.</h4>
                         {db.course["visible-upon-breakdown"] && <p><a href={db.course["visible-upon-breakdown"].href} target="_blank" rel="noreferrer">{db.course["visible-upon-breakdown"].title}</a> (Star): {db.course["visible-upon-breakdown"].description}</p>}
                         {db.course["larkin-p-336"] && <p><a href={db.course["larkin-p-336"].href} target="_blank" rel="noreferrer">Larkin</a> asks how, and for whom, infrastructure is visible or invisible: {db.course["larkin-p-336"].title.replace(/^Larkin, p\. 336: /, "")}.</p>}
                       </div>
@@ -527,7 +560,7 @@ export default function BreakGame({ db }) {
                   </div>
                 ))}
                 <p className="btn-pass-line">Pass the laptop to <b>player {keyboard}</b>{h.a ? <> (and the arrow keys to <b>player {(keyboard % h.players) + 1}</b>)</> : null}.</p>
-                <button className="btd-btn" onClick={() => { setCaseItems([]); setPhase("heist"); setTimeout(() => canvas.current?.focus(), 30); }}>Back to the night →</button>
+                <button className="btd-btn" onClick={() => { const next = afterCase.current; afterCase.current = null; setCaseItems([]); if (next) { setPhase(next); return; } setPhase("heist"); setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30); }}>{afterCase.current === "ended" ? "How the night ended →" : afterCase.current === "caught" ? "Go on →" : "Back to the night →"}</button>
               </div>
             </div>
           )}
@@ -592,7 +625,10 @@ function HeistHint({ h }) {
       return `Hold ${key}: ${st.fast && hold < st.hold ? st.fast.text : st.verb.toLowerCase()} (${hold} s${quietAt(h, st) ? ", quiet" : ", loud"})`;
     }
     const door = nearDoor(h, b);
-    if (door) return `${doorKey} to ${door.closed ? "open" : "shut"} the fire door`;
+    if (door) {
+      const inDoorway = [h.p, h.a].some((o) => o && Math.abs(o.x - (door.x + 0.5)) < 0.82 && Math.abs(o.y - (door.y + 0.5)) < 0.82);
+      return !door.closed && inDoorway ? "Step through the doorway first, then shut the fire door" : `${doorKey} to ${door.closed ? "open" : "shut"} the fire door`;
+    }
     const ahead = stationAhead(h, b);
     if (ahead) return `Closer to the ${ahead.s.name.toLowerCase()}: step into the dotted ring`;
     return null;
@@ -710,7 +746,7 @@ function Ending({ db, c, h, k, onAgain, onAnyway }) {
   const text = {
     support: `Public support reached 100% in week ${c.week}, with the build at ${Math.round(c.build)}%. Like Tucson's council with Project Blue, the town refused it.`,
     boardroom: `In week ${c.week} Hensen convinced the board to dismantle the plan, with the build at ${Math.round(c.build)}%.`,
-    escaped: `${c.outcome === "built" ? "The town couldn't stop it being built, so Hensen broke it" : "The town stopped one data centre, and Hensen broke another"}: ${Object.keys(h?.down || {}).length} stations down, caught ${Math.max(0, (h?.tries || 1) - 1)} time${(h?.tries || 1) === 2 ? "" : "s"}, out at ${h ? clock(h) : ""}.`,
+    escaped: `${c.outcome === "built" ? "The town couldn't stop it being built, so Hensen broke it" : "The town stopped one data centre, and Hensen broke another"}: ${Object.keys(h?.down || {}).length} station${Object.keys(h?.down || {}).length === 1 ? "" : "s"} down, caught ${Math.max(0, (h?.tries || 1) - 1)} time${(h?.tries || 1) === 2 ? "" : "s"}, out at ${h ? clock(h) : ""}.`,
     dawn: `The day shift arrived at 6 am. ${Object.keys(h?.down || {}).length} stations were down, but it kept running.`,
   }[how];
   const ideas = ["visible-upon-breakdown", "invisible-work", "slow-violence", "poetics-of-infrastructure"];

@@ -216,7 +216,7 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
   ctx.fillStyle = "rgba(127,199,135,.08)"; ctx.fillRect(T(DOCK.x - 1.1), T(DOCK.y - 0.6), T(3.2), T(1.9));
   ctx.strokeStyle = h.dark ? "#7fc787" : "rgba(127,199,135,.5)"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
   ctx.strokeRect(T(DOCK.x - 1.1), T(DOCK.y - 0.6), T(3.2), T(1.9)); ctx.setLineDash([]);
-  label(ctx, h.dark ? "GET OUT HERE" : "THE VAN", T(DOCK.x + 0.5), T(DOCK.y + 1.05), 10, "#7fc787", "center", 800);
+  label(ctx, h.dark ? "GET OUT HERE" : "THE VAN", T(DOCK.x + 2.2), T(DOCK.y + 0.6), 10, "#7fc787", "left", 800);
   // stations
   const bodies = [h.p, h.a].filter(Boolean);
   for (const s of STATIONS) {
@@ -348,5 +348,31 @@ export function drawMinimap(ctx, view, c, me) {
   }
   if (open) { const t = PLACES.find((p) => p.id === "tower"); label(ctx, "BOARD", x0 + (t.x + t.w / 2) * s, y0 + (t.y + t.h / 2) * s, 8, "#1d0b2e", "center", 900); }
   ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.arc(x0 + me.x * s, y0 + me.y * s, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// A small plan of the building in the corner at night: the rooms, the stations and where you are, so a first-time
+// player knows where to go. No guards: finding them is the game (the class screen shows them).
+export function drawStationMap(ctx, view, h) {
+  const s = Math.min(190, view.w * 0.2) / LW;
+  const w = LW * s, hh = LH * s, x0 = view.w - w - 12, y0 = 30; // top right: the hint sits top left
+  ctx.save();
+  ctx.fillStyle = "rgba(7,9,12,.88)"; ctx.strokeStyle = "rgba(95,225,230,.3)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 18, w + 12, hh + 24, 8); ctx.fill(); ctx.stroke();
+  label(ctx, "THE BUILDING", x0, y0 - 9, 9, MUTED, "left", 800);
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+    const t = tileAt(x, y);
+    if (t === "#") { ctx.fillStyle = "rgba(95,225,230,.32)"; ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }
+    else if (t === "r") { ctx.fillStyle = "rgba(236,236,230,.12)"; ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }
+  }
+  for (const st of STATIONS) {
+    const cx = x0 + (st.x + 0.5) * s, cy = y0 + (st.y + 0.5) * s, down = !!h.down[st.id];
+    ctx.fillStyle = down ? "#5b5f58" : "#ff9a3d";
+    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+    if (down) { ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx - 3, cy - 3); ctx.lineTo(cx + 3, cy + 3); ctx.moveTo(cx + 3, cy - 3); ctx.lineTo(cx - 3, cy + 3); ctx.stroke(); }
+  }
+  ctx.fillStyle = "#7fc787"; ctx.fillRect(x0 + (DOCK.x - 0.5) * s, y0 + DOCK.y * s, 2 * s, s);
+  if (h.a) { ctx.fillStyle = "#8fd3ff"; ctx.beginPath(); ctx.arc(x0 + h.a.x * s, y0 + h.a.y * s, 3, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.arc(x0 + h.p.x * s, y0 + h.p.y * s, 3.5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }

@@ -27,7 +27,7 @@ const shuffle = (list, r) => { const a = [...list]; for (let i = a.length - 1; i
 export const AP_PER_WEEK = 3;
 export const LAST_WEEK = 8; // the developer's opening date, before anything slows it
 export const LATEST_WEEK = 10; // slowing and stopping the build can push the opening back this far, no further
-// The week the developer opens, whatever is built: every 2 points of slowing and every week stopped push it back a week.
+// The week the developer opens, whatever is built: every 3 points of slowing and every week stopped push it back a week.
 export const finishWeek = (c) => Math.min(LATEST_WEEK, LAST_WEEK + Math.floor((c.slow || 0) / 3) + (c.stopped || 0));
 export const BUILD_RATE = 12; // build added each week before anything slows it
 export const FATIGUE = 2; // support lost each week: people get tired
@@ -84,7 +84,7 @@ export const ALLIES = {
 export const ACTIONS = [
   // Elm Street
   { id: "knock", place: "homes", record: "local-communities", label: "Knock on doors", cost: 1, support: 7, fades: 1 },
-  { id: "watch", place: "homes", record: "data-center-watch", label: "Hand out the Data Center Watch numbers", cost: 1, support: 5, once: true, note: "The paper picks it up: +3 more next week." },
+  { id: "watch", place: "homes", record: "data-center-watch", label: "Hand out the Data Center Watch numbers", cost: 1, support: 5, once: true, note: "The paper picks it up at the end of the week: +3 more." },
   { id: "electrician", place: "homes", record: "local-communities", label: "Ask the retired electrician at number 12 to help", cost: 1, ally: "electrician", once: true },
   // Town hall
   { id: "byright", place: "hall", record: "loudoun-county-data-centre-rules", label: "Ask the council to end automatic approval", cost: 2, support: 4, slow: 3, once: true },
@@ -155,10 +155,10 @@ export const INVESTORS = [
 export const ARGUMENTS = [
   { id: "data-center-watch", worry: "returns", text: "Projects like this one are being blocked all over the country. Billions are stuck." },
   { id: "gas-turbine-backlog", worry: "power", text: "New gas turbines take about three years to arrive. Your power plant is stuck in the queue." },
-  { id: "prince-william-digital-gateway", worry: "returns", text: "Thirty-seven data centres in Virginia were stopped in court by the neighbours." },
+  { id: "prince-william-digital-gateway", worry: "returns", text: "A plan for 37 data centres beside a Virginia battlefield was stopped in court by the neighbours." },
   { id: "tucson-project-blue", worry: "returns", text: "Tucson's council turned down Project Blue unanimously, after weeks of public anger. All that planning, for nothing." },
   { id: "dominion-data-centre-demand", worry: "power", text: "One utility in Virginia has about 55 gigawatts of data centres asking for power. You're at the back of that line." },
-  { id: "ireland-data-centre-grid-rules", worry: "power", text: "Ireland now makes new data centres bring their own power. Others will follow." },
+  { id: "ireland-data-centre-grid-rules", worry: "power", text: "Ireland now makes new data centres bring their own power." },
 
   { id: "data-centre-water-use", worry: "name", text: "Data centres drink billions of gallons, and this town is rationing water." },
   { id: "xai-memphis-turbines", worry: "name", text: "Remember the turbines running without permits in Memphis? That will be your name in the paper." },
@@ -385,8 +385,8 @@ export const stationById = (id) => STATIONS.find((s) => s.id === id);
 // The guards' rounds: tiles they walk between, in order.
 const ROUNDS = [
   [{ x: 2, y: 9 }, { x: 37, y: 9 }, { x: 37, y: 13 }, { x: 2, y: 13 }],
-  [{ x: 17, y: 16 }, { x: 16, y: 4 }, { x: 5, y: 3 }, { x: 19, y: 3 }, { x: 33, y: 3 }, { x: 33, y: 7 }, { x: 17, y: 13 }],
-  [{ x: 34, y: 16 }, { x: 24, y: 17 }, { x: 13, y: 17 }, { x: 5, y: 20 }, { x: 15, y: 21 }, { x: 34, y: 20 }],
+  [{ x: 16, y: 4 }, { x: 5, y: 3 }, { x: 19, y: 3 }, { x: 33, y: 3 }, { x: 33, y: 7 }, { x: 17, y: 13 }, { x: 17, y: 16 }],
+  [{ x: 34, y: 20 }, { x: 34, y: 16 }, { x: 24, y: 17 }, { x: 13, y: 17 }, { x: 5, y: 20 }, { x: 15, y: 21 }],
   [{ x: 5, y: 19 }, { x: 6, y: 13 }, { x: 6, y: 4 }, { x: 18, y: 4 }, { x: 33, y: 4 }, { x: 33, y: 13 }, { x: 34, y: 19 }, { x: 19, y: 17 }],
 ];
 
@@ -509,6 +509,8 @@ export function pillars(h) {
 }
 export const darkCount = (h) => Object.values(pillars(h)).filter(Boolean).length;
 export const DARK_AT = 2; // two of the three and the data centre goes dark
+export const POWER_HEAT = 2; // how fast the building warms with the power out and the chillers stopped with it
+export const POWER_CAP = 60; // ...and how far: the last 40 take the chillers or the water down by hand
 
 function noise(h, x, y, radius, why) { h.noises.push({ x, y, radius, why, t: 0.6 }); }
 
@@ -553,14 +555,16 @@ export function stepHeist(h, input, dt) {
   if (h.shiftChange > 0) { h.shiftChange -= dt; if (h.shiftChange <= 0) for (const g of h.guards) g.mode = "patrol"; }
 
   // --- the building ---
-  const chillersOff = h.down.chillers || pillars(h).power;
-  const rise = (chillersOff ? 7 : 0) + (h.down.water ? 4 : 0);
-  if (rise) h.temp = Math.min(100, h.temp + rise * dt);
+  // With the power out the chillers stop too, but the halls only warm part of the way (to POWER_CAP): to overheat the
+  // building someone has to shut the chillers or close the water by hand, and a warm building overheats sooner.
+  const byHand = h.down.chillers || h.down.water;
+  const rise = (h.down.chillers ? 7 : pillars(h).power ? POWER_HEAT : 0) + (h.down.water ? 4 : 0);
+  if (rise) h.temp = Math.min(byHand ? 100 : Math.max(h.temp, POWER_CAP), h.temp + rise * dt);
   else h.temp = Math.max(0, h.temp - 3 * dt);
   h.lights = !h.down.power || h.backup === "running" && !h.down.generators;
   const wasDark = h.dark;
   h.dark = darkCount(h) >= DARK_AT;
-  if (h.dark && !wasDark) ev.push({ type: "dark" });
+  if (h.dark && !wasDark) { ev.push({ type: "dark" }); h.leftDock = Math.hypot(p.x - (DOCK.x + 0.5), p.y - (DOCK.y + 0.5)) > 2.5; }
   h.alarm = Object.keys(h.down).length;
   if (h.alarm >= 2 && h.guards.length < 4) { h.guards.push(mkGuard(3)); ev.push({ type: "supervisor" }); }
 
@@ -597,7 +601,10 @@ export function stepHeist(h, input, dt) {
   if (h.suspicion >= 100) caught(h, ev);
 
   // --- out through the dock ---
-  if (h.dark && Math.hypot(p.x - (DOCK.x + 0.5), p.y - (DOCK.y + 0.5)) < 0.9) { h.outcome = "escaped"; ev.push({ type: "escaped" }); }
+  // Getting out means coming back to the van from inside: waiting in it while the building goes dark doesn't count.
+  const atDock = Math.hypot(p.x - (DOCK.x + 0.5), p.y - (DOCK.y + 0.5));
+  if (h.dark && atDock > 2.5) h.leftDock = true;
+  if (h.dark && h.leftDock && atDock < 0.9) { h.outcome = "escaped"; ev.push({ type: "escaped" }); }
   return ev;
 }
 
@@ -683,7 +690,12 @@ function caught(h, ev) {
   h.p.x = spot.x + 0.5; h.p.y = spot.y + 0.5; h.p.face = -Math.PI / 2; h.p.working = false;
   if (h.a) { h.a.x = spot.x - 0.5; h.a.y = spot.y + 0.5; h.a.face = -Math.PI / 2; h.a.working = false; }
   h.wary = (h.wary || 0) + 1;
-  for (const g of h.guards) { const fresh = mkGuard(g.id); Object.assign(g, fresh); }
+  // The guards go back to their rounds from where they are, not from the start of the night; one standing where
+  // Hensen comes back in is sent to the start of its round.
+  for (const g of h.guards) {
+    Object.assign(g, { mode: "patrol", target: null, path: [], repath: 0, wait: 0, lost: 0, who: null });
+    if (Math.hypot(g.x - (spot.x + 0.5), g.y - (spot.y + 0.5)) < 5) { const fresh = mkGuard(g.id); Object.assign(g, fresh); }
+  }
   h.noises = [];
   ev.push({ type: "caught", keyboard: h.keyboard });
   if (h.night <= 0) { h.outcome = "dawn"; ev.push({ type: "dawn" }); }

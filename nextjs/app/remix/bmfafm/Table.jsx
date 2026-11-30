@@ -534,7 +534,7 @@ function Ending({ g, act }) {
       <Debrief g={g} />
       {story.length > 0 && (
         <div className="rx-story-list">
-          <p className="rx-label">The treaty, in order</p>
+          <p className="rx-label">{(g.history || []).some((x) => ["summit", "signed", "secret", "inspect", "broke", "lastcheck"].includes(x.type)) ? "The treaty, in order" : "What happened, in order"}</p>
           <ol>{story.map((line, i) => <li key={i}>{line}</li>)}</ol>
         </div>
       )}

@@ -21,7 +21,7 @@ function broadcast(message, persist = false) {
 // WASD is Hensen. The arrow keys are Hensen too in the town; inside the data centre they are the ally.
 const WASD = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-const GAME_KEYS = new Set([...Object.keys(WASD), ...Object.keys(ARROWS), "Space", "Enter", "KeyF", "Tab"]);
+const GAME_KEYS = new Set([...Object.keys(WASD), ...Object.keys(ARROWS), "Space", "Enter", "KeyF"]); // not Tab: it moves focus to the buttons, as on any page
 const SAVE = "break-the-datacentre-save";
 const sum = (k, map) => { let dx = 0, dy = 0; for (const [code, [x, y]] of Object.entries(map)) if (k[code]) { dx += x; dy += y; } return [dx, dy]; };
 
@@ -174,6 +174,8 @@ export default function BreakGame({ db }) {
     setPhase(next);
     if (next === "town" || next === "heist") setTimeout(() => canvas.current?.focus({ preventScroll: true }), 30);
   }
+  // an unanswered "Sure?" on Call time lapses when the scene changes
+  useEffect(() => { setCalling(false); }, [phase]);
   // the map takes the height the top bar leaves, however many rows the bar wraps to
   useEffect(() => {
     const g = gameEl.current, hud = g?.querySelector(".btn-hud");
@@ -255,6 +257,9 @@ export default function BreakGame({ db }) {
   useEffect(() => {
     const down = (e) => {
       if (e.target.closest?.("input, textarea, select")) return;
+      // a button or link reached with Tab takes its own Enter and Space; one only clicked with the mouse does not, so the
+      // game still gets them at a door and in the night
+      if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a, summary")?.matches(":focus-visible")) return;
       const ph = phaseRef.current;
       if (ph !== "town" && ph !== "heist") { if (e.code === "Escape" && ph === "place") leave(); return; }
       if (GAME_KEYS.has(e.code)) e.preventDefault();
@@ -262,11 +267,15 @@ export default function BreakGame({ db }) {
       keys.current[e.code] = true;
     };
     const up = (e) => { keys.current[e.code] = false; };
+    // A button clicked with the mouse lets go of the focus, so a later Space (a jump) or Enter (a door) goes to the
+    // game, not to that button again. A button reached with Tab keeps it.
+    const click = (e) => { if (e.detail > 0) e.target.closest?.("button")?.blur(); };
+    window.addEventListener("click", click);
     const blur = () => { keys.current = {}; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", blur);
-    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", blur); };
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", blur); window.removeEventListener("click", click); };
   }, []);
 
   // --- the loop: move, step, draw ---

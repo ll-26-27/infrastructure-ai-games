@@ -3,9 +3,9 @@
 import { useMemo, useRef, useState } from "react";
 import { drawBag, makeBag } from "./bag.mjs";
 
-// The town's bag, drawn when the data centre opens. s is part one's state; onDone(result) goes on to part two with
-// result.effect.suspicionRate. Self-contained: its own styles, prefixed bdx-bag.
-export default function Bag({ s, onDone, rng }) {
+// The town's bag, drawn when the data centre opens. s is part one's state; onDraw(result) fires the moment the token is
+// drawn (for the class screen); onDone(result) goes on to part two with result.effect.suspicionRate. Self-contained: its own styles, prefixed bdx-bag.
+export default function Bag({ s, onDone, onDraw, rng }) {
   const bag = useMemo(() => makeBag(s), [s]);
   const [result, setResult] = useState(null);
   const [shaking, setShaking] = useState(false);
@@ -14,7 +14,7 @@ export default function Bag({ s, onDone, rng }) {
     if (busy.current) return;
     busy.current = true;
     setShaking(true);
-    setTimeout(() => { setShaking(false); setResult(drawBag(bag, rng)); }, 900);
+    setTimeout(() => { const r = drawBag(bag, rng); setShaking(false); setResult(r); onDraw?.(r); }, 900);
   };
   const tokens = [...Array(bag.white).fill("white"), ...Array(bag.black).fill("black")];
   return (

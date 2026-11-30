@@ -394,7 +394,7 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone, suspicionRat
       if (now - lastHud > 100) {
         lastHud = now;
         setHud({
-          done: st.done, list: stations.map((x) => x.done), sus: Math.round(sus), tut: tut.current, cascade: cascade > 0, seen: st.seen,
+          done: st.done, list: stations.map((x) => x.done), sus: Math.floor(sus), tut: tut.current, cascade: cascade > 0, seen: st.seen,
           prompt: st.at ? (st.working ? `${st.at.label}… keep holding E` : `Hold E: ${st.at.label} (${st.at.rec})`) : st.atLift ? "Press E: take the lift to the executive floor" : "",
           msg: msgT > 0 ? msg : "",
         });

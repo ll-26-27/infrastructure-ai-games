@@ -232,7 +232,11 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   const frontUp = !!game?.report && drawn >= (game.report.unexpected?.length || 0);
   useEffect(() => {
     if (!frontUp) return;
-    const t = setTimeout(() => { const side = document.querySelector(".na-play .na-side"); if (side && side.scrollHeight > side.clientHeight) side.scrollTo({ top: 0, behavior: "smooth" }); }, 50);
+    const t = setTimeout(() => {
+      const side = document.querySelector(".na-play .na-side");
+      if (side && side.scrollHeight > side.clientHeight) side.scrollTo({ top: 0, behavior: "smooth" });
+      else document.querySelector(".na-play .na-front")?.scrollIntoView({ block: "start", behavior: "smooth" }); // one column: the page scrolls
+    }, 50);
     return () => clearTimeout(t);
   }, [frontUp, game?.round]);
   const ended = !!game?.over && (drawn >= (game?.report?.unexpected?.length || 0) || !!game?.finalToken);
@@ -241,7 +245,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
     const t = setTimeout(() => {
       const side = document.querySelector(".na-play .na-side");
       if (side && side.scrollHeight > side.clientHeight) side.scrollTo({ top: 0 });
-      document.querySelector(".na-play .na-over")?.scrollIntoView({ block: "nearest" });
+      else document.querySelector(".na-play .na-over")?.scrollIntoView({ block: "start" }); // one column: the page scrolls
     }, 50);
     return () => clearTimeout(t);
   }, [ended]);

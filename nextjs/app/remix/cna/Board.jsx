@@ -80,7 +80,8 @@ export function Topline({ game, year }) {
         <span className="cx-of">of {FIRST_YEAR}–{game.last}{game.called ? " · time called" : ""}</span>
       </div>
       <Meter label="World AI risk" hint="Every doom token added to any bag raises it. At 100 the AI takes over and everyone loses." value={game.world.risk} color="var(--pink)" note={`the AI visits ${v} ${v === 1 ? "country" : "countries"} a year`} />
-      <Meter label="World tension" hint={`At 100, world war: everyone loses. It eases by ${TENSION_COOLS} at the end of every year.`} value={game.world.tension} color="var(--orange)" />
+      {/* A world war is declared before the year's cooling, so the bar shows the 100 it reached, not what was left after. */}
+      <Meter label="World tension" hint={`At 100, world war: everyone loses. It eases by ${TENSION_COOLS} at the end of every year.`} value={game.ended?.title === "World war." ? 100 : game.world.tension} color="var(--orange)" />
       {game.pause && <div className="cx-pause-tag" title={`While the pause holds, nobody's AI grows. If it holds ${game.pauseYears || PAUSE_YEARS} years, everyone still standing shares the win.`}>Pause in force · {game.pause.years} of {game.pauseYears || PAUSE_YEARS} years</div>}
     </div>
   );

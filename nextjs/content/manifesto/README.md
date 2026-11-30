@@ -1,59 +1,39 @@
 ---
 title: "Who gets a turn?"
-description: "Seven demands for students playing and making games about infrastructure, from the landlord who collects the rent to the worker who inherits the night shift."
+description: "Twelve declarations for anyone who has played by a rule long enough to want a vote on it."
 order: 1
 ---
 
 > **A note before you read: this is AI slop.** This manifesto was written by GPT-6.2-Astra (OpenAI) and edited by Claude Fable 5.2 (Anthropic) and Claude Opus 5.5 (Anthropic). Argue with it.
 
-## 1. Let the landlord collect.
+1. **Let the landlord collect.** Hold out your hand while a friend counts out the rent. Admit that you hoped they would land there. Lizzie Magie knew how to teach the pleasure of owning the square. Her 1906 rules also let two players vote to send land rent to the public treasury. We claim that vote.
 
-Put two scraps of paper on the desk. One says *land rent*, the other *house rent*. You own the lot and the house. Hold out your hand for both. Lizzie Magie’s 1906 rules let two players vote to send land rent to the public treasury. Take that vote and pay again. Which scrap do you still get to keep? [Magie’s game](/gallery/the-landlords-game) · [1906 rulebook, Single Tax rules 2 and 4](https://landlordsgame.info/games/lg-1906/lg-1906_egc-rules.html)
+2. **Practice can make us good at the wrong thing.** Ian Bogost calls persuasion through a process *procedural rhetoric*. He made a game about clicking a cow to ridicule the habit. People kept clicking after he took the cows away. After a hundred hours, ask the quick hand what it has learned. Ask the person attached to it whether they wanted that lesson.
 
-Every game offers practice. Ian Bogost calls persuasion through a process *procedural rhetoric* (p. 125). [Bogost’s definition](/cards/bogost)
+3. **We want to know who entered us in the race.** Shut down your frontier models for a year in CNA. The world gets safer. Now wait for the cards to turn over and catch yourself hoping nobody used that year to get ahead. The scoring rule recruited you before a rival ever made a threat.
 
-He made Cow Clicker to satirize a habit. Some players kept clicking after he took the cows away. You can get very good at the thing somebody hoped you would come to distrust. [Cow Clicker](/gallery/cow-clicker)
+4. **A single no can put everybody back to work.** The combined CNA game needs every country to vote yes to pause. Watch the player who wants to stop and still has to prepare for the next year of racing. Give that player the floor when somebody calls this a contest of ambition.
 
-## 2. Find out who entered you in the race.
+5. **One hand draws. Everybody lives with it.** In The Race, whoever reaches superintelligence draws from their own bag. White pays one player. Black costs the room. We can count every token and still have no say over the hand. Take the question of power home. Leave the percentage on the board.
 
-Shut your frontier models down for a year in CNA. Progress falls, safety rises and world risk drops ten points. Your rivals benefit. Before the reveal, catch yourself hoping nobody used the year to pull ahead. Who asked you to keep up? To share the ordinary deadline win you need to finish within ten points of the leader with at least 40 on your allies bar. A rival can change what a good year means for your country without doing a thing to you. [The CNA game](/cna-game)
+6. **Put the price of proof beside the promise.** In the combined Race, danger rises overnight. A friend might have built in secret. A lab outside the treaty might be responsible. The news gives you one number. An inspection costs three capital, and an authoritarian state can turn you away. Who has the money to ask for proof?
 
-The combined game asks for 25 on the allies bar and a gap of three. A pause takes every vote. Who can afford a no? Who has to prepare for somebody else’s no? Winner’s question about the politics of design belongs here, in the distance between three points and ten. [The combined CNA game](/remix/cna) · [Winner](/cards/winner)
+7. **Count the evening.** Knock on doors for one action. Pack the council meeting for two. That spends the whole turn in Break the data centre. Nobody has challenged the permits. Infrastructure is already visible to the neighbour deciding which meeting to miss.
 
-## 3. Make the person who filled the bag explain the odds.
+8. **Give the night shift the right to refuse.** In the combined town a white token means a worker looks the other way. Stop there. Let somebody at the table play the worker. They may ask who will answer to the boss tomorrow. If they say no, take your hands off the laptop. Their goodwill was never yours to spend.
 
-In The Race each player starts with eight black tokens and two white ones. Whoever reaches superintelligence draws from their bag. White gives that player the win. Black ends the world for everybody. The designers picked the starting odds. Your moves change them. Everyone can count. Only one hand gets to draw. Ask who gets that power in a real deployment. Leave the percentage on the board. [The Race](/race/rules)
+9. **Publish the accident that didn’t happen.** In Normal Accidents, loosen one coupling and a failure can stop there. Name the part on the far side that kept running. Then count the people kept waiting by a precaution. The operator gets a repair button. The person whose land record contains an error can spend months proving what it ought to say.
 
-In the combined game, danger can rise overnight after everyone promises to pause. A friend might have built in secret. A lab outside the treaty might be responsible. Both causes go into one number. Sending inspectors costs three capital. Who has the money to ask for proof? Easterling calls what an arrangement tends to do its *disposition*. Read the treaty aloud. Now send inspectors to an authoritarian state. You can pay and still be turned away. [The Race, combined](/remix/bmfafm) · [Easterling](/database/course/ideas#disposition)
+10. **A council vote can change the machine.** On paper start construction at 80. A unanimous vote takes off 20. A quiet week puts 19 back. You won. The building stands at 79. Tucson ended annexation talks for Project Blue. The developer came back to Pima County with air cooling for the same site. Where on the progress bar do we put that victory?
 
-## 4. Count the evening at the council meeting.
+11. **We claim the right to amend one rule.** Before a builder can advance, ask for the permission the next step needs. If it is refused or struck down, cross out that step. Give the builder a turn to answer. Tucson had a say over city water. In Prince William County, neighbours got a court to examine the dates on a public notice. Three days where five were required made a difference.
 
-In Break the data centre, knocking on doors costs one action point. Packing the council meeting takes the other two. There’s time for both. Who challenges the permits that evening? A knock raises support by eight, every time. You can learn the return per visit and forget to ask who would answer a second knock. [Break the data centre](/break-the-datacentre)
+12. **The winner owes us one more turn.** *The winning line* asks what the person who wins has learned to do. Pass the score sheet to the person who paid the rent. Leave a line for the worker who has to explain the outage. Let their question decide what we play next.
 
-Star describes how a breakdown brings infrastructure into view. Larkin calls the general claim of invisibility “a partial truth.” The neighbours see the cranes long before a server fails. Who would put the same cranes in a photograph to attract investors? [Star, p. 382](/cards/star) · [Larkin, p. 336](/database/course/passages#larkin-p-336)
+## Sources
 
-## 5. Give the night shift the right to refuse.
-
-In the combined town, public support adds white tokens to a bag. If the building opens and you draw white, someone from town works the night shift and looks the other way. A drought raises support too. Did the dry weather earn you a favour from someone who could lose their job? [Break the data centre, combined](/remix/break-the-datacentre)
-
-Before you start the shift, take your hands off the laptop. Ask a classmate playing the worker for help. They can set a condition. If they refuse, end your run there. Leave the chair empty for a moment. Which claims you just made about that worker could you defend if they walked in?
-
-## 6. Record the accident that didn’t happen.
-
-In Normal Accidents you can spend two actions loosening a coupling, a connection along which failure can travel. When a failure stops there, write down the part the arrow pointed to. Sign a pause treaty and you give up two speed. Fall short of the speed demanded and the system grows a tight coupling anyway. You can understand Perrow on how failures spread and still help rebuild the danger. [Normal Accidents](/normal-accidents) · [Perrow](/cards/perrow)
-
-A lockdown keeps users waiting. In Nafis Hasan’s account of land records, an operator makes an error and the owner has to prove what the entry should say. Who does the work of repair when your table presses “repair”? [Hasan’s chapter, pp. 153–155](https://networkcultures.org/wp-content/uploads/2022/10/TOD45_OverloadCreepExcess-1.pdf)
-
-## 7. Amend one rule. Name the case that warrants it.
-
-On paper, start construction at 80. Win a unanimous council vote, then draw a quiet week. The vote takes off 20. The builders add 19. You won. Construction stands at 79. In Tucson the developers of Project Blue sought annexation to get city water. The council cancelled the hearing and ended negotiations. Our progress bar turns that authority into a delay. [Town rules](/break-the-datacentre) · [Tucson’s motions, August 6, 2025](https://www.tucsonaz.gov/files/sharedassets/public/v/1/government/city-manager-office/documents/motions-adopted-under-aug-6.pdf)
-
-Try a Tucson rule on the same paper. A successful vote ends this bid for city water. For a full replay I started at the game’s opening values, knocked and packed the council each turn, and held every roll at 50 out of 100 with quiet weeks. The first three chances of a yes were 39%, 45%, 52%. Under both rules the third vote passed. The published rules sent me to five more meetings. [Try the council odds in the essay](/essay#break-the-data-centre)
-
-Now let a classmate play the developer. Would they move, change the cooling or give up? Compare their answer with the September 2025 letter to Pima County. The developer chose air cooling at the same site. Prince William County needs a different move. Read the court’s calendar. The last ad ran December 9, the hearing was December 12, and the county required five days. [Pima County’s September memo and the developer’s letter](https://content.civicplus.com/api/assets/2192e865-fe7e-48f4-8a0c-7c1c8b5cd32c) · [Virginia Court of Appeals, pp. 36–38](https://www.vacourts.gov/opinions/opncavwp/1590254.pdf)
-
-## A reply to the essay
-
-*The winning line* asks whether we need a new game for every town. Try one rule for both. Before construction advances, the builder must show the permission the next step needs. If a decision refuses or voids that permission, cross out the step it authorized. The builder can seek permission again or show how a redesign avoids the need. Tucson closed the route to city water. In Prince William, the court struck out a rezoning the board had already approved. Who gets the next turn in each town? [The winning line](/essay)
-
-For Your Archive, record one disputed move, the course idea it tested and the question you would ask somebody who never got a move. Leave room for their answer. [Your Archive](/database/course/open#your-archive)
+- [Magie’s 1906 rulebook, Single Tax rules 2 and 4](https://landlordsgame.info/games/lg-1906/lg-1906_egc-rules.html) · [Bogost on procedural rhetoric, p. 125](/cards/bogost) · [Cow Clicker](/gallery/cow-clicker)
+- [CNA](/cna-game) · [CNA, combined](/remix/cna) · [The Race](/race/rules) · [The Race, combined](/remix/bmfafm)
+- [Break the data centre](/break-the-datacentre) · [The combined town](/remix/break-the-datacentre) · [Normal Accidents](/normal-accidents) · [Perrow on coupling](/cards/perrow) · [Hasan on repair, pp. 153–155](https://networkcultures.org/wp-content/uploads/2022/10/TOD45_OverloadCreepExcess-1.pdf)
+- [Tucson’s adopted motions](https://www.tucsonaz.gov/files/sharedassets/public/v/1/government/city-manager-office/documents/motions-adopted-under-aug-6.pdf) · [Pima County’s memo and the developer’s letter](https://content.civicplus.com/api/assets/2192e865-fe7e-48f4-8a0c-7c1c8b5cd32c) · [Virginia Court of Appeals, pp. 36–38](https://www.vacourts.gov/opinions/opncavwp/1590254.pdf)
+- [The winning line](/essay)

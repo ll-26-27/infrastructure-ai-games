@@ -565,7 +565,7 @@ function Ending({ g, act }) {
         })}
       </div>
       <p className="rx-muted">Points: {SCORE.solo} for a safe win, {SCORE.shared} each for a shared one ({SCORE.sharedCheat} if caught cheating), +{SCORE.stash} a hidden build never found (up to {SCORE.stashMax}), +{SCORE.catch} a catch, +{SCORE.goal} a goal met if the world survives.</p>
-      <button type="button" className="rx-primary" onClick={() => act(null)}>New game</button>
+      <button type="button" className="rx-primary" onClick={() => { act(null); window.scrollTo({ top: 0 }); }}>Play again</button>
     </div>
   );
 }

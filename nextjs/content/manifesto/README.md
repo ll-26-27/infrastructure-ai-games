@@ -8,7 +8,7 @@ order: 1
 
 1. **Let the landlord collect.** Hold out your hand for the rent. Admit you hoped your friend would land there. Now trade places and pay. We have sat on both sides of that square. Lizzie Magie’s 1906 rules let two players vote to send land rent to the public treasury. We claim that vote.
 
-2. **Practice makes a better cow clicker.** Ian Bogost calls persuasion through a process *procedural rhetoric*. He made a game about clicking a cow to ridicule the habit. Some kept clicking after he took the cows away. The hand learned its lesson. Did the player want it?
+2. **Practice makes a better cow clicker.** Ian Bogost calls persuasion through a process *procedural rhetoric* ([p. 125](/cards/bogost)). He made a game about clicking a cow to ridicule the habit. Some kept clicking after he took the cows away. The hand learned its lesson. Did the player want it?
 
 3. **Somebody chose the finish line.** Shut your frontier models down for a year. The world gets safer. Now wait for the cards to turn over and catch yourself hoping nobody used that year to pull ahead. The CNA group wrote a deadline that rewards staying close to the leader. Outside this room, who gets paid for keeping the race going?
 
@@ -22,7 +22,7 @@ order: 1
 
 8. **Give the night shift the right to refuse.** In the combined town a white token means a worker looks the other way. Stop there. Let somebody at the table play the worker. They may ask who will answer to the boss tomorrow. If they say no, take your hands off the laptop. Their goodwill was never yours to spend.
 
-9. **Publish the accident that didn’t happen.** In Normal Accidents, loosen a coupling and a failure can stop there. Name the part that kept running. Name who waited while you took precautions. Read Hasan on a landowner made to prove an error in his record. The operator made the mistake. Somebody else inherited the job of repair.
+9. **Publish the accident that didn’t happen.** In Normal Accidents, loosen a coupling and a failure can stop there. Name the part that kept running. Signing the pause treaty costs two speed points. If that puts you below the speed the system demands, the shortfall can add a tight coupling. Read Hasan on a landowner made to prove an error in his record. The operator made the mistake. Somebody else inherited the job of repair.
 
 10. **A town voted. The machine changed.** On paper start construction at 80, the step the town game calls *water secured*. A unanimous vote takes off 20. A quiet week puts 19 back. You won. The building stands at 79. Tucson ended annexation talks for Project Blue. The developer came back to Pima County with air cooling for the same site. Who in that town would call this a victory? The bar can’t take their vote.
 
@@ -32,7 +32,7 @@ order: 1
 
 ## Sources
 
-- [Magie’s 1906 rulebook, Single Tax rules 2 and 4](https://landlordsgame.info/games/lg-1906/lg-1906_egc-rules.html) · [Bogost on procedural rhetoric, p. 125](/cards/bogost) · [Cow Clicker](/gallery/cow-clicker)
+- [Magie’s 1906 rulebook, Single Tax rules 2 and 4](https://landlordsgame.info/games/lg-1906/lg-1906_egc-rules.html) · [Cow Clicker](/gallery/cow-clicker)
 - [CNA](/cna-game) · [CNA, combined](/remix/cna) · [The Race](/race/rules) · [The Race, combined](/remix/bmfafm)
 - [Break the data centre](/break-the-datacentre) · [The combined town](/remix/break-the-datacentre) · [Normal Accidents](/normal-accidents) · [Perrow on coupling](/cards/perrow) · [Hasan on repair, pp. 153–155](https://networkcultures.org/wp-content/uploads/2022/10/TOD45_OverloadCreepExcess-1.pdf)
 - [Tucson’s adopted motions](https://www.tucsonaz.gov/files/sharedassets/public/v/1/government/city-manager-office/documents/motions-adopted-under-aug-6.pdf) · [Pima County’s memo and the developer’s letter](https://content.civicplus.com/api/assets/2192e865-fe7e-48f4-8a0c-7c1c8b5cd32c) · [Virginia Court of Appeals, pp. 36–38](https://www.vacourts.gov/opinions/opncavwp/1590254.pdf)

@@ -103,7 +103,8 @@ function blocked(ax, az, bx, bz, h) {
   return false;
 }
 
-export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
+export default function Inside3D({ onEnd, tutorial, onTutorialDone, suspicionRate = 1 }) {
+  // suspicionRate comes from the town's bag (from The Race): white 0.5, a friend on the night shift; black 1.5, the shift doubled
   const mount = useRef(null);
   const keys = useRef({});
   const tut = useRef(tutorial ? 0 : -1);
@@ -280,7 +281,7 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
       if (p.ground && p.y === 0) { for (const [a0, a1] of FLOORS) if (p.x > a0 + 1 && p.x < a1 - 1) check = { x: p.x, z: p.z }; }
       if (p.y < -6) {
         Object.assign(p, { x: check.x, y: 0, z: check.z, vx: 0, vy: 0, vz: 0 });
-        sus = Math.min(100, sus + 10);
+        sus = Math.min(100, sus + 10 * suspicionRate);
         msg = "You fell into a cable trench. Someone heard the crash. Suspicion +10."; msgT = 3.5;
       }
 
@@ -307,7 +308,7 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
         const sees = dist < SIGHT && dist > 0.01 && (dx * gd.fx + dz * gd.fz) / dist > CONE && dy > -1 && dy < 2.5 && !blocked(gd.x, gd.z, p.x, p.z, Math.min(1.6, p.y + 1));
         if (sees && working) { seen = true; gd.alert = 1; } else gd.alert = Math.max(0, gd.alert - dt);
       }
-      if (seen) { sus += 42 * dt; if (!everSeen) { everSeen = true; msg = "A guard sees you working! Let go of E and wait for them to pass, or work from behind a rack."; msgT = 5; } }
+      if (seen) { sus += 42 * dt * suspicionRate; if (!everSeen) { everSeen = true; msg = "A guard sees you working! Let go of E and wait for them to pass, or work from behind a rack."; msgT = 5; } }
       else sus = Math.max(0, sus - 3 * dt);
       sus = Math.min(100, sus);
       if (sus >= 100) finish("caught");

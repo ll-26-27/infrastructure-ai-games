@@ -94,7 +94,7 @@ export default function Screen({ parts, lenses, links = {} }) {
       <div className={`na-screen-grid ${report && allDrawn ? "is-over" : ""}`}>
         <Board game={game} parts={parts} justHit={justHit} />
         <div className="na-side">
-          {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">{game.called ? `Time called in round ${game.called.round + 1} of ${game.called.of}` : "Today"} · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
+          {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">{game.called ? `Time called in round ${game.called.round + 1} of ${game.called.of}` : "Today"} · the last draw</p><h2>One marble from the bag</h2><p className="na-final-bag" aria-hidden="true">{Array.from({ length: game.bag.clear }, (_, i) => <Marble key={`w${i}`} token="clear" shown />)}{Array.from({ length: game.bag.fault }, (_, i) => <Marble key={`b${i}`} token="fault" shown />)}</p><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
           {game.phase === "plan" && (
             <>
               {/* The room reads what it is deciding first: an open proposal, else the summit; then the alerts. The new pieces are explained on the laptop. */}

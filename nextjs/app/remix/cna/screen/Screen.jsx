@@ -22,7 +22,7 @@ export default function Screen() {
     return (
       <div className="cx-screen-wait">
         <p className="eyebrow">CNA game, combined · class screen</p>
-        <h1>Waiting for the presidents</h1>
+        <h1>Waiting for the leaders</h1>
         <p className="cx-muted">Start a game at <b>/remix/cna</b> in this browser, and this screen will follow it. Put this window on the projector.</p>
       </div>
     );
@@ -37,7 +37,7 @@ export default function Screen() {
 
   return (
     <div className="cx-game">
-      <Topline game={game} year={showing || night ? last.year : game.year} />
+      <Topline game={game} year={showing ? last.year : game.year} />
 
       {state.phase === "vote" && (
         <div className="cx-choosing">
@@ -61,7 +61,7 @@ export default function Screen() {
         </div>
       )}
 
-      {night && last && <Night year={last.year} />}
+      {night && <Night year={game.year} />}
       {state.phase === "morning" && last && <Morning game={game} entry={last} />}
       {(state.phase === "reveal" || state.phase === "ended") && last && <FrontPage game={game} entry={last} colorOf={colorOf} />}
       {state.phase === "ended" && game.ended && <Ending game={game} />}

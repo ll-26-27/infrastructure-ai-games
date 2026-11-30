@@ -1,5 +1,7 @@
 // The yearly front page: what happened, told as news, with a made-up cast. Everyone in it is fictional.
 
+import { REAL_WHAT, longDate, placeOf, realEffect } from "./engine.mjs";
+
 const FIRST = ["Chip", "Ada", "Max", "Nova", "Rex", "Lumen", "Vera", "Byron", "Pixel", "Juno", "Otto", "Echo", "Tess", "Moss", "Ivy", "Cosmo"];
 const LAST = ["Gigaflop", "Overfit", "Backprop", "Gradient", "Kilowatt", "Latency", "Bitwise", "Cache", "Tokenski", "Hashwell", "Byteman", "Parameter", "Petaflop", "Dropout", "Softmax", "Loopwell"];
 const LAB_A = ["Deep", "Open", "Bright", "Quantum", "Silver", "Infinite", "Hyper", "Neon", "Cloud", "True"];
@@ -62,7 +64,7 @@ export function writeNews(g, entry) {
   const P = (id) => g.players.find((p) => p.id === id);
   const stories = [];
   const brief = [];
-  const add = (weight, kicker, title, body, tone = "") => stories.push({ weight, kicker, title: cap(title), body: body.charAt(0).toUpperCase() + body.slice(1), tone });
+  const add = (weight, kicker, title, body, tone = "") => { const s = { weight, kicker, title: cap(title), body: body.charAt(0).toUpperCase() + body.slice(1), tone }; stories.push(s); return s; };
 
   for (const e of entry.events) {
     if (typeof e.who !== "string") continue; // the world's own news (the pause) comes below
@@ -100,7 +102,20 @@ export function writeNews(g, entry) {
         export: `Export controls cut ${n} off from the newest chips. ${c.ceo} calls it "a learning opportunity".`,
       };
       const real = e.real ? (g.real || []).find((x) => x.id === e.real) : null;
-      if (real) add(4, "Wildcard · it really happened", `${real.title}, again, in ${n}`, `It happened for real on ${real.date}${real.where ? `, in ${real.where}` : ""}. This year the same thing hits ${n}, and ${c.leader} has to explain why the backup didn't work.`, "bad");
+      if (real) {
+        const what = REAL_WHAT[realEffect(real).what];
+        const after = {
+          hack: `${c.leader} orders every password changed, again.`,
+          outage: `${c.leader} has to explain why the backup didn't work.`,
+          grid: `${poss(c.lab)} data centres sit dark until the power comes back.`,
+          cable: `${n} is offline until the repair ship arrives.`,
+          leak: `${poss(c.lab)} model weights are now everyone's.`,
+          safety: `${poss(c.lab)} agent did something nobody asked it to.`,
+          glitch: `Officials blame the AI. The AI does not comment.`,
+        }[realEffect(real).what];
+        const story = add(4, "Wildcard · a real breakdown", what.line(n), `${after} This happened for real:`, "bad");
+        story.cite = { title: real.title, when: [longDate(real.date), placeOf(real.where)].filter(Boolean).join(", "), href: `/timeline?show=accidents#${real.id}` };
+      }
       else add(e.good ? 2 : 3, e.good ? "Wildcard · good news" : "Wildcard · bad news", e.good ? `Lucky break for ${n}` : `Bad luck for ${n}`, lines[e.wild] || "", e.good ? "good" : "bad");
     }
     if (e.type === "hack") {

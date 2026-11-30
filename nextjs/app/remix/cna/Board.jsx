@@ -22,6 +22,12 @@ const REGIONS = [
   ["Southeast Asia", [110, 5]], ["Oceania", [135, -25]],
 ];
 
+// A real breakdown, cited after the story it set off.
+function Cite({ c }) {
+  if (!c) return null;
+  return <> <a href={c.href} target="_blank" rel="noreferrer"><i>{c.title}</i></a> ({c.when}).</>;
+}
+
 // What a played card shows to everyone: building in secret shows only as a sealed envelope.
 export const shownTitle = (c) => (c.id === "secret" ? "✉ A sealed envelope" : c.title);
 
@@ -226,7 +232,7 @@ export function FrontPage({ game, entry, colorOf }) {
       <div className={`cx-lead t-${n.lead.tone}`}>
         <p className="cx-kicker">{n.lead.kicker}</p>
         <h3>{n.lead.title}</h3>
-        <p>{n.lead.body}</p>
+        <p>{n.lead.body}<Cite c={n.lead.cite} /></p>
       </div>
 
       <div className="cx-revealed">
@@ -260,7 +266,7 @@ export function FrontPage({ game, entry, colorOf }) {
               <div key={i} className={`cx-story t-${s.tone}`}>
                 <p className="cx-kicker">{s.kicker}</p>
                 <h4>{s.title}</h4>
-                <p>{s.body}</p>
+                <p>{s.body}<Cite c={s.cite} /></p>
               </div>
             ))}
           </div>
@@ -310,7 +316,7 @@ export function Morning({ game, entry, onDone }) {
       <ol className="cx-narration">
         {lines.map((l, i) => (
           <li key={i} className={`t-${l.tone}`} style={{ animationDelay: `${0.6 + i * 1.8}s` }}>
-            <b>{l.title}.</b> {l.body}
+            <b>{l.title}.</b> {l.body}<Cite c={l.cite} />
           </li>
         ))}
       </ol>

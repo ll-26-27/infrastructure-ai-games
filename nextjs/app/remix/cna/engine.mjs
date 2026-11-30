@@ -111,6 +111,29 @@ export const CARDS = [
 export const card = (id) => CARDS.find((c) => c.id === id);
 const BUILDS = ["datacentres", "space", "agi"];
 
+// Each year every leader is dealt a hand (Hand Management): two cards of each kind and one wildcard. One card in the
+// hand always helps the leader's weakest survival bar. The countries the game runs choose from every card.
+export const HAND = { attack: 2, develop: 2, reinforce: 2, wild: 1 };
+const FIXES = { safety: ["interpretability", "killswitch"], cyber: ["agency", "surveillance"], allies: ["regulation", "pause"], econ: ["invest"] };
+export function dealHand(p) {
+  const hand = [];
+  for (const [kind, n] of Object.entries(HAND)) {
+    const pool = CARDS.filter((c) => c.kind === kind && !c.special).map((c) => c.id);
+    hand.push(...shuffle(pool).slice(0, n));
+  }
+  const weakest = ["safety", "cyber", "allies", "econ"].sort((a, b) => p.bars[a] - p.bars[b])[0];
+  if (!hand.some((id) => FIXES[weakest].includes(id))) {
+    const fix = FIXES[weakest][Math.floor(Math.random() * FIXES[weakest].length)];
+    const kind = card(fix).kind;
+    const at = hand.findIndex((id) => card(id).kind === kind);
+    hand[at] = fix;
+  }
+  return hand;
+}
+function dealHands(players) {
+  return Object.fromEntries(players.filter((p) => p.human && !p.out).map((p) => [p.id, dealHand(p)]));
+}
+
 // The wildcard deck, face down. Half help the country that draws them and half hurt it, so a wildcard is a gamble.
 // The good half is below. The bad half is the real breakdowns in the database (world.json's `events`, dated October
 // and November 2026), which the page reads and passes in; the bad events below stand in only when it doesn't.
@@ -133,14 +156,29 @@ export const WILDS = [
 // What a real breakdown does to the country that turns it over: it depends on the risk the breakdown became in the
 // database (`becomes`) and on what kind of breakdown it was.
 export function realEffect(e) {
-  if (e.becomes === "model-weights-leak") return { fx: { ai: -8 }, world: { risk: 8 }, text: "−8 AI; the world's risk +8." };
-  if (e.becomes === "a-safety-incident") return { fx: { safety: -8 }, bag: { black: 1 }, text: "−8 safety and one doom token." };
-  if (e.becomes === "a-hack") return { fx: { cyber: -10, econ: -2 }, text: "−10 cybersecurity, −2 economy." };
-  if (e.kind === "grid") return { fx: { econ: -10 }, text: "−10 economy." };
-  if (e.kind === "cable") return { fx: { cyber: -6, allies: -4 }, text: "−6 cybersecurity, −4 allies." };
-  if (e.becomes === "an-outage") return { fx: { econ: -6, cyber: -4 }, text: "−6 economy, −4 cybersecurity." };
-  return { fx: { safety: -6 }, text: "−6 safety." };
+  if (e.becomes === "model-weights-leak") return { what: "leak", fx: { ai: -8 }, world: { risk: 8 }, text: "−8 AI; the world's risk +8." };
+  if (e.becomes === "a-safety-incident") return { what: "safety", fx: { safety: -8 }, bag: { black: 1 }, text: "−8 safety and one doom token." };
+  if (e.becomes === "a-hack") return { what: "hack", fx: { cyber: -10, econ: -2 }, text: "−10 cybersecurity, −2 economy." };
+  if (e.kind === "grid") return { what: "grid", fx: { econ: -10 }, text: "−10 economy." };
+  if (e.kind === "cable") return { what: "cable", fx: { cyber: -6, allies: -4 }, text: "−6 cybersecurity, −4 allies." };
+  if (e.becomes === "an-outage") return { what: "outage", fx: { econ: -6, cyber: -4 }, text: "−6 economy, −4 cybersecurity." };
+  return { what: "glitch", fx: { safety: -6 }, text: "−6 safety." };
 }
+
+// What kind of breakdown a real event is, said of the country it now happens to.
+export const REAL_WHAT = {
+  hack: { label: "a hack", line: (n) => `Hackers break into ${n}` },
+  outage: { label: "an outage", line: (n) => `An outage takes ${n} offline` },
+  grid: { label: "a grid failure", line: (n) => `The grid fails in ${n}` },
+  cable: { label: "a cut cable", line: (n) => `A cut cable leaves ${n} cut off` },
+  leak: { label: "a leak of model weights", line: (n) => `Model weights leak in ${n}` },
+  safety: { label: "an AI safety incident", line: (n) => `An AI agent goes wrong in ${n}` },
+  glitch: { label: "an AI blunder", line: (n) => `An AI blunder in ${n}` },
+};
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const longDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
+export const placeOf = (where) => (!where ? "" : /^worldwide$/i.test(where) ? "worldwide" : where);
+export const citeReal = (e) => `This happened for real: "${e.title}" (${[longDate(e.date), placeOf(e.where)].filter(Boolean).join(", ")}).`;
 
 // One wildcard by its id: a good event from WILDS, or `ev:<id>` for a real breakdown from the database.
 export function wildOf(game, id) {
@@ -212,7 +250,7 @@ export function newGame(setup, data = {}) {
   for (const p of players) applySystemStart(p);
   const real = (data.events || []).map(({ id, title, date, where, kind, becomes }) => ({ id, title, date, where, kind, becomes }));
   const years = LENGTHS.includes(setup.years) ? setup.years : YEARS;
-  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, world: { risk: 15, tension: 20 }, history: [], wilds: dealWilds(players, real), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
+  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, world: { risk: 15, tension: 20 }, history: [], wilds: dealWilds(players, real), hands: dealHands(players), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
 }
 
 function applySystemStart(p) {
@@ -235,8 +273,12 @@ export const player = (game, id) => game.players.find((p) => p.id === id);
 export const countryOf = (id) => COUNTRIES.find((c) => c.id === id);
 
 // Which cards a country may play this year.
+// A leader plays from this year's hand, plus the switch once their AI is at 100. A country the game runs (or an old
+// saved game with no hands) may play any card.
 export function playable(game, p) {
-  return CARDS.filter((c) => (c.id === "switch" ? p.bars.ai >= 100 : true));
+  const hand = game.hands?.[p.id];
+  const ok = (c) => (c.id === "switch" ? p.bars.ai >= 100 : !hand || hand.includes(c.id));
+  return CARDS.filter(ok);
 }
 
 // ------------------------------------------------------------------------------------------------- the pause vote
@@ -433,7 +475,7 @@ export function resolveYear(game, choices) {
       for (const q of alive(g)) if (q.id !== p.id) add(q, w.rivals || {});
       addWorld(w.world);
       if (w.bag) bag(p, w.bag);
-      if (w.real) say(`${poss(p.name)} wildcard is a real breakdown: ${w.real.title} (${w.real.date}). Here it hits ${p.name}: ${w.text}`, "fail", p.id, null, "wild");
+      if (w.real) say(`${poss(p.name)} wildcard is ${REAL_WHAT[w.what].label}: ${w.text} ${citeReal(w.real)}`, "fail", p.id, null, "wild");
       else say(`${poss(p.name)} wildcard: ${w.title.replace(/\byour\b/gi, "its").replace(/\byou\b/g, p.name)}. ${w.text}`, w.good ? "wild" : "fail", p.id, null, "wild");
       flush();
       ev({ type: "wild", who: p.id, wild: w.id, good: w.good, real: w.real ? w.real.id : null });
@@ -591,7 +633,7 @@ export function resolveYear(game, choices) {
   const entry = { year: g.year, plays, log, aiAt: g.aiAt, events, before, after, worldBefore, world: { ...g.world }, ranksBefore, ranks, power: Object.fromEntries(g.players.map((p) => [p.id, power(p)])), pause: g.pause ? { ...g.pause } : null, ended: g.ended };
   entry.news = writeNews(g, entry);
   g.history.push(entry);
-  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players, g.real); }
+  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players, g.real); g.hands = dealHands(g.players); }
   return g;
 }
 

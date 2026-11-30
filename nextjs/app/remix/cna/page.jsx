@@ -14,6 +14,7 @@ export const metadata = {
 const mechanics = [
   ["Simultaneous Action Selection", "Every country chooses a card in secret; all are revealed at once, in the morning."],
   ["Card Driven", "Everything a country does, it does by playing a card."],
+  ["Hand Management", "Each year you are dealt seven cards and play one, so every year offers different choices."],
   ["Variable Player Powers", "Democracies and authoritarian states get different things from the same cards."],
   ["Wild Card", "The wildcard is a face-down gamble on one of three events: good news, or a real breakdown from the database."],
   ["Victory Points", "The power score turns five bars into one number, so you can see who is ahead."],
@@ -79,24 +80,20 @@ export default async function CnaCombined() {
   const records = [...named.values()].sort((a, b) => a.title.localeCompare(b.title));
   const breakdowns = events.length;
 
-  return (
-    <>
-      <SiteHeader current="remix" />
-      <main id="main" className="home-shell cx-shell">
-        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>CNA game, combined</span></nav>
-        <header className="home-heading">
-          <p className="eyebrow">A combined game: the CNA game at the core</p>
-          <h1>CNA game, combined</h1>
-        </header>
-        <div className="cx-intro">
-          <p><b>How to play, in a minute.</b> You lead a country in the AI race. Make your leader, pick a country and a political system. Every year, each leader chooses one card in secret: pass the laptop, and everyone else watches the class screen. Then night falls, and in the morning the narrator tells what everyone did.</p>
-          <p>Keep all four of your bars above zero (safety, cybersecurity, allies, economy) while your AI climbs. Racing ahead puts black doom tokens in your bag; safety work puts white ones in. At 100 AI you may switch on superintelligence and draw one token: white, you win; black, everyone loses. Or call for a pause: if every country votes yes and it holds {PAUSE_YEARS} years, everyone still standing shares the win.</p>
-        </div>
-
-        <Game data={{ events, countries }} />
-
-        <section className="cx-rules">
-          <h2>How to play</h2>
+  const intro = (
+    <div className="cx-introwrap">
+          <header className="home-heading">
+            <p className="eyebrow">A combined game: the CNA game at the core</p>
+            <h1>CNA game, combined</h1>
+          </header>
+          <div className="cx-intro">
+            <p><b>How to play, in a minute.</b> You lead a country in the AI race. Set up below: make your leader, pick a country and a political system. Every year each leader is dealt a hand of seven cards and plays one in secret: pass the laptop, and everyone else watches the class screen. Then night falls, and in the morning the narrator tells what everyone did.</p>
+            <p>Keep all four of your bars above zero (safety, cybersecurity, allies, economy) while your AI climbs. Racing ahead puts black doom tokens in your bag; safety work puts white ones in. At 100 AI you may switch on superintelligence and draw one token: white, you win; black, everyone loses. Or call for a pause: if every country votes yes and it holds {PAUSE_YEARS} years, everyone still standing shares the win.</p>
+          </div>
+    </div>
+  );
+  const rules = (
+    <div className="cx-rules">
           <div className="cx-rules-grid">
             <div>
               <h3>Your bars and your bag</h3>
@@ -111,6 +108,7 @@ export default async function CnaCombined() {
             </div>
             <div>
               <h3>The cards</h3>
+              <p><b>Your hand:</b> every year each leader is dealt seven cards: two attacks, two to develop AI, two to reinforce, and a wildcard. One of them always helps your weakest bar. The countries the game runs choose from every card.</p>
               <ul>{Object.entries(KINDS).map(([k, v]) => <li key={k} className={`k-${k}`}><b className="cx-dot">{v.label}:</b> {v.copy}</li>)}</ul>
               <p>A wildcard is three face-down cards: half are good news, half are real breakdowns from the database that now happen to you. Lethal autonomous weapons are the strongest attack, and the most dangerous for everyone: two doom tokens go in your bag.</p>
               <p>Cards resolve in order: protests, then reinforce, then develop, then wildcards, then attacks. So a protest can stop a build the same year, shoring up your defences protects you the same year, and an inspection catches what was built in secret that year. A successful hack, attack or assassination makes the target lose next year&apos;s turn.</p>
@@ -142,7 +140,17 @@ export default async function CnaCombined() {
               </ul>
             </div>
           </div>
-        </section>
+    </div>
+  );
+
+  return (
+    <>
+      <SiteHeader current="remix" />
+      <main id="main" className="home-shell cx-shell">
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>CNA game, combined</span></nav>
+
+        <Game data={{ events, countries }} intro={intro} rules={rules} />
+
 
         <section className="cx-rules cx-credit">
           <h2>Built from</h2>

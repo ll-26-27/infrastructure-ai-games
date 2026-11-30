@@ -370,3 +370,57 @@
 .cx-more > summary { cursor: pointer; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #8a2a20; }
 .cx-more[open] > summary { margin-bottom: 12px; }
 .cx-side-wide { padding-left: 0; border-left: 0; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin: 14px 0; }
+
+/* The heading sits clear of the how-to */
+.cx-shell .home-heading { margin-bottom: 22px; }
+.cx-intro { margin-bottom: 20px; }
+
+/* Setup, compact: everything up to Start on about one screen */
+.cx-setup { max-width: 1100px; gap: 14px; }
+.cx-setup-row { display: flex; flex-wrap: wrap; gap: 10px 32px; padding: 16px 18px !important; }
+.cx-setup-row .cx-field { margin-top: 0; }
+.cx-seg button small { color: var(--muted); }
+.cx-leaders { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.cx-leader { display: grid; align-content: start; gap: 8px; padding: 14px !important; }
+.cx-leader.is-editing { border-color: var(--accent) !important; }
+.cx-leader p { margin: 0 !important; }
+.cx-leader-head { display: flex; align-items: center; gap: 10px; }
+.cx-leader-head input { min-width: 0; flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; }
+.cx-leader-face { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.cx-leader-face svg { border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+.cx-leader-face small { font-size: 10.5px; text-decoration: underline; }
+.cx-leader select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; }
+.cx-leader .cx-about { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cx-leader .cx-about a, .cx-setup a { color: var(--accent); }
+.cx-seg-small button { padding: 5px 10px; font-size: 13px; }
+.cx-face-panel { padding: 16px 18px !important; }
+.cx-face-panel .cx-field-label { margin-top: 0 !important; }
+.cx-start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.cx-start-row .cx-btn.is-ghost { text-decoration: none; font-size: 14px; padding: 10px 16px; }
+.cx-rules-fold { margin-top: 18px; }
+.cx-rules-fold > summary { cursor: pointer; font-weight: 800; color: var(--accent); }
+.cx-rules-fold .cx-rules { margin-top: 12px; }
+
+/* During play: a small bar instead of the introduction */
+.cx-playbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 15px; }
+.cx-playbar > b { font-size: 18px; letter-spacing: -.02em; }
+.cx-playbar a { color: var(--accent); }
+.cx-linkbtn { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.cx-rules-fold.is-inline { margin-top: 0; }
+.cx-rules-fold.is-inline[open] { flex-basis: 100%; }
+
+/* The hand: seven small cards on one screen, the chosen one opens below with its Play button */
+.cx-hand-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 24px; }
+.cx-hand-head .cx-me { margin-top: 0; }
+.cx-handrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 14px; }
+.cx-card.cx-mini { gap: 5px; padding: 10px 11px; }
+.cx-card.cx-mini > small { color: var(--k); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.cx-card.cx-mini b { font-size: 14px; }
+.cx-line { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.cx-chosen { display: grid; gap: 12px; justify-items: start; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--k); border-left-width: 5px; border-radius: 12px; background: color-mix(in srgb, var(--k) 8%, var(--paper)); }
+.cx-chosen p { margin: 0; font-size: 15px; line-height: 1.5; }
+.cx-chosen .cx-faces .cx-face { width: 60px; height: 80px; font-size: 30px; }
+.cx-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; padding: 10px 14px; }
+.cx-leaders { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.cx-leader { min-width: 0; overflow: hidden; }
+.cx-leader select, .cx-leader-head input { width: 100%; min-width: 0; box-sizing: border-box; }

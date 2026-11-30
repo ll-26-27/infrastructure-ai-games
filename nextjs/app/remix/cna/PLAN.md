@@ -4,9 +4,9 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## How a game goes
 
-1. **Set up.** Choose how many people are playing (one to four, on one laptop) and how long the game runs: 6, 8 or 10 years from 2027. Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all.
-2. **Choose, in secret.** The laptop passes from leader to leader behind a cover screen. While one leader chooses, everyone else watches the class screen, which shows who has chosen but never what.
-3. **Night falls.** When the last leader has chosen, the cards are turned over in the dark, and the AI moves.
+1. **Set up**, right under the one-minute how-to. Choose how many people are playing (one to five, on one laptop) and how long the game runs: 6, 8 or 10 years from 2027. Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules fold away, and open any time during play.
+2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. The hand fits on one screen: pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what.
+3. **Night falls.** When the last leader has chosen, the cards are turned over in the dark, and the AI moves. Nothing on the board changes until everyone wakes up.
 4. **Morning.** Everyone wakes up and a narrator tells what happened: the biggest story first, then the next few.
 5. **The paper.** The Daily Compute: one headline and everyone's card. The rest of the paper (the AI's stops, the other stories, the numbers) opens for whoever wants it.
 6. **Again**, until someone switches on superintelligence, everyone loses together, a pause holds, or time runs out.
@@ -36,9 +36,13 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 - **Failures run along couplings.** Countries are tightly coupled: Taiwan supplies chips, South Korea memory, the United States the cloud, China rare earths, the European Union the undersea cables to Kenya and Nigeria, Kenya data labelling, the UAE Gulf data centres. When a country takes a heavy hit (10 or more off one bar, from an attack, an incident or a real breakdown), every country it supplies loses 4 of the same bar, and the narrator says so. Each coupling is a record in the database. This is Perrow's argument on his idea card: in a tightly coupled system, one failure becomes many.
 
+## New mechanic: a hand each year
+
+- **Hand Management**, from the mechanics list. Choosing among every card in the game took too long, so each leader now gets a fresh hand of seven each year. Years differ, and a hand without an attack, or without a way to fix your economy, is part of the game. The countries the game runs still choose from every card.
+
 ## From the class database
 
-- **The real breakdowns are the bad half of the wildcard deck.** Choose a wildcard and you pick one of three face-down cards: good news (a chips subsidy, a peace summit, a breakthrough, a defector, a new fab, a shortage that hits your rivals) or one of the 43 real breakdowns from October 20 to November 22, 2026, read from the database when the page loads. It happens again, to you. What it does depends on what the breakdown became in the database: a hack hits cybersecurity, a grid failure the economy, a cut cable your networks and allies, a leak of model weights your AI and the world's risk, a safety incident your safety and your bag.
+- **The real breakdowns are the bad half of the wildcard deck.** Choose a wildcard and you pick one of three face-down cards: good news (a chips subsidy, a peace summit, a breakthrough, a defector, a new fab, a shortage that hits your rivals) or one of the 43 real breakdowns from October 20 to November 22, 2026, read from the database when the page loads. The paper says what happens to your country first, then cites the real event, with its date and a link to the timeline. What it does depends on what the breakdown became in the database: a hack hits cybersecurity, a grid failure the economy, a cut cable your networks and allies, a leak of model weights your AI and the world's risk, a safety incident your safety and your bag.
 - **Countries, couplings, cards and incidents** each name the records they come from, and the page lists them all under "Built from".
 - **Political systems** are Langdon Winner's idea, from his idea card: the same card does different things in a democracy and an authoritarian state.
 

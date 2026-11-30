@@ -20,7 +20,15 @@ export const sections = [
 
 // The sections that are routes in app/ rather than folders in content/. Listed here, not looked up on disk, because
 // app/'s source files are not on the server once the site is deployed.
-const routes = new Set(["challenges", "database", "mechanics", "inspirations", "timeline", "countdown", "game", "gallery", "graphs", "remix", "student-games"]);
+const routes = new Set(["challenges", "database", "mechanics", "inspirations", "timeline", "countdown", "game", "games", "gallery", "graphs", "remix", "student-games"]);
+
+// The header links only these three. Everything else sits under one of them (see parent below), and the home page
+// still shows a tile for every section.
+const nav = [
+  { slug: "database", short: "Database" },
+  { slug: "inspirations", short: "Inspirations" },
+  { slug: "games", short: "Games" },
+];
 
 // The sections that have something in them yet: a content folder or a route.
 export async function readySections() {
@@ -30,19 +38,22 @@ export async function readySections() {
   return ready;
 }
 
-// Pages that live under a section without being its own slug: Ideas, games history and Takeover are in Inspirations.
-const parent = { cards: "inspirations", "games-history": "inspirations", takeover: "inspirations", gallery: "inspirations", stories: "inspirations", remix: "student-games" };
+// Pages that live under a nav link without being its own: the kit's collections are in Inspirations, every game is in Games.
+const parent = {
+  cards: "inspirations", "games-history": "inspirations", takeover: "inspirations", gallery: "inspirations", stories: "inspirations",
+  mechanics: "inspirations", timeline: "inspirations", challenges: "inspirations", graphs: "inspirations",
+  countdown: "games", remix: "games", "student-games": "games", "normal-accidents": "games", race: "games", "cna-game": "games", game: "inspirations",
+};
 
 export async function SiteHeader({ current = "" }) {
   current = parent[current] || current;
-  const ready = await readySections();
   return (
     <header className="site-header">
       <Link className="wordmark" href="/">
         {site.title} <span>{site.label}</span>
       </Link>
       <nav aria-label="Main navigation">
-        {sections.filter(({ slug }) => ready.has(slug)).map(({ slug, short }) => <Link key={slug} href={`/${slug}`} aria-current={current === slug ? "page" : undefined}>{short}</Link>)}
+        {nav.map(({ slug, short }) => <Link key={slug} href={`/${slug}`} aria-current={current === slug ? "page" : undefined}>{short}</Link>)}
       </nav>
     </header>
   );

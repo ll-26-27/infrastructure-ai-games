@@ -38,3 +38,5 @@
 /* On the front page the countdown fills the first screen and the rest of the kit follows it. */
 section.cd { min-height: calc(100vh - 64px); }
 .home-heading .home-title { max-width: 900px; margin: 14px 0 0; font-size: clamp(30px, 4.4vw, 52px); font-weight: 850; line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
+.cd .cd-more { position: relative; margin: 22px 0 0; color: #d8dad2; font-size: 14px; }
+.cd .cd-more a { color: #8dffad; text-decoration: underline; text-underline-offset: 3px; }

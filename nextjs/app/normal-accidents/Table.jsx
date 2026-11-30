@@ -228,6 +228,12 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   }, [game, drawn, summitOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // When the game ends, the ending goes in at the top of the side column, which may still be scrolled down to the last
   // round's accidents: bring it into view.
+  // Rules, pressed during a game: open "The rules in full" below the introduction, so the rules are there to read.
+  useEffect(() => {
+    if (!rules) return;
+    const fold = [...document.querySelectorAll("details.na-fold")].find((d) => d.querySelector("summary")?.textContent.includes("The rules in full"));
+    if (fold) fold.open = true;
+  }, [rules]);
   // The same when the last marble of a round comes out: the front page goes in at the top.
   const frontUp = !!game?.report && drawn >= (game.report.unexpected?.length || 0);
   useEffect(() => {
@@ -359,7 +365,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
         </span>
       </div>
 
-      {rules && <div className="na-rules-panel">{intro}<p className="na-meta">The rules in full, and everything the game is built from, are further down this page.</p></div>}
+      {rules && <div className="na-rules-panel">{intro}<p className="na-meta">The rules in full are open just below, and everything the game is built from is further down. &quot;Back to the game&quot; returns you to the round.</p></div>}
 
       <div className="na-play" hidden={rules}>
         <div className="na-board-wrap">

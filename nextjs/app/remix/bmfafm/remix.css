@@ -289,3 +289,8 @@
   .rx-screenview .rx-standings th:first-child { padding-left: 4px; }
   .rx-screenview .rx-standings td small { display: inline; padding-left: 10px; }
 }
+
+/* At the end, on the projector: the standings carry the goals and points, so the debrief fits on one screen. */
+@media (min-width: 1600px) {
+  .rx-screenview.rx-ended .rx-tracks, .rx-screenview.rx-ended .rx-screen-goals, .rx-screenview .rx-next, .rx-screenview .rx-next-label { display: none; }
+}

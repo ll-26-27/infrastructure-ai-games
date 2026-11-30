@@ -244,3 +244,8 @@ details.btd-rules[open] > summary { margin-bottom: 16px; }
   .btn-hud:has(.btn-pillars) .btn-pillars { flex-wrap: nowrap; }
   .btn-game.is-playing:has(.btn-pillars) .btn-stage:not(.is-covered) { height: calc(100vh - 180px); }
 }
+
+/* The class screen at the end: the ending gets half the screen, so it can be read from the back without scrolling. */
+.btn-screen:has(.btn-screen-ending) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.btn-screen:has(.btn-screen-ending) .btn-stage { width: 100%; max-width: 100%; height: auto; }
+@media (max-width: 900px) { .btn-screen:has(.btn-screen-ending) { grid-template-columns: 1fr; } }

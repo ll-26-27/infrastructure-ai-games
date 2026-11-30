@@ -185,6 +185,17 @@ export function Board({ g }) {
           return <Pawn key={p} x={x} y={y} color={g.seats[p].color} active={p === g.turn && !g.ended && g.phase !== "brief"} />;
         });
       })}
+      {(() => {
+        // Whoever has reached the centre stands in it, under the tracks' numbers.
+        const ps = g.players.map((pl, p) => (pl.ring >= 3 ? p : null)).filter((p) => p !== null);
+        return ps.map((p, j) => (
+          <g key={`c${p}`}>
+            <title>{`${g.seats[p].name}, at the centre`}</title>
+            <circle cx={C + (j - (ps.length - 1) / 2) * 22} cy={C + 50} r="12" fill="#f6ead0" opacity="0.9" />
+            <Pawn x={C + (j - (ps.length - 1) / 2) * 22} y={C + 52} color={g.seats[p].color} active={false} />
+          </g>
+        ));
+      })()}
     </svg>
   );
 }
@@ -515,7 +526,7 @@ export function Debrief({ g }) {
           <ol className="rx-questions">{qs.map((x) => <li key={x.href + x.q.slice(0, 20)}>{x.q} <a href={x.href} target="_blank" rel="noreferrer">Read it</a></li>)}</ol>
         </>
       )}
-      <p className="rx-label">Where to go next</p>
+      <p className="rx-label rx-next-label">Where to go next</p>
       <p className="rx-next">{NEXT.map((x, i) => <span key={x.href}>{i ? " · " : ""}<a href={x.href}>{x.title}</a></span>)}</p>
     </div>
   );
@@ -530,7 +541,7 @@ function Ending({ g, act }) {
     <div className="rx-controls">
       <p className="rx-turn">Game over · round {g.ended.round ?? g.round}{kind === "time" ? " · time called" : ""}</p>
       <h2>{HEADS[kind](g)}</h2>
-      {!survived && near && <p>Closest to the centre: <b>{theName(g.seats[near.p])}</b>, on the {ringWord(near.ring)}{near.ring === 2 ? (near.short ? `, ${near.short} compute short of a sprint to the centre` : ", with the compute to sprint to the centre") : ""}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
+      {!survived && kind !== "doom" && near && <p>Closest to the centre: <b>{theName(g.seats[near.p])}</b>, on the {ringWord(near.ring)}{near.ring === 2 ? (near.short ? `, ${near.short} compute short of a sprint to the centre` : ", with the compute to sprint to the centre") : ""}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
       <Debrief g={g} />
       {story.length > 0 && (
         <div className="rx-story-list">

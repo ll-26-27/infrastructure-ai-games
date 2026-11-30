@@ -82,23 +82,14 @@ export default function Screen({ parts, lenses, links = {} }) {
         <Status game={game} total={total} />
         <BuildSupport game={game} big />
       </header>
-      <div className="na-screen-grid">
+      {/* Once the marbles are drawn, the front page is what the room reads: it goes first, in a column half the width. */}
+      <div className={`na-screen-grid ${report && allDrawn ? "is-over" : ""}`}>
         <Board game={game} parts={parts} justHit={justHit} />
         <div className="na-side">
           {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">{game.called ? `Time called in round ${game.called.round + 1} of ${game.called.of}` : "Today"} · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
           {game.phase === "plan" && (
             <>
-              {newPieces(game).length > 0 && (
-                <div className="na-card na-new">
-                  <p className="eyebrow">{game.round === 0 ? "How it starts" : "New this round"}</p>
-                  {newPieces(game).map((k) => <p key={k}><strong>{PIECES[k].title}</strong> <span className="na-from">from {PIECES[k].from}</span></p>)}
-                </div>
-              )}
-              {has(game, "summit") && isSummit(game.round) && <div className="na-card na-summit"><p className="eyebrow">A summit, from The Race</p><h2>Sign a pause treaty, or the system grows</h2><p>{game.vote === "signed" ? "Everyone signed." : game.vote === "failed" ? "Someone held out. No treaty." : "At the end of this round, every seat answers: sign, and the system doesn't grow; one holdout, and it does."}</p></div>}
-              <div className="na-card">
-                <h2>Something is wrong</h2>
-                <ol className="na-alerts">{evs.map((e) => <li key={e.id}><strong>{e.where}</strong>{game.locked?.[e.id] ? <span className="na-tag is-attack"> locked down</span> : null}<br /><span className="na-meta">{hitsOf(e).map(label).join(", ") || "no part"}</span></li>)}</ol>
-              </div>
+              {/* The room reads the proposal and the alerts first; the new pieces are explained on the laptop. */}
               {p && (
                 <div className="na-card na-loop">
                   <p className="eyebrow">The agent proposes · operator: {lensName(operatorOf(game))}</p>
@@ -106,16 +97,27 @@ export default function Screen({ parts, lenses, links = {} }) {
                   <p className="na-meta">{p.status === "open" ? "Thumbs up or down, on three." : p.status === "stopped" ? "Stopped." : p.outcome === "fault" ? "Approved, and it went wrong." : "Approved, and it worked."}</p>
                 </div>
               )}
+              <div className="na-card">
+                <h2>Something is wrong</h2>
+                <ol className="na-alerts">{evs.map((e) => <li key={e.id}><strong>{e.where}</strong>{game.locked?.[e.id] ? <span className="na-tag is-attack"> locked down</span> : null}<br /><span className="na-meta">{hitsOf(e).map(label).join(", ") || "no part"}</span></li>)}</ol>
+              </div>
+              {has(game, "summit") && isSummit(game.round) && <div className="na-card na-summit"><p className="eyebrow">A summit, from The Race</p><h2>Sign a pause treaty, or the system grows</h2><p>{game.vote === "signed" ? "Everyone signed." : game.vote === "failed" ? "Someone held out. No treaty." : "At the end of this round, every seat answers: sign, and the system doesn't grow; one holdout, and it does."}</p></div>}
+              {newPieces(game).length > 0 && (
+                <div className="na-card na-new">
+                  <p className="eyebrow">{game.round === 0 ? "How it starts" : "New this round"}</p>
+                  {newPieces(game).map((k) => <p key={k}><strong>{PIECES[k].title}</strong> <span className="na-from">from {PIECES[k].from}</span></p>)}
+                </div>
+              )}
             </>
           )}
           {report && (
             <>
+              {allDrawn && <FrontPage report={{ ...report, dates: dateRange(report.cards.map((c) => c.event)) }} total={total} lensName={lensName} big />}
               <div className="na-card na-bagdraw">
                 <p className="eyebrow">The bag, from The Race</p>
                 <div className="na-draws">{marbles.map((u, i) => <Marble key={i} token={u.token} shown={i < drawn} big />)}</div>
                 <ol className="na-draw-lines">{marbles.slice(0, drawn).map((u, i) => <li key={i}><MarbleEffect u={u} label={label} /></li>)}</ol>
               </div>
-              {allDrawn && <FrontPage report={{ ...report, dates: dateRange(report.cards.map((c) => c.event)) }} total={total} lensName={lensName} big />}
             </>
           )}
         </div>

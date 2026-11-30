@@ -10,15 +10,15 @@ order: 1
 
 Somebody lands on your property. Hold out your hand. You can agree with Lizzie Magie about what’s wrong with concentrating land in a few hands and still enjoy the pause while the other player counts out your rent. The 1906 rules let two players vote to put land rent into the public treasury. Take that vote. Next time someone lands on your lot, whose hand do you look at? [Magie’s game](/gallery/the-landlords-game) · [1906 rulebook, Single Tax rules 2 and 4](https://landlordsgame.info/games/lg-1906/lg-1906_egc-rules.html)
 
-Every game offers practice. Education is another matter. Ian Bogost calls persuasion through a process *procedural rhetoric* (p. 125). [Bogost’s definition](/cards/bogost)
+Every game offers practice. Ian Bogost calls persuasion through a process *procedural rhetoric* (p. 125). [Bogost’s definition](/cards/bogost)
 
 He made Cow Clicker to satirize a habit. Some players kept clicking after he took the cows away. You can get very good at the thing somebody hoped you would come to distrust. [Cow Clicker](/gallery/cow-clicker)
 
 ## 2. Find out who entered you in the race.
 
-Shut your frontier models down for a year in the CNA game. Your AI progress falls. Safety rises and world risk drops ten points, a benefit your rivals share. Before the other countries reveal their cards, catch yourself hoping nobody used the year to pull ahead. Who asked you to keep up? To share the ordinary deadline win you need to finish within ten points of the leader with at least 40 on your allies bar. A rival can change what a good year means for your country without doing a thing to you. [The CNA game](/cna-game)
+Shut your frontier models down for a year in CNA. Progress falls, safety rises and world risk drops ten points. Your rivals benefit. Before the other countries reveal their cards, catch yourself hoping nobody used the year to pull ahead. Who asked you to keep up? To share the ordinary deadline win you need to finish within ten points of the leader with at least 40 on your allies bar. A rival can change what a good year means for your country without doing a thing to you. [The CNA game](/cna-game)
 
-In the combined game you need 25 on the allies bar. The permitted gap in AI shrinks to three. There’s also a pause, if every country votes yes. Before you vote, ask who can afford a no. Ask who has to prepare for somebody else’s no. Winner’s question about politics built into a technical arrangement belongs here, in the distance between three points and ten. [The combined CNA game](/remix/cna) · [Winner](/cards/winner)
+The combined game asks for 25 on the allies bar and a gap of three. A pause takes every vote. Who can afford a no? Who has to prepare for somebody else’s no? Winner’s question about the politics of design belongs here, in the distance between three points and ten. [The combined CNA game](/remix/cna) · [Winner](/cards/winner)
 
 ## 3. Make the person who filled the bag explain the odds.
 
@@ -46,9 +46,11 @@ A lockdown makes users wait even when the precaution was reasonable. The game ca
 
 ## 7. Amend one rule. Name the case that warrants it.
 
-Start construction at 80. Win a unanimous council vote, then draw a quiet week. The vote takes 20 points off. The builders put 19 back on. You won and the building stands at 79. In Tucson the developers of Project Blue sought annexation to get city water. The council refused. Our progress bar has turned that authority into a delay. [Town rules](/break-the-datacentre) · [Project Blue](/database/world/people#tucson-project-blue)
+Start construction at 80. Win a unanimous council vote, then draw a quiet week. The vote takes 20 points off. The builders put 19 back on. You won and the building stands at 79. In Tucson the developers of Project Blue sought annexation to get city water. The council cancelled the hearing and ended negotiations. Our progress bar turns that authority into a delay. [Town rules](/break-the-datacentre) · [Tucson’s motions, August 6, 2025](https://www.tucsonaz.gov/files/sharedassets/public/v/1/government/city-manager-office/documents/motions-adopted-under-aug-6.pdf)
 
-Try a Tucson rule. A successful vote ends this bid for city water. Leave the project’s fate elsewhere open. I tested both rules, knocking on doors and packing the council every turn, with quiet weeks and every vote rolled at 50 out of 100. The third vote succeeded. The Tucson fight ended there. Under the published rules I had five more meetings to attend. The amendment rewards the same strategy five turns sooner. In Prince William County the board approved rezoning. Neighbours went to court over improperly advertised hearings. For that game, give players the public notice to read. [Prince William Digital Gateway](/database/world/people#prince-william-digital-gateway)
+Try a Tucson rule. A successful vote ends this bid for city water. I knocked on doors and packed the council every turn, with quiet weeks and every vote rolled at 50 out of 100. The third vote succeeded. Under the published rules I had five more meetings to attend. The amendment rewards the same strategy five turns sooner.
+
+Now deal the next turn to the developer. In September 2025 it told Pima County it had selected air cooling for the same site. Where on your board could the neighbours claim a win for changing the design? In Prince William County, where neighbours challenged improperly advertised hearings, give players the public notice to read. [Pima County’s September memo and the developer’s letter](https://content.civicplus.com/api/assets/2192e865-fe7e-48f4-8a0c-7c1c8b5cd32c) · [Prince William Digital Gateway](/database/world/people#prince-william-digital-gateway)
 
 ## A reply to the essay
 

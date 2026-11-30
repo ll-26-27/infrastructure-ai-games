@@ -20,13 +20,14 @@ const STORIES = {
   byright: (k) => ["Town hall", "Council asked to end automatic approval", `Every new data centre would need a public hearing and a vote of the board, as one Virginia county decided in 2025.`],
   taxbreak: () => ["Town hall", "Campaigners take on the tax break", `"Why are we paying them to come?" asked a speaker to applause.`],
   packed: (k) => ["Town hall", "Standing room only at the council meeting", `The fire marshal counted the room twice. ${k.mayor} promised to "take every concern seriously".`],
-  water: (k) => ["Permits", "Water permit challenged", `${k.developer}'s plan to draw from the town supply is sent back for review.`],
+  water: (k) => ["Permits", "Water permit challenged", `${k.developer}${k.developer.endsWith("s") ? "'" : "'s"} plan to draw from the town supply is sent back for review.`],
   air: (k) => ["Permits", "Turbines' air permit challenged", `Neighbours ask why the gas turbines at the site are running at all.`],
   grid: (k) => ["Permits", "Data centre told to bring its own power", `The rule, like Ireland's, would keep it off the town's lines.`],
   lawsuit: (k, r) => r.won ? ["Court", "Judge halts the build", `Construction is stopped for two weeks while the court looks at the county's approval.`] : ["Court", "Judge lets the build go on", `The case is dismissed, but it fills the gallery.`],
   trades: () => ["Union hall", "Building trades meet the campaign", `The union steward wants it in writing: who builds it, and who keeps the jobs.`],
   strike: (k) => ["The site", "Walkout stops the cranes", `Not a bolt was turned at the site this week. Some neighbours wanted the jobs.`],
   letter: () => ["Letters", "Letters pour in", `This week's letters page ran to three pages.`],
+  plans: () => ["Permits", "Campaigners pull the data centre's plans from the county file", `"You can learn a lot from where they put the guard station," says one.`],
   reporter: (k) => ["From the editor", `${k.paper} assigns a reporter to the data centre`, `"We're watching," says the editor of this paper.`],
 };
 
@@ -54,6 +55,7 @@ export function writeLedger(c, summary) {
   let headline;
   if (summary.outcome === "support") headline = `${k.town} says no: the data centre will not be built`;
   else if (summary.outcome === "boardroom") headline = "The money walks away: investors dismantle the data centre";
+  else if (summary.outcome === "called") headline = `Time is called in week ${summary.week}: the build at ${Math.round(summary.build ?? 0)}%, support at ${Math.round(summary.support ?? 0)}%`;
   else if (summary.outcome === "built") headline = summary.deadline ? `Opening day: the ${k.town} data centre switches on its first hall, ${Math.round(summary.builtAt ?? 0)}% built` : `The ${k.town} data centre is finished, and switched on`;
   if (summary.deadline) stories.unshift(["The site", "The developer keeps its opening date", "The rest of the building will go up around the servers. Slowing the build pushed opening day back a week for every three points of slowing and every week the site stood still, but only so far."]);
   if (!summary.outcome) headline = stories[0]?.[1] || `A quiet week in ${k.town}`;

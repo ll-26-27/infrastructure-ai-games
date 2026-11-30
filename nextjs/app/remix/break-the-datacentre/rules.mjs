@@ -94,6 +94,7 @@ export const ACTIONS = [
   { id: "water", place: "permits", record: "data-centre-water-use", label: "Challenge the water permit", cost: 1, build: -8, support: 2, once: true },
   { id: "air", place: "permits", record: "xai-memphis-turbines", label: "Challenge the turbines' air permit", cost: 1, build: -10, support: 4, once: true, needs: { flag: "turbines" }, needsText: "Only once the gas turbines have arrived." },
   { id: "grid", place: "permits", record: "ireland-data-centre-grid-rules", label: "Demand the data centre brings its own power", cost: 2, slow: 3, once: true },
+  { id: "plans", place: "permits", record: null, idea: "infrastructural-inversion", label: "Pull the building's plans from the file", cost: 1, once: true, flag: "plans", note: "At night, your map of the building shows the night shift's rounds." },
   // Courthouse
   { id: "lawsuit", place: "court", record: "prince-william-digital-gateway", label: "Take the county to court", cost: 2, lawsuit: true, once: true, note: "The better your support, the likelier the judge stops the build for two weeks." },
   // Union hall
@@ -172,7 +173,7 @@ export function newCampaign(seed = Date.now() % 1e9, players = 3) {
     tools: [], allies: [], done: {}, flags: {}, bag: { white: 3, black: 1 },
     boardroomWeek: -9, boardroomTries: 0, boost: 0,
     deck: shuffle(WEEK_EVENTS.map((e) => e.id), r), draws: 0,
-    log: [], weeks: [], outcome: null, // outcome: "support" | "boardroom" | "built"
+    log: [], weeks: [], outcome: null, // outcome: "support" | "boardroom" | "built" | "called"
     thisWeek: { actions: [], event: null, vote: null },
     rngState: Math.floor(r() * 1e9),
   };
@@ -200,6 +201,11 @@ export function supportOf(c, a) {
   return Math.max(2, a.support - a.fades * (c.done[a.id] || 0));
 }
 
+// Time is called: the week in play is the last. When it ends, the campaign ends as it stands.
+export function callTime(c) { if (!c.outcome) c.callAfter = c.week; }
+// ...or, at night, the night ends now, with the data centre as it stands.
+export function callNight(h) { if (!h.outcome) { h.outcome = "called"; h.calledAt = clock(h); } }
+
 function win(c, how) { if (!c.outcome) c.outcome = how; }
 function addSupport(c, v) { c.support = clamp(c.support + v, 0, 100); if (c.support >= 100) win(c, "support"); }
 function addBuild(c, v) { c.build = clamp(c.build + v, 0, 100); }
@@ -219,6 +225,7 @@ export function act(c, id, extra = {}) {
   if (a.freeze) c.freeze += a.freeze;
   if (a.build) addBuild(c, a.build);
   if (a.tool) c.tools.push(a.tool);
+  if (a.flag) c.flags[a.flag] = true;
   if (a.ally) { c.allies.push(a.ally); if (a.ally === "electrician") { c.bag.black += 1; res.bag = 1; } }
   if (a.id === "watch") c.boost += 3;
   if (a.lawsuit) {
@@ -296,6 +303,7 @@ export function endWeek(c) {
   }
   if (c.build >= 100 && c.outcome !== "support") { c.build = 100; c.outcome = c.outcome || "built"; }
   if (!c.outcome && c.week >= finishWeek(c)) { summary.builtAt = c.build; c.build = 100; c.outcome = "built"; summary.deadline = true; }
+  if (!c.outcome && c.callAfter && c.week >= c.callAfter) { c.outcome = "called"; summary.called = true; }
   summary.build = c.build;
   summary.support = c.support;
   summary.outcome = c.outcome;
@@ -383,7 +391,7 @@ for (const s of STATIONS) Object.assign(s, find(s.ch));
 export const stationById = (id) => STATIONS.find((s) => s.id === id);
 
 // The guards' rounds: tiles they walk between, in order.
-const ROUNDS = [
+export const ROUNDS = [
   [{ x: 2, y: 9 }, { x: 37, y: 9 }, { x: 37, y: 13 }, { x: 2, y: 13 }],
   [{ x: 16, y: 4 }, { x: 5, y: 3 }, { x: 19, y: 3 }, { x: 33, y: 3 }, { x: 33, y: 7 }, { x: 17, y: 13 }, { x: 17, y: 16 }],
   [{ x: 34, y: 20 }, { x: 34, y: 16 }, { x: 24, y: 17 }, { x: 13, y: 17 }, { x: 5, y: 20 }, { x: 15, y: 21 }],
@@ -405,7 +413,7 @@ export function newHeist(campaign, seed = (campaign?.seed || 1) + 99) {
   const h = {
     seed, rngState: seed, t: 0, night: (NIGHT.end - NIGHT.start) * NIGHT.secondsPerHour,
     players: c.players || 3, keyboard: 1, tries: 1,
-    tools: [...c.tools], allies: [...c.allies], phones: c.tools.includes("phones") ? 2 : 0,
+    tools: [...c.tools], allies: [...c.allies], phones: c.tools.includes("phones") ? 2 : 0, plans: !!c.flags?.plans,
     used: { steward: false, reporter: false },
     bag: { ...c.bag },
     p: { x: DOCK.x + 0.5, y: DOCK.y + 0.5, face: -Math.PI / 2, jump: 0, run: false },
@@ -421,12 +429,21 @@ export function newHeist(campaign, seed = (campaign?.seed || 1) + 99) {
     outcome: null, // "escaped" | "dawn"
     cases: [], // the real cases shown so far, newest last
   };
+  // A clear first room: the guard whose round crosses the security office stands its post in the fibre room for the
+  // first part of the first try, unless something draws it.
+  h.guards[2].hold = FIRST_HOLD;
   return h;
 }
 function mkGuard(i) {
-  const start = i === 3 ? { x: OFFICE.x, y: OFFICE.y } : ROUNDS[i][0];
-  return { id: i, x: start.x + 0.5, y: start.y + 0.5, face: 0, round: i, wp: 0, mode: "patrol", target: null, path: [], repath: 0, wait: 0, sweep: i * 2, lost: 0 };
+  // guards 0 to 2 walk their rounds; 3 is the supervisor, from the office; any more (after a catch) join a round
+  // halfway along it
+  const round = i % ROUNDS.length, wp = i > 3 ? Math.floor(ROUNDS[round].length / 2) : 0;
+  const start = i === 3 ? { x: OFFICE.x, y: OFFICE.y } : ROUNDS[round][wp];
+  return { id: i, x: start.x + 0.5, y: start.y + 0.5, face: 0, round, wp, mode: "patrol", target: null, path: [], repath: 0, wait: 0, sweep: i * 2, lost: 0 };
 }
+// After each catch the night shift adds a guard (up to MAX_GUARDS), and the table finds one more tool in the van.
+export const MAX_GUARDS = 6;
+export const SPARE_TOOLS = ["laptop", "wrench", "cutters", "phones", "vest"];
 const hr = (h) => { const r = rng(h.rngState); const v = r(); h.rngState = Math.floor(r() * 1e9); return v; };
 
 // Walls for the player: walls, racks, closed doors, and cable trays unless jumping.
@@ -566,7 +583,7 @@ export function stepHeist(h, input, dt) {
   h.dark = darkCount(h) >= DARK_AT;
   if (h.dark && !wasDark) { ev.push({ type: "dark" }); h.leftDock = Math.hypot(p.x - (DOCK.x + 0.5), p.y - (DOCK.y + 0.5)) > 2.5; }
   h.alarm = Object.keys(h.down).length;
-  if (h.alarm >= 2 && h.guards.length < 4) { h.guards.push(mkGuard(3)); ev.push({ type: "supervisor" }); }
+  if (h.alarm >= 2 && !h.guards.some((g) => g.id === 3)) { h.guards.push(mkGuard(3)); ev.push({ type: "supervisor" }); }
 
   h.grace = Math.max(0, (h.grace || 0) - dt);
   // --- the guards ---
@@ -697,11 +714,19 @@ function caught(h, ev) {
     if (Math.hypot(g.x - (spot.x + 0.5), g.y - (spot.y + 0.5)) < 5) { const fresh = mkGuard(g.id); Object.assign(g, fresh); }
   }
   h.noises = [];
+  // the night gets harder, and the table better equipped
+  const esc = {};
+  if (h.guards.length < MAX_GUARDS) { const id = Math.max(3, ...h.guards.map((g) => g.id)) + 1; h.guards.push(mkGuard(id)); esc.guard = true; }
+  const tool = SPARE_TOOLS.find((t) => !h.tools.includes(t));
+  if (tool) { h.tools.push(tool); if (tool === "phones") h.phones += 2; esc.tool = tool; }
+  h.escalation = esc;
   ev.push({ type: "caught", keyboard: h.keyboard });
   if (h.night <= 0) { h.outcome = "dawn"; ev.push({ type: "dawn" }); }
 }
 
+export const FIRST_HOLD = 18; // seconds
 function stepGuard(h, g, dt) {
+  if (g.hold > 0 && g.mode === "patrol") { g.hold -= dt; g.sweep += dt; g.face = Math.PI / 2 + Math.sin(g.sweep * 0.8) * 0.6; return; }
   const fast = 1 + 0.07 * h.alarm + 0.05 * (h.wary || 0);
   // where is it going?
   if (g.mode === "patrol" || g.mode === "return") {

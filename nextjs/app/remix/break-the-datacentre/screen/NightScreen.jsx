@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CHANNEL, Paper, Pillars, Race, Bar } from "../BreakGame.jsx";
+import { CHANNEL, EndingBody, Paper, Pillars, Race, Bar } from "../BreakGame.jsx";
 import { castOf } from "../ledger.mjs";
 import { drawHeist, drawTown } from "../render.mjs";
-import { clock, DARK_AT, STATIONS } from "../rules.mjs";
+import { clock, DARK_AT, ROUNDS, STATIONS } from "../rules.mjs";
 
 // Follows the game being played at /remix/break-the-datacentre in this browser, for the projector.
 export default function NightScreen() {
@@ -70,7 +70,7 @@ export default function NightScreen() {
       <div className="btn-stage"><canvas ref={canvas} width={size.w * (size.dpr || 1)} height={size.h * (size.dpr || 1)} className="btn-canvas" /></div>
       <aside className="btn-screen-side">
         <p className="eyebrow">{night ? `Inside the ${k.town} data centre · ${clock(h)}` : `${k.town} · week ${c.week}`}</p>
-        <h2>{ended ? (h?.outcome === "escaped" ? "It went dark, and Hensen got out" : h?.outcome === "dawn" ? "Dawn: it's still running" : c.outcome === "boardroom" ? "The investors walked away" : `${k.town} said no`) : night ? (h.dark ? "It's dark: get out!" : "Break the data centre") : state.phase === "boardroom" ? "In the boardroom" : state.phase === "vote" ? "A vote: hands up" : "Stop it being built"}</h2>
+        {ended && state.ending ? <div className="btn-screen-ending"><EndingBody e={state.ending} /></div> : <h2>{ended ? (h?.outcome === "escaped" ? "It went dark, and Hensen got out" : h?.outcome === "dawn" ? "Dawn: it's still running" : c.outcome === "boardroom" ? "The investors walked away" : `${k.town} said no`) : night ? (h.dark ? "It's dark: get out!" : "Break the data centre") : state.phase === "boardroom" ? "In the boardroom" : state.phase === "vote" ? "A vote: hands up" : "Stop it being built"}</h2>}
         <p className="btd-small">Player {state.keyboard} has the keyboard.</p>
         {night ? (
           <>
@@ -79,8 +79,9 @@ export default function NightScreen() {
             <p className="btd-small">{DARK_AT} of the 3 and it goes dark. Stations down: {STATIONS.filter((s) => h.down[s.id]).map((s) => s.name).join(", ") || "none yet"}.</p>
           </>
         ) : (
-          <Race c={c} />
+          <div className="btn-race-big"><Race c={c} /></div>
         )}
+        {night && !ended && <Watch h={h} />}
         {state.phase === "case" && state.shown?.map((t, i) => (
           <div key={i} className="btn-case-big"><div className="btn-case"><span className="btn-kicker">{t.kicker}</span><h4>{t.title}</h4>{t.line && <p>{t.line}</p>}</div></div>
         ))}
@@ -88,5 +89,19 @@ export default function NightScreen() {
         {!night && state.paper && <Paper paper={state.paper} />}
       </aside>
     </>
+  );
+}
+
+// For the watchers: where each guard is going, and how soon it turns, so the room can warn the keyboard in time.
+function Watch({ h }) {
+  return (
+    <ol className="btn-watch">
+      {h.guards.map((g, i) => {
+        const wp = ROUNDS[g.round]?.[g.wp];
+        const tiles = g.path?.length || (wp ? Math.hypot(g.x - wp.x - 0.5, g.y - wp.y - 0.5) : 0);
+        const what = g.mode === "chase" ? "is chasing!" : g.mode === "investigate" ? "is going to look at a noise" : g.mode === "shift" ? "is at the shift change" : `turns in ${Math.max(1, Math.ceil(tiles / 2.1))} s`;
+        return <li key={g.id} className={g.mode === "chase" ? "is-chase" : ""}>Guard {i + 1} {what}</li>;
+      })}
+    </ol>
   );
 }

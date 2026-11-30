@@ -36,7 +36,7 @@ const IDEA_CARDS = [
   ["bogost", "Ian Bogost", "The game argues through what it makes you do: the tools you buy in part one are a bet that the campaign will fail."],
 ];
 
-const COURSE_IDEAS = ["visible-upon-breakdown", "larkin-p-336", "invisible-work", "slow-violence", "vacant-citizenship", "poetics-of-infrastructure", "study-boring-things"];
+const COURSE_IDEAS = ["visible-upon-breakdown", "larkin-p-336", "invisible-work", "slow-violence", "vacant-citizenship", "poetics-of-infrastructure", "infrastructural-inversion"];
 const STUDENT_CARDS = ["session-01-card-017", "session-01-card-018", "session-01-card-014", "session-02-card-003", "session-03-card-008", "session-02-card-041"];
 const EXTRA_RECORDS = ["hyperscale-data-centre", "building-a-data-centre", "closed-loop-liquid-cooling", "local-communities", "electricity-grid"];
 const EXTRA_EVENTS = ["2026-10-20-google-cloud-london-power", "2026-11-15-aws-us-east-1"];
@@ -68,7 +68,7 @@ export default async function BreakTheDataCentre() {
   const ideas = {};
   for (const id of COURSE_IDEAS) {
     const r = course.get(id);
-    if (r) ideas[id] = { title: r.title, description: r.description, href: `/database/course/${r.category}#${id}` };
+    if (r) ideas[id] = { title: r.title, description: r.description, source: r.source || "", href: `/database/course/${r.category}#${id}` };
   }
   const db = { records, events: evs, course: ideas };
   const cards = STUDENT_CARDS.map((id) => students.get(id)).filter(Boolean);
@@ -79,17 +79,18 @@ export default async function BreakTheDataCentre() {
       <main id="main" className="home-shell btd-shell">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>Break the data centre</span></nav>
         <header className="home-heading">
-          <p className="eyebrow">A student game, combined · Built from the break-the-datacentre group&apos;s game</p>
+          <p className="eyebrow">A student game · built from what the break-the-datacentre group showed the class</p>
           <h1>Break the data centre</h1>
         </header>
         <div className="btd-intro">
-          <p>A data centre is coming to town, and you play Hensen Juang, chief executive of the world&apos;s biggest chip company, in his leather jacket. He has sold the chips for a thousand data centres. This one, he wants to stop: first in the town, and if it goes up anyway, inside it at night.</p>
+          <p>You are Hensen Juang, the chip boss in the leather jacket, out to stop a data centre: first in the town, then, if it gets built, inside it at night.</p>
+          <p className="btd-yours"><b>Break the data centre group, this is your game:</b> build against public support, the night inside with the flashlights, and what you asked for (the boardroom, tools and allies, sabotage that ramps up). Your own version never reached this site, so this is built from what you showed the class. <a href="#built-from">What we kept and added</a>.</p>
         </div>
 
         <BreakGame db={db} />
 
-        <section className="btd-rules">
-          <h2>How to play</h2>
+        <details className="btd-rules" id="how-to-play">
+          <summary><h2>How to play</h2></summary>
           <div className="btd-rules-grid">
             <div>
               <h3>Part one: the town</h3>
@@ -116,12 +117,14 @@ export default async function BreakTheDataCentre() {
             </div>
             <div>
               <h3>The class screen</h3>
-              <p>Open <Link href="/remix/break-the-datacentre/screen">the class screen</Link> in the same browser, drag it out into its own window and put it on the projector. In the town it shows the whole map, the two bars and the paper. Inside, it is the security cameras: every guard, even in the dark, so the players who aren&apos;t at the keyboard can call them out.</p>
+              <p>Open <Link href="/remix/break-the-datacentre/screen">the class screen</Link> in the same browser, drag it out into its own window and put it on the projector. In the town it shows the whole map, the two bars and the paper. Inside, it is the security cameras: every guard, even in the dark, and how soon each one turns, so the players who aren&apos;t at the keyboard can call them out.</p>
+              <h3>Out of time?</h3>
+              <p><b>Call time</b> (under the keyboard box) makes this week, or this night, the last, and goes to the ending with things as they stand.</p>
             </div>
           </div>
-        </section>
+        </details>
 
-        <section className="btd-rules">
+        <section className="btd-rules" id="built-from">
           <h2>Built from</h2>
           <div className="btd-rules-grid">
             <div>

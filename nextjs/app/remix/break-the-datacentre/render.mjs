@@ -1,5 +1,5 @@
 // Drawing both levels on a canvas, as a site plan seen from above. Used by the game and by the class screen.
-import { DOCK, LEVEL, LH, LW, PLACES, ROOMS, SIDEKICKS, STATIONS, STATION_REACH, TOWN, holdFor, placeAt, reachOf, tileAt } from "./rules.mjs";
+import { DOCK, LEVEL, LH, LW, PLACES, ROOMS, ROUNDS, SIDEKICKS, STATIONS, STATION_REACH, TOWN, holdFor, placeAt, reachOf, tileAt } from "./rules.mjs";
 
 const INK = "#ecece6", MUTED = "#a0a49a";
 const FONT = "Inter Variable, Inter, system-ui, sans-serif";
@@ -125,6 +125,43 @@ export function drawTown(ctx, view, c, me, { fit = false, t = 0, highlight = nul
     const w = ctx.measureText(text).width + 18;
     ctx.beginPath(); ctx.roundRect(tx - w / 2, ty - 13, w, 26, 13); ctx.fill(); ctx.stroke();
     label(ctx, text, tx, ty, 13, "#c58cff", "center", 800);
+  }
+  ctx.restore();
+  if (!fit) doorArrows(ctx, view, cam, tile, me);
+}
+
+// Doors out of view: a small labelled arrow at the edge of the screen for the nearest few, so the first seconds
+// in the town show somewhere to go.
+function doorArrows(ctx, view, cam, tile, me) {
+  const m = 22;
+  const off = PLACES.map((p) => ({ p, sx: cam.ox + (p.door.x + 0.5) * tile * cam.s, sy: cam.oy + (p.door.y + 0.5) * tile * cam.s, d: Math.hypot(p.door.x - me.x, p.door.y - me.y) }))
+    .filter((o) => o.sx < m || o.sx > view.w - m || o.sy < m || o.sy > view.h - m)
+    .sort((a, b) => a.d - b.d).slice(0, 4);
+  const cx = view.w / 2, cy = view.h / 2;
+  const ARROWS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
+  const placed = [];
+  ctx.save();
+  ctx.font = `800 12px ${FONT}`;
+  for (const o of off) {
+    const ang = Math.atan2(o.sy - cy, o.sx - cx);
+    const arrow = ARROWS[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8];
+    const text = `${arrow} ${o.p.name}`;
+    const w = ctx.measureText(text).width + 18;
+    // where the line from the centre to the door leaves the screen, kept inside a margin
+    const kx = Math.cos(ang), ky = Math.sin(ang);
+    const t = Math.min(kx ? ((kx > 0 ? view.w - m - w / 2 : m + w / 2) - cx) / kx : Infinity, ky ? ((ky > 0 ? view.h - m - 12 : m + 12) - cy) / ky : Infinity);
+    let x = cx + kx * t, y = cy + ky * t;
+    // keep chips from overlapping: slide along the edge, away from the centre
+    for (let tries = 0; tries < 6; tries++) {
+      const hit = placed.find((r) => Math.abs(r.x - x) < (r.w + w) / 2 + 4 && Math.abs(r.y - y) < 26);
+      if (!hit) break;
+      if (Math.abs(ky) > Math.abs(kx)) x += (x < hit.x ? -1 : 1) * ((hit.w + w) / 2 + 6 - Math.abs(hit.x - x)); else y += (y < hit.y ? -1 : 1) * (28 - Math.abs(hit.y - y));
+    }
+    x = Math.max(m + w / 2, Math.min(view.w - m - w / 2, x));
+    placed.push({ x, y, w });
+    ctx.fillStyle = "rgba(18,20,18,.85)"; ctx.strokeStyle = "rgba(197,140,255,.7)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - 11, w, 22, 11); ctx.fill(); ctx.stroke();
+    label(ctx, text, x, y, 12, "#ecece6", "center", 800);
   }
   ctx.restore();
 }
@@ -286,13 +323,14 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
     if (!h.lights) { ctx.fillStyle = "rgba(40,0,0,.25)"; ctx.fillRect(0, 0, T(LW), T(LH)); }
   }
   // guards
-  for (const g of h.guards) {
+  for (const [gi, g] of h.guards.entries()) {
     ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(T(g.x) + 2, T(g.y) + 4, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = g.mode === "chase" ? "#ff5a4f" : g.mode === "investigate" ? "#ff9a3d" : "#3d5a80";
     ctx.beginPath(); ctx.arc(T(g.x), T(g.y), 11, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#1b2a3d"; ctx.beginPath(); ctx.arc(T(g.x), T(g.y), 6, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#ffeaa0"; ctx.beginPath(); ctx.arc(T(g.x + Math.cos(g.face) * 0.36), T(g.y + Math.sin(g.face) * 0.36), 3, 0, Math.PI * 2); ctx.fill();
     if (g.mode === "investigate") label(ctx, "?", T(g.x), T(g.y) - 20, 16, "#ff9a3d", "center", 900);
+    if (fit) label(ctx, String(gi + 1), T(g.x), T(g.y) + 1, 12, "#ecece6", "center", 900); // the class screen's watch list numbers them
     if (g.mode === "chase") label(ctx, "!", T(g.x), T(g.y) - 20, 18, "#ff5a4f", "center", 900);
     if (g.mode === "shift") label(ctx, "shift change", T(g.x), T(g.y) - 18, 10, MUTED, "center", 700);
   }
@@ -359,11 +397,17 @@ export function drawStationMap(ctx, view, h) {
   ctx.save();
   ctx.fillStyle = "rgba(7,9,12,.88)"; ctx.strokeStyle = "rgba(95,225,230,.3)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 18, w + 12, hh + 24, 8); ctx.fill(); ctx.stroke();
-  label(ctx, "THE BUILDING", x0, y0 - 9, 9, MUTED, "left", 800);
+  label(ctx, h.plans ? "THE PLANS · GUARDS' ROUNDS" : "THE BUILDING", x0, y0 - 9, 9, MUTED, "left", 800);
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
     const t = tileAt(x, y);
     if (t === "#") { ctx.fillStyle = "rgba(95,225,230,.32)"; ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }
     else if (t === "r") { ctx.fillStyle = "rgba(236,236,230,.12)"; ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }
+  }
+  // the plans from the permit office (infrastructural inversion): the night shift's rounds, dashed
+  if (h.plans) {
+    ctx.save(); ctx.strokeStyle = "rgba(255,90,79,.7)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+    for (const r of ROUNDS.slice(0, 3)) { ctx.beginPath(); r.forEach((w, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, x0 + (w.x + 0.5) * s, y0 + (w.y + 0.5) * s)); ctx.closePath(); ctx.stroke(); }
+    ctx.restore();
   }
   for (const st of STATIONS) {
     const cx = x0 + (st.x + 0.5) * s, cy = y0 + (st.y + 0.5) * s, down = !!h.down[st.id];

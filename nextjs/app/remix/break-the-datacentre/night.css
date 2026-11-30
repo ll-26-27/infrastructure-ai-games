@@ -168,3 +168,28 @@
 .btn-case-big .btn-bag i { width: 22px; height: 22px; }
 .btn-pass-line { font-size: 18px; }
 .btn-boardroom { display: block; width: 100%; max-width: 640px; height: auto; margin: 6px 0 14px; }
+
+/* Part one: the two bars are the game, so they are the biggest thing on the screen. */
+.btn-hud .btn-race .btn-bar-head { font-size: 14px; }
+.btn-hud .btn-race .btn-bar-head b { font-size: 30px; line-height: 1; }
+.btn-hud .btn-race .btn-bar-track { height: 22px; }
+.btn-race-big .btn-bar-head { font-size: 18px; }
+.btn-race-big .btn-bar-head b { font-size: 56px; line-height: 1; }
+.btn-race-big .btn-bar-track { height: 40px; }
+.btn-race-big .btn-bar small { font-size: 14px; }
+/* Call time: there when needed, never loud. */
+.btn-call { display: block; margin-top: 4px; font-size: 12px; opacity: .75; }
+/* The watchers' list on the class screen. */
+.btn-watch { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 18px; font-weight: 650; }
+.btn-watch .is-chase { color: #ff5a4f; }
+.btn-screen-ending h2 { font-size: 34px; }
+.btn-screen-ending p, .btn-screen-ending li { font-size: 17px; }
+/* The rules are one click away, folded. */
+details.btd-rules > summary { cursor: pointer; list-style: none; }
+details.btd-rules > summary::-webkit-details-marker { display: none; }
+details.btd-rules > summary h2 { display: inline; }
+details.btd-rules > summary::after { content: " +"; font-size: 22px; color: var(--muted); }
+details.btd-rules[open] > summary::after { content: " −"; }
+details.btd-rules[open] > summary { margin-bottom: 16px; }
+.btd-yours { font-size: 14px; color: var(--muted); border-left: 3px solid #c58cff; padding-left: 12px; }
+.btn-oneline { margin: 6px 0 14px; }

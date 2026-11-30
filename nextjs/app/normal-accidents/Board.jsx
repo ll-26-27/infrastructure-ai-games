@@ -7,6 +7,17 @@ const R = 52; // a part's radius on the board
 const PIP = (n) => (n > 4 ? { w: 9, gap: 3 } : { w: 12, gap: 4 });
 const PIP_Y = 12; // top of the row; the row ends 10 below, about 30 above the rim
 
+// A long name goes on two lines, broken so the top line (where the circle is narrower) is the shorter one.
+function lines(words) {
+  let best = null;
+  for (let i = 1; i < words.length; i++) {
+    const top = words.slice(0, i).join(" "), bottom = words.slice(i).join(" ");
+    const cost = Math.max(top.length * 1.2, bottom.length);
+    if (!best || cost < best.cost) best = { cost, top, bottom };
+  }
+  return [best.top, best.bottom];
+}
+
 // A coupling is drawn as a slight curve, so two couplings between the same parts in opposite directions don't overlap.
 // Some couplings the system grows would cross another part drawn straight, so they bend further, round it.
 const BEND = { "an-ai-agent>security-teams": -55, "an-ai-agent>hyperscale-data-centre": 125 };
@@ -95,8 +106,8 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
             <circle r={R} className="na-disc" />
             {game.oldLayer === p.id && !game.oldLayerUsed && <g transform={`translate(${-R + 10},${-R + 8})`} className="na-oldlayer"><circle r="11" /><text y="4">≡</text></g>}
             {game.devices[p.id] && <g transform={`translate(${R - 10},${-R + 8})`} className="na-device"><circle r="11" /><text y="4">+</text></g>}
-            <text y={-8} className="na-label">{words.length > 1 && p.label.length > 12 ? <>
-              <tspan x="0" dy="-0.75em">{words.slice(0, -1).join(" ")}</tspan><tspan x="0" dy="1.15em">{words.slice(-1)}</tspan>
+            <text y={-5} className="na-label">{words.length > 1 && p.label.length > 10 ? <>
+              <tspan x="0" dy="-0.75em">{lines(words)[0]}</tspan><tspan x="0" dy="1.15em">{lines(words)[1]}</tspan>
             </> : p.label}</text>
             {(() => { const n = maxOf(p.id); const { w, gap } = PIP(n); const x0 = -(n * w + (n - 1) * gap) / 2; return (
               <g>{Array.from({ length: n }, (_, i) => <rect key={i} x={x0 + i * (w + gap)} y={PIP_Y} width={w} height={10} rx={2} className={i < h ? "na-pip on" : "na-pip"} />)}</g>

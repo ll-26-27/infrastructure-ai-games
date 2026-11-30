@@ -29,6 +29,7 @@
 .na-part.is-clickable { cursor: pointer; }
 .na-part.is-clickable:hover .na-disc { fill: var(--hover); }
 .na-label { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.na-play .na-label { font-size: 16px; letter-spacing: -0.02em; } /* the laptop board is drawn small: its names are about 12px on a 1280-wide screen */
 .na-pip { fill: var(--line); }
 .na-pip.on { fill: var(--ok); }
 .na-part.is-hurt .na-pip.on { fill: var(--orange); }

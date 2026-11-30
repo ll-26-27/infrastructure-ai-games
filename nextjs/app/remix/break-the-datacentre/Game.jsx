@@ -5,7 +5,8 @@ import Boardroom3D from "./Boardroom3D.jsx";
 import Inside3D from "./Inside3D.jsx";
 import Town3D from "./Town3D.jsx";
 import { AP_PER_TURN, FLYERS_PER_TURN, START, TURNS } from "./town.mjs";
-import { Screen, Steps } from "./ui.jsx";
+import { Ledger, Screen, Steps } from "./ui.jsx";
+import { writeMorning } from "./paper.mjs";
 import Bag from "./Bag.jsx";
 
 export default function BreakGame() {
@@ -53,6 +54,7 @@ export default function BreakGame() {
       {phase === "build" && <Town3D key={run} s={s} setS={setS} log={log} setLog={setLog} setPhase={end} tutorial={tuts.town} onTutorialDone={doneTown} />}
       {phase === "stopped" && (
         <Screen eyebrow="You won part one" title="The site stays a field" tone="ok">
+          <Ledger paper={writeMorning("stopped", s)} />
           <p>Eight turns and the building never finished. The backers move their money to another county, where the fight starts again. Most real projects that are stopped are stopped like this: by delay, at the local level (see <a href="/database/world/people#data-center-watch">Data Center Watch</a>).</p>
           <div className="bdx-row"><button className="bdx-btn" onClick={begin}>Play again</button><button className="bdx-btn is-ghost" onClick={() => setPhase("built")}>Play part two anyway</button></div>
         </Screen>
@@ -76,6 +78,7 @@ export default function BreakGame() {
       {phase === "inside" && <Inside3D key={run} suspicionRate={rate} onEnd={end} tutorial={tuts.hall} onTutorialDone={doneHall} />}
       {phase === "caught" && (
         <Screen eyebrow="Emergency meeting" title="The night shift votes you out" tone="error">
+          <Ledger paper={writeMorning("caught", s)} />
           <p>A guard saw you with a hand in the cable tray. The shift meets in the break room and votes: the boss in the leather jacket was the impostor. Security escorts you out, and the patch crew fixes everything you broke by morning.</p>
           <Steps items={[
             ["Tip:", "watch which way a guard is facing. Start a sabotage just after they walk past and turn their back."],
@@ -87,6 +90,7 @@ export default function BreakGame() {
       )}
       {phase === "broken" && (
         <Screen eyebrow="You won" title="The data centre goes dark" tone="ok">
+          <Ledger paper={writeMorning("broken", s)} />
           <p>No power, no cooling, no backup, no link. The chips overheat, the failures run into each other, and the whole hall shuts down. The building that nobody noticed while it worked is suddenly in every headline.</p>
           <p>That is two ideas from this kit at once. Susan Leigh Star: infrastructure becomes visible when it breaks (<a href="/cards/star">the Star card</a>). Charles Perrow: in a tightly coupled system, one failure runs straight into the next (<a href="/cards/perrow">the Perrow card</a>).</p>
           <button className="bdx-btn" onClick={begin}>Play again</button>
@@ -95,6 +99,7 @@ export default function BreakGame() {
       {phase === "boardroom" && <Boardroom3D key={run} onEnd={end} resolved={resolved} setResolved={setResolved} tutorial={tuts.board} onTutorialDone={doneBoard} />}
       {phase === "dismantled" && (
         <Screen eyebrow="You won the secret way" title="The board votes to dismantle it" tone="ok">
+          <Ledger paper={writeMorning("dismantled", s)} />
           <p>Six hands go up. The company will take the data centre apart, sell the chips and give the land back. Nobody cut a single wire: you talked a room into it, using the town&apos;s own arguments about water, power, courts and neighbours.</p>
           <p>Langdon Winner argues that technologies carry politics, and that the decisions that matter are often made before anyone outside the room hears about them (<a href="/cards/winner">the Winner card</a>). This ending puts the decision back in the room where it was made. It is a fiction: the board, the company and the vote are invented for the game.</p>
           {resolved ? <p className="bdx-small">You also found the private lounge and resisted every deal in it. Not everyone does.</p> : <p className="bdx-small">There was a secret inside the secret: did you find the private lounge?</p>}
@@ -103,6 +108,7 @@ export default function BreakGame() {
       )}
       {phase === "boardlost" && (
         <Screen eyebrow="The board votes" title="They keep the data centre" tone="error">
+          <Ledger paper={writeMorning("boardlost", s)} />
           <p>You ran out of arguments before you had all six. The chair thanks you for your time, and security walks you back down to the server hall.</p>
           <Steps items={[
             ["Tip:", "read each member's worry carefully. One of the three arguments answers it directly, and that one is far more likely to work."],

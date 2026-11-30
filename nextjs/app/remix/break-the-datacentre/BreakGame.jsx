@@ -244,6 +244,7 @@ export default function BreakGame({ db }) {
     if (picks.length < 3) { setBoard({ ...board, picks, step: picks.length }); return; }
     const res = boardroom(C.current, picks);
     setBoard({ ...board, picks, step: 3, res });
+    send(true); // the class screen shows the board's verdict on the two bars at once
   }
   function startNight() {
     H.current = newHeist(C.current);
@@ -473,8 +474,8 @@ export default function BreakGame({ db }) {
                     <p>{k.developer} offers {k.town} a deal: money for the school roof and a park, and closed-loop cooling that gives the water back. Take it, and the build slows to redo the plans, but some of your neighbours stop coming to meetings. Refuse, and the room cheers while {k.developer} pushes ahead. Everyone at the table votes with a hand; the majority decides.</p>
                     <p className="btd-small">From the database: <RecordLink db={db} id="local-communities" />, <RecordLink db={db} id="closed-loop-liquid-cooling" />.</p>
                     <div className="btd-actions">
-                      <button className="btd-btn" onClick={() => { setVoteRes(vote(c, true)); rerender(); }}>We accept (support {VOTE.accept.support}, build {VOTE.accept.build}, and {VOTE.accept.slow} slower every week)</button>
-                      <button className="btd-btn btn-alt" onClick={() => { setVoteRes(vote(c, false)); rerender(); }}>We refuse (support +{VOTE.refuse.support}, build +{VOTE.refuse.build})</button>
+                      <button className="btd-btn" onClick={() => { setVoteRes(vote(c, true)); rerender(); send(true); }}>We accept (support {VOTE.accept.support}, build {VOTE.accept.build}, and {VOTE.accept.slow} slower every week)</button>
+                      <button className="btd-btn btn-alt" onClick={() => { setVoteRes(vote(c, false)); rerender(); send(true); }}>We refuse (support +{VOTE.refuse.support}, build +{VOTE.refuse.build})</button>
                     </div>
                   </>
                 ) : (

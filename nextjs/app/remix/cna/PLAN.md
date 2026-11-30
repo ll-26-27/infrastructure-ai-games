@@ -4,7 +4,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## How a game goes
 
-1. **Set up.** Choose how many people are playing (one to five, on one laptop) and how long the game runs: 4, 6, 8 or 10 years from 2027 (4 for four or five people, 6 for fewer, unless you choose). Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules open any time from "Rules".
+1. **Set up.** Choose how many people are playing (one to five, on one laptop) and how long the game runs: 4, 6, 8 or 10 years from 2027 (4 for three to five people, 6 for one or two, unless you choose). Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules open any time from "Rules".
 2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. Pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what.
 3. **Night falls.** When the last leader has chosen, the cards are turned over in the dark, and the AI moves. Nothing on the board changes until everyone wakes up.
 4. **Morning.** Everyone wakes up and a narrator tells what happened: the biggest story first, then the next few.
@@ -26,7 +26,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 - **The three rings** (chatbots, agents from 40, automated research from 70) along the AI bar. Crossing into a ring adds doom tokens.
 - **The doom track.** Every doom token added to any bag raises the world's AI risk; at 100 the AI takes over.
 - **The AI as a piece on the board.** It rolls each year and stops in one country (more as the world gets riskier), which draws an incident.
-- **The pause treaty.** A card calls for a pause, everyone votes, it needs every yes, and three years of pause is a shared win.
+- **The pause treaty.** A card calls for a pause, everyone votes, it needs every yes, and three years of pause (two in a four-year game) is a shared win.
 
 ## From Break the data centre
 
@@ -49,7 +49,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## The game's length
 
-4, 6, 8 or 10 years: 4 for four or five people and 6 for one to three, unless you choose. A year takes about 45 seconds for each person to choose, plus about a minute for the morning and the paper: about 4 minutes a year for four people, so about 16 minutes for four years. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
+4, 6, 8 or 10 years: 4 for three to five people and 6 for one or two, unless you choose. A year takes about 45 seconds for each person to choose, plus about a minute for the morning and the paper: about 4 minutes a year for four people, so about 16 minutes for four years. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
 
 ## How it ends, in numbers
 
@@ -58,7 +58,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 - **The two political systems** start and grow differently (democracies gain allies every year, authoritarian states gain cybersecurity), and each card shows you its numbers for your own system. Neither system is the better bet: in thousands of test games they win about as often as each other.
 - **Countries the game runs** switch on superintelligence only when their bag gives them at least a 35% chance of white.
 - **Protests wait:** a protest at a country that isn't building yet stops its next build if it comes the following year.
-- **A secret build** looks exactly like Internal investment to everyone else, numbers and all, so an inspection is a real guess. The hidden 8 AI and its cost (18 economy) arrive together when the envelope opens: at the start of the next year, or when a pause ends.
+- **A secret build** looks exactly like Internal investment to everyone else, numbers and all, so an inspection is a real guess: look at who invested. The hidden 8 AI and its cost (18 economy) arrive together when the envelope opens, after the next year's reveal, or when a pause ends. Inspect their data centres is dealt only while a pause is on or about to be voted on, which is when there is something to find.
 
 ## Not in yet
 

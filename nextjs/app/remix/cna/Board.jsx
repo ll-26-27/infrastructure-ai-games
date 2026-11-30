@@ -80,7 +80,7 @@ export function Topline({ game, year }) {
       </div>
       <Meter label="World AI risk" hint="Every doom token added to any bag raises it. At 100 the AI takes over and everyone loses." value={game.world.risk} color="var(--pink)" note={`the AI visits ${v} ${v === 1 ? "country" : "countries"} a year`} />
       <Meter label="World tension" hint={`At 100, world war: everyone loses. It eases by ${TENSION_COOLS} at the end of every year.`} value={game.world.tension} color="var(--orange)" />
-      {game.pause && <div className="cx-pause-tag" title="While the pause holds, nobody's AI grows. If it holds three years, everyone still standing shares the win.">Pause in force · {game.pause.years} of {PAUSE_YEARS} years</div>}
+      {game.pause && <div className="cx-pause-tag" title={`While the pause holds, nobody's AI grows. If it holds ${game.pauseYears || PAUSE_YEARS} years, everyone still standing shares the win.`}>Pause in force · {game.pause.years} of {game.pauseYears || PAUSE_YEARS} years</div>}
     </div>
   );
 }
@@ -249,7 +249,7 @@ export function VoteResult({ game, colorOf }) {
       <div className="cx-revealed">{game.vote.result.map((r) => { const p = game.players.find((q) => q.id === r.who); return (
         <div key={r.who} className={`cx-flip ${r.yes ? "k-reinforce" : "k-attack"}`} style={{ "--pc": colorOf[r.who] }}><small><Avatar p={p} size={16} /> {p.country}</small><b>{r.yes ? "👍 Yes" : "👎 No"}</b></div>
       ); })}</div>
-      <p className="cx-verdict">{game.vote.passed ? `Everyone voted yes. The pause is in force: envelopes are opened, nobody's AI grows, and safe tokens come easier. Hold it ${PAUSE_YEARS} years and everyone still standing shares the win.` : "Not everyone voted yes, so there is no pause. The race goes on."}</p>
+      <p className="cx-verdict">{game.vote.passed ? `Everyone voted yes. The pause is in force: envelopes are opened, nobody's AI grows, and safe tokens come easier. Hold it ${game.pauseYears || PAUSE_YEARS} years and everyone still standing shares the win.` : "Not everyone voted yes, so there is no pause. The race goes on."}</p>
     </section>
   );
 }
@@ -409,7 +409,7 @@ function Numbers({ game, entry, colorOf }) {
           </tbody>
         </table>
       </div>
-      <p className="cx-small cx-muted">World AI risk {entry.worldBefore.risk} → {entry.world.risk} · World tension {entry.worldBefore.tension} → {entry.world.tension}{entry.pause ? ` · Pause: ${entry.pause.years} of ${PAUSE_YEARS} years` : ""}</p>
+      <p className="cx-small cx-muted">World AI risk {entry.worldBefore.risk} → {entry.world.risk} · World tension {entry.worldBefore.tension} → {entry.world.tension}{entry.pause ? ` · Pause: ${entry.pause.years} of ${game.pauseYears || PAUSE_YEARS} years` : ""}</p>
     </div>
   );
 }

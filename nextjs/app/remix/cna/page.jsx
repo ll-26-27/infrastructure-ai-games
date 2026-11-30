@@ -27,7 +27,7 @@ const mechanics = [
   ["Voting", "A pause starts only if every country still in the race votes yes."],
   ["Bluffing", "Building in secret looks like an ordinary investment to everyone else, so an inspection is a guess."],
   ["Take That", "Backing a protest at a rival's data-centre site stops their build if they build that year."],
-  ["Cooperative Play", "A pause that holds three years is a win for everyone still standing."],
+  ["Cooperative Play", "A pause that holds three years (two in a four-year game) is a win for everyone still standing."],
   ["Time Track", "Four, six, eight or ten years from 2027; if nobody switches it on, the last year decides."],
   ["Player Elimination", "Any one of four bars at zero and your country is out."],
   ["Multiple Loss Conditions", "World war, AI takeover, a black token at the centre, economic collapse: four ways for everyone to lose."],
@@ -50,7 +50,7 @@ const fromRace = [
   ["The doom track", "Every doom token added to any bag raises the world's AI risk. At 100 the AI takes over and everyone loses."],
   ["The AI as a piece on the board", "Every year the AI rolls and stops in one country (two at risk 40, three at 70), and that country draws an incident."],
   ["The incident deck", "The AI's deal, a model escaping the sandbox, a safety breakthrough, a data centre fire, a scandal, leaked weights, talent poached and grid strain, plus prompt injection from the database."],
-  ["The pause treaty", `The Call for a pause card, a unanimous vote, AI that stops growing while the pause holds, safety that comes cheaper, cards that break it openly, and a shared win after ${PAUSE_YEARS} years.`],
+  ["The pause treaty", `The Call for a pause card, a unanimous vote, AI that stops growing while the pause holds, safety that comes cheaper, cards that break it openly, and a shared win after ${PAUSE_YEARS} years (2 in a four-year game).`],
 ];
 
 export default async function CnaCombined() {

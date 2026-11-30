@@ -175,7 +175,7 @@ export function writeNews(g, entry) {
       if (e.passed) add(12, "Pause", "The world agrees to pause", "Every country still in the race votes yes. The labs go quiet, the inspectors go out, and everyone waits to see who blinks first.", "good");
       else add(8, "Pause", "The pause vote fails", `${e.no.map((id) => named(P(id))).join(" and ")} ${e.no.length === 1 ? "votes" : "vote"} no. The race goes on.`, "bad");
     }
-    if (e.type === "holds") add(6, "Pause", `The pause holds: year ${e.years}`, `No new models anywhere. ${e.years === 2 ? "One more year and everyone shares the win." : "Diplomats are cautiously optimistic."}`, "good");
+    if (e.type === "holds") add(6, "Pause", `The pause holds: year ${e.years}`, `No new models anywhere. ${e.years === (g.pauseYears || 3) - 1 ? "One more year and everyone shares the win." : "Diplomats are cautiously optimistic."}`, "good");
     if (e.type === "called") brief.push(`A pause has been called. Next year opens with a vote, and it needs every yes.`);
   }
 

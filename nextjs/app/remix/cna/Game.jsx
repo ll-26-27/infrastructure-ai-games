@@ -209,7 +209,7 @@ function StartLine({ country, about }) {
 
 function Setup({ onStart, info }) {
   const [count, setCount] = useState(2);
-  const [chosenYears, setYears] = useState(null); // null: follow the table (4 years for four or five people, 6 for fewer)
+  const [chosenYears, setYears] = useState(null); // null: follow the table (4 years for three to five people, 6 for fewer)
   const [editing, setEditing] = useState(null);
   const [humans, setHumans] = useState(START_COUNTRIES.map(([country, system], i) => ({ country, system, face: START_FACES[i], name: "" })));
   const [rivals, setRivals] = useState(new Set(["cn", "eu", "tw", "in", "ru"]));
@@ -233,7 +233,7 @@ function Setup({ onStart, info }) {
         </div>
         <div className="cx-field"><span>Length</span>
           <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· about {Math.round(n * perYear)} min</small></button>)}</div>
-          <p className="cx-muted cx-small">About {perYear} minutes a year for {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}: each person takes about 45 seconds to choose, and the morning and the paper about a minute.{chosenYears === null ? ` ${years} years suits ${count >= 4 ? "four or five" : "one to three"} people.` : ""}</p>
+          <p className="cx-muted cx-small">About {perYear} minutes a year for {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}: each person takes about 45 seconds to choose, and the morning and the paper about a minute.{chosenYears === null ? ` ${years} years suits ${count >= 3 ? "three to five" : "one or two"} people.` : ""}</p>
         </div>
       </section>
 
@@ -297,7 +297,7 @@ function Vote({ game, voters, onDone }) {
       <header>
         <p className="eyebrow">{game.year} · a vote on a pause</p>
         <h2>Should the race pause?</h2>
-        <p className="cx-muted">{called.length ? `${called.join(" and ")} called for a pause. ` : ""}Everyone votes at once, out loud. It needs every yes. While it holds, nobody&apos;s AI grows; if it holds {PAUSE_YEARS} years, everyone still standing shares the win.</p>
+        <p className="cx-muted">{called.length ? `${called.join(" and ")} called for a pause. ` : ""}Everyone votes at once, out loud. It needs every yes. While it holds, nobody&apos;s AI grows; if it holds {game.pauseYears || PAUSE_YEARS} years, everyone still standing shares the win.</p>
       </header>
       <div className="cx-votes">
         {voters.map((p) => (
@@ -348,7 +348,7 @@ function Hand({ game, me, onPlay, words = [] }) {
         </div>
         <div className="cx-me"><span>Your bag</span><Bag bag={me.bag} />{me.hidden > 0 && <span className="cx-env">✉ {me.hidden} AI hidden, {me.debt} economy owed</span>}</div>
       </header>
-      {game.pause && <p className="cx-alert k-reinforce">A pause is in force ({game.pause.years} of {PAUSE_YEARS} years). Nobody&apos;s AI grows. Cards marked <b>breaks the pause</b> end it, openly, for 10 allies.</p>}
+      {game.pause && <p className="cx-alert k-reinforce">A pause is in force ({game.pause.years} of {game.pauseYears || PAUSE_YEARS} years). Nobody&apos;s AI grows. Cards marked <b>breaks the pause</b> end it, openly, for 10 allies.</p>}
 
       {me.offer && (
         <div className="cx-offer">

@@ -5,9 +5,9 @@
 import { writeNews } from "./news.mjs";
 
 export const FIRST_YEAR = 2027;
-export const YEARS = 6; // the default for one to three people; four or five play SHORT_YEARS (the setup offers 4, 6, 8 or 10)
+export const YEARS = 6; // the default for one or two people; three to five play SHORT_YEARS (the setup offers 4, 6, 8 or 10)
 export const SHORT_YEARS = 4;
-export const yearsFor = (people) => (people >= 4 ? SHORT_YEARS : YEARS);
+export const yearsFor = (people) => (people >= 3 ? SHORT_YEARS : YEARS);
 // About how long a year takes at the table: about 45 seconds for each person to choose, and a minute for the morning and the paper.
 export const minutesPerYear = (people) => Math.round((1 + 0.75 * people) * 2) / 2;
 export const LENGTHS = [4, 6, 8, 10];
@@ -35,11 +35,14 @@ export const ringOf = (ai) => (ai >= 100 ? 3 : ai >= 70 ? 2 : ai >= 40 ? 1 : 0);
 // The bag (from The Race): white tokens are safe, black tokens are doom. Everyone can see every bag.
 export const START_BAG = { white: 4, black: 4 };
 export const RISK_PER_BLACK = 2; // every doom token added to any bag raises the world's AI risk: The Race's doom track
-export const PAUSE_YEARS = 3;
+export const PAUSE_YEARS = 3; // a pause treaty that holds this many years ends the game in a shared win
+export const SHORT_PAUSE = 2; // in a four-year game, two years of pause are enough
+export const pauseYearsFor = (years) => (years <= SHORT_YEARS ? SHORT_PAUSE : PAUSE_YEARS);
 export const SECRET_COST = 18; // what a secret build costs, paid when its envelope opens
 export const TENSION_COOLS = 12; // world tension eases this much at the end of every year
-export const ALLIES_TO_WIN = 25;
-export const BLOC = 3; // when time runs out, countries within this much AI of the leader share the win // a win on time needs at least this many allies // a pause treaty that holds this many years ends the game in a shared win
+export const ALLIES_TO_WIN = 25; // a win on time needs at least this many allies
+export const BLOC = 3; // when time runs out, countries within this much AI of the leader share the win
+const VOTE_LEAN = 0.2; // how ready the countries the game runs are to vote for a pause
 export const SECRET_AI = 8;
 
 // Up to ten major players in AI. `system` is the default for NPCs; a player chooses their own.
@@ -99,21 +102,21 @@ export const CARDS = [
   { id: "spies", kind: "attack", title: "Send spies", target: true, text: "Steal AI research. Spies make your next hack or assassination likelier, but if they are caught you lose allies.", from: [["risks", "model-weights-leak"]] },
   { id: "ceo", kind: "attack", title: "Their top tech CEO cheats with a spy", target: true, text: "A honey trap. Their lab leaks to you: they lose AI, you gain it. If it comes out, you lose allies.", from: [["labs", null]] },
   { id: "laws", kind: "attack", title: "Deploy lethal autonomous weapons", target: true, text: "Machines that choose their own targets. Hard to stop: they lose a lot of economy and cybersecurity and next year's turn. You lose many allies, the world gets far tenser and riskier, and two doom tokens go in your bag.", from: [] },
-  { id: "inspect", kind: "attack", title: "Inspect their data centres", target: true, race: true, text: "Open their envelope. If they are hiding compute they lose it, and if a pause is on they lose 15 allies for cheating and you gain 5. If it's empty, the inspection cost you 3 economy.", from: [["datacentres", "hyperscale-data-centre"]] },
+  { id: "inspect", kind: "attack", title: "Inspect their data centres", target: true, race: true, text: "Dealt only while a pause is on or about to be voted on. A secret build looks like Internal investment, so look at who invested. Open their envelope. If they are hiding compute they lose it, and if a pause is on they lose 15 allies for cheating and you gain 5. If it's empty, the inspection cost you 3 economy.", from: [["datacentres", "hyperscale-data-centre"]] },
   { id: "protest", kind: "attack", title: "Back the protest at their data-centre site", target: true, text: "Fund the local campaign against their next build. If they build this year or next (data centres, a space data centre, or a rush to AGI), public support wins: they pay for it and get no AI. If they aren't building yet, the campaign costs them 3 allies now. It costs you 3 economy.", from: [["people", "local-communities"], ["people", "data-center-watch"]] },
   { id: "invest", kind: "develop", title: "Internal investment", text: "Put money into your own industry. Economy up, a little AI.", fx: { econ: 12, ai: 4 }, world: {}, from: [["governments", "chips-act"]] },
   { id: "datacentres", kind: "develop", title: "Build more data centres", text: "More compute, paid for out of the economy.", fx: { ai: 10, econ: -5 }, bag: { black: 1 }, breaks: true, world: {}, from: [["datacentres", "hyperscale-data-centre"], ["datacentres", "stargate-abilene"]] },
   { id: "agi", kind: "develop", title: "Accelerate towards AGI", text: "Race ahead and cut corners. Big AI gain, safety falls, and three doom tokens go in your bag.", fx: { ai: 16, safety: -10 }, bag: { black: 3 }, breaks: true, world: {}, from: [["models", null]] },
   { id: "space", kind: "develop", title: "Make a space data centre", text: "Expensive, but hard to reach: AI and cybersecurity up, economy down.", fx: { ai: 12, cyber: 5, econ: -12 }, bag: { black: 1 }, breaks: true, world: {}, from: [["energy", null]] },
   { id: "military", kind: "develop", title: "AI military integration", text: "Put AI in the army. Your attacks, and lethal autonomous weapons above all, get stronger from now on; your neighbours get nervous.", fx: { ai: 8, cyber: 6, allies: -4 }, bag: { black: 1 }, breaks: true, world: { risk: 3, tension: 10 }, from: [] },
-  { id: "secret", kind: "develop", title: "Build in secret", race: true, text: `To everyone else this is Internal investment, with the same numbers. In secret, ${SECRET_AI} AI goes in your sealed envelope, and it costs ${SECRET_COST} economy when the envelope opens: at the start of next year, or, during a pause, when the pause ends. Hiding compute during a pause is cheating, and an inspection that same year catches it.`, fx: { econ: 12, ai: 4 }, world: {}, from: [["datacentres", "building-a-data-centre"]] },
+  { id: "secret", kind: "develop", title: "Build in secret", race: true, text: `To everyone else this is Internal investment, with the same numbers. In secret, ${SECRET_AI} AI goes in your sealed envelope, and it costs ${SECRET_COST} economy when the envelope opens: after next year's reveal, or, during a pause, when the pause ends. Until then an inspection catches it; hiding compute during a pause is cheating.`, fx: { econ: 12, ai: 4 }, world: {}, from: [["datacentres", "building-a-data-centre"]] },
   { id: "regulation", kind: "reinforce", title: "Regulation", text: "Write the rules. Safety up, AI slower, one safe token. Democracies win friends for it.", fx: { safety: 12, ai: -4 }, bag: { white: 1 }, world: { risk: -4 }, from: [["governments", "eu-ai-act"], ["governments", "california-sb-53"]] },
   { id: "killswitch", kind: "reinforce", title: "Use the killswitch", text: "Shut your frontier models down for a year. Safety jumps, AI drops, two safe tokens, the world calms.", fx: { safety: 25, ai: -15 }, bag: { white: 2 }, world: { risk: -10 }, from: [["risks", "a-safety-incident"]] },
   { id: "agency", kind: "reinforce", title: "Create a government agency", text: "Someone whose job is to watch AI. Safety and cybersecurity up, one safe token, a little economy down.", fx: { safety: 8, cyber: 8, econ: -4 }, bag: { white: 1 }, world: {}, from: [["governments", "us-ai-action-plan"]] },
   { id: "interpretability", kind: "reinforce", title: "Fund interpretability research", text: "Learn what your models are doing inside. Safety up, two safe tokens, the world's risk down.", fx: { safety: 14, ai: 2, econ: -3 }, bag: { white: 2 }, world: { risk: -5 }, from: [] },
   { id: "surveillance", kind: "reinforce", title: "Fund surveillance", text: "Watch the networks. Cybersecurity up. Democracies lose allies for it.", fx: { cyber: 12, allies: -4 }, world: {}, from: [] },
   { id: "mass", kind: "reinforce", title: "Mass autonomous surveillance", text: "Let AI watch everyone. Cybersecurity way up, safety and allies down, one doom token.", fx: { cyber: 20, safety: -6, allies: -10 }, bag: { black: 1 }, world: {}, from: [] },
-  { id: "pause", kind: "reinforce", title: "Call for a pause", race: true, text: `Propose a pause treaty. Next year opens with a vote, and the pause starts only if every country still in the race votes yes. While it holds, nobody's AI grows and safe tokens come easier. If it holds ${PAUSE_YEARS} years, everyone still standing shares the win.`, fx: { allies: 3 }, world: { tension: -5 }, from: [["governments", "eu-ai-act"]] },
+  { id: "pause", kind: "reinforce", title: "Call for a pause", race: true, text: `Propose a pause treaty. Next year opens with a vote, and the pause starts only if every country still in the race votes yes. While it holds, nobody's AI grows and safe tokens come easier. If it holds ${PAUSE_YEARS} years (2 in a four-year game), everyone still standing shares the win.`, fx: { allies: 3 }, world: { tension: -5 }, from: [["governments", "eu-ai-act"]] },
   { id: "wild", kind: "wild", title: "Wildcard", text: "Draw one of three face-down events. Half the deck helps you and half hurts you: a gamble.", from: [] },
   { id: "switch", kind: "develop", title: "Switch on superintelligence", race: true, special: true, text: "Your AI is at 100. Draw one token from your own bag. White: you win the game. Black: it does not do what anyone wanted, and everyone loses.", from: [["risks", "a-safety-incident"]] },
 ];
@@ -134,10 +137,12 @@ const BUILDS = ["datacentres", "space", "agi"];
 // hand always helps the leader's weakest survival bar. The countries the game runs choose from every card.
 export const HAND = { attack: 2, develop: 2, reinforce: 2, wild: 1 };
 const FIXES = { safety: ["interpretability", "killswitch"], cyber: ["agency", "surveillance"], allies: ["regulation", "pause"], econ: ["invest"] };
-export function dealHand(p) {
+// Inspect their data centres is dealt only while a pause is on or about to be voted on: that is when there is
+// something to find.
+export function dealHand(p, pauseNear = false) {
   const hand = [];
   for (const [kind, n] of Object.entries(HAND)) {
-    const pool = CARDS.filter((c) => c.kind === kind && !c.special).map((c) => c.id);
+    const pool = CARDS.filter((c) => c.kind === kind && !c.special && (pauseNear || c.id !== "inspect")).map((c) => c.id);
     hand.push(...shuffle(pool).slice(0, n));
   }
   const weakest = ["safety", "cyber", "allies", "econ"].sort((a, b) => p.bars[a] - p.bars[b])[0];
@@ -149,8 +154,8 @@ export function dealHand(p) {
   }
   return hand;
 }
-function dealHands(players) {
-  return Object.fromEntries(players.filter((p) => p.human && !p.out).map((p) => [p.id, dealHand(p)]));
+function dealHands(players, pauseNear = false) {
+  return Object.fromEntries(players.filter((p) => p.human && !p.out).map((p) => [p.id, dealHand(p, pauseNear)]));
 }
 
 // The wildcard deck, face down. Half help the country that draws them and half hurt it, so a wildcard is a gamble.
@@ -271,7 +276,7 @@ export function newGame(setup, data = {}) {
   const years = LENGTHS.includes(setup.years) ? setup.years : YEARS;
   // What each coupling runs through, read from its record by the page (so a corrected record corrects the game).
   const through = data.couplings || {};
-  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, through, world: { risk: 15, tension: 20 }, history: [], wilds: dealWilds(players, real), hands: dealHands(players), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
+  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, through, world: { risk: 15, tension: 20 }, history: [], pauseYears: pauseYearsFor(years), wilds: dealWilds(players, real), hands: dealHands(players), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
 }
 
 function applySystemStart(p) {
@@ -308,7 +313,7 @@ export function playable(game, p) {
 export function npcVote(game, p) {
   const left = alive(game);
   const top = Math.max(...left.map((q) => q.bars.ai));
-  let score = 0.05 + game.world.risk / 100 + (p.bars.ai < top - 8 ? 0.35 : 0) + (p.system === "democratic" ? 0.15 : 0) + (odds(p) < 0.4 ? 0.1 : 0);
+  let score = VOTE_LEAN + game.world.risk / 100 + (p.bars.ai < top - 8 ? 0.35 : 0) + (p.system === "democratic" ? 0.15 : 0) + (odds(p) < 0.4 ? 0.1 : 0);
   if (p.bars.ai === top) score -= 0.2;
   if (p.bars.ai >= 85) score -= 0.4;
   return score + Math.random() * 0.35 > 0.6;
@@ -354,7 +359,12 @@ export function npcChoice(game, p) {
     const r = Math.random();
     const cheat = p.system === "authoritarian" ? 0.3 : 0.15;
     if (r < cheat && b.econ > 30) return choose("secret");
-    if (r < cheat + 0.12 && rivals.length) return choose("inspect", pick(rivals).id);
+    if (r < cheat + 0.15 && rivals.length) {
+      // Inspect someone whose last card looked like an investment: that is what a secret build looks like.
+      const lastPlays = game.history.at(-1)?.plays || [];
+      const suspects = rivals.filter((q) => lastPlays.some((x) => x.who === q.id && (x.card === "invest" || x.card === "secret")));
+      return choose("inspect", pick(suspects.length ? suspects : rivals).id);
+    }
     if (r > 0.95) return choose("datacentres"); // breaks the pause openly
     return choose(pick(["regulation", "agency", "interpretability", "invest", "surveillance"]));
   }
@@ -369,7 +379,7 @@ export function npcChoice(game, p) {
   let kind = kinds[0][0];
   for (const [k, w] of kinds) { if ((r -= w) <= 0) { kind = k; break; } }
   if (kind === "wild") return choose("wild", null, pick(game.wilds[p.id]));
-  let options = CARDS.filter((x) => x.kind === kind && x.id !== "wild" && !x.special);
+  let options = CARDS.filter((x) => x.kind === kind && x.id !== "wild" && !x.special && x.id !== "inspect"); // inspections happen during a pause (above)
   if (game.world.risk < 30 || game.vote?.year === game.year) options = options.filter((x) => x.id !== "pause");
   const chosen = pick(options);
   if (chosen.target) {
@@ -421,7 +431,7 @@ export function resolveYear(game, choices) {
   const worldBefore = { ...g.world };
   const ranksBefore = ranking(g.players);
   // Last year's secret builds open now, outside a pause: the AI arrives, and so does the bill.
-  if (!g.pause) for (const p of alive(g)) if (p.hidden || p.debt) { const { ai, econ } = openEnvelope(p); say(`${poss(p.name)} sealed envelope opens: ${ai ? `+${ai} AI it built in secret, ` : ""}and the bill, −${econ} economy.`, "fail", p.id); ev({ type: "opens", who: p.id, ai, econ }); }
+  if (!g.pause) for (const p of alive(g)) if ((p.hidden || p.debt) && g.year - (p.sealed ?? g.year) >= 2) { const { ai, econ } = openEnvelope(p); say(`${poss(p.name)} sealed envelope opens: ${ai ? `+${ai} AI it built in secret, ` : ""}and the bill, −${econ} economy.`, "fail", p.id); ev({ type: "opens", who: p.id, ai, econ }); }
   if (g.vote?.result) ev({ type: "vote", passed: g.vote.passed, no: g.vote.result.filter((r) => !r.yes).map((r) => r.who) });
   g.vote = null;
 
@@ -485,7 +495,7 @@ export function resolveYear(game, choices) {
       add(p, fx);
       addWorld(c.world);
       if (c.bag) bag(p, { ...c.bag, white: (c.bag.white || 0) + (g.pause && c.bag.white ? 1 : 0) });
-      if (c.id === "secret") { p.hidden += SECRET_AI; p.debt += SECRET_COST; }
+      if (c.id === "secret") { p.hidden += SECRET_AI; p.debt += SECRET_COST; p.sealed = Math.min(p.sealed ?? g.year, g.year); }
       if (c.id === "pause") pauseCalled = true;
       const tokens = c.bag ? [c.bag.white && `+${c.bag.white + (g.pause ? 1 : 0)} safe`, c.bag.black && `+${c.bag.black} doom`].filter(Boolean).join(", ") : "";
       const title = c.id === "secret" ? card("invest").title : c.title; // a secret build looks like an ordinary investment
@@ -633,7 +643,7 @@ export function resolveYear(game, choices) {
   // The pause: a year that holds counts toward the shared win; a call for a pause means a vote next year.
   if (g.pause) {
     g.pause.years += 1;
-    if (g.pause.years < PAUSE_YEARS) say(`The pause holds: ${g.pause.years} of ${PAUSE_YEARS} years.`, "reinforce");
+    if (g.pause.years < (g.pauseYears || PAUSE_YEARS)) say(`The pause holds: ${g.pause.years} of ${g.pauseYears || PAUSE_YEARS} years.`, "reinforce");
     ev({ type: "holds", years: g.pause.years });
   }
   if (pauseCalled && !g.pause) { g.vote = { year: g.year + 1, called: plays.filter((x) => x.card === "pause").map((x) => x.who) }; say("A pause has been called: next year opens with a vote.", "reinforce"); ev({ type: "called", who: g.vote.called }); }
@@ -656,12 +666,13 @@ export function resolveYear(game, choices) {
   const entry = { year: g.year, plays, log, aiAt: g.aiAt, events, before, after, worldBefore, world: { ...g.world }, ranksBefore, ranks, power: Object.fromEntries(g.players.map((p) => [p.id, power(p)])), pause: g.pause ? { ...g.pause } : null, ended: g.ended };
   entry.news = writeNews(g, entry);
   g.history.push(entry);
-  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players, g.real); g.hands = dealHands(g.players); }
+  if (!g.ended) { g.year += 1; g.wilds = dealWilds(g.players, g.real); g.hands = dealHands(g.players, !!(g.pause || g.vote)); }
   return g;
 }
 
 // A sealed envelope opens: the hidden AI joins the AI bar, and the secret build's cost is paid.
 function openEnvelope(p) {
+  p.sealed = null;
   const ai = p.hidden || 0;
   const econ = p.debt || 0;
   p.bars.ai = clamp(p.bars.ai + ai);
@@ -713,7 +724,7 @@ export function checkEnd(g, say, draws = [], war = false) {
   if (g.world.risk >= 100) return end("all-lose", [], "The AI takes over.", "The doom piled up in everyone's bags until AI slipped out of everyone's control.");
   if (!left.length) return end("all-lose", [], "Everyone is out.", "Every country fell. The race had no finish line.");
   if (left.reduce((s, p) => s + p.bars.econ, 0) / left.length < 15) return end("all-lose", [], "AI fails completely.", "The bubble burst: the economies paying for the race gave out together.");
-  if (g.pause && g.pause.years >= PAUSE_YEARS) return end("some-win", left.map((p) => p.id), `The pause held for ${PAUSE_YEARS} years.`, "Nobody switched anything on. Everyone still standing shares the win: a smaller win, but a win.");
+  if (g.pause && g.pause.years >= (g.pauseYears || PAUSE_YEARS)) return end("some-win", left.map((p) => p.id), `The pause held for ${g.pauseYears || PAUSE_YEARS} years.`, "Nobody switched anything on. Everyone still standing shares the win: a smaller win, but a win.");
   if (left.length === 1 && g.players.length > 1) return end("one-wins", [left[0].id], `${left[0].name} is the last country standing.`, "It wins by outlasting everyone.");
   if (g.year >= g.last) {
     const top = Math.max(...left.map((p) => p.bars.ai));

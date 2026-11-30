@@ -19,5 +19,5 @@ export function Meter({ label, value, tone, marks }) {
 
 // A numbered list of steps, used on the screens between parts.
 export function Steps({ items }) {
-  return <ol className="bd-steps">{items.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}</ol>;
+  return <ol className="bd-steps">{items.map(([title, text], i) => <li key={i}><strong>{title}</strong> {text}</li>)}</ol>;
 }

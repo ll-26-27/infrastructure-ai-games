@@ -4,19 +4,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../components/Chrome.jsx";
 import Markdown from "../../../components/Markdown.jsx";
-import { remixes } from "../../remixes.mjs";
+import { plans as remixes } from "../../remixes.mjs";
 
-// Each combined game's plan is the PLAN.md beside its game, in app/remix/<name>/. The pages are made when the site is
-// built, so the plans don't need to be on the server afterwards.
+// Each game's plan is the PLAN.md beside the game, in its folder inside app/. The pages are made when the site is
+// built, so the plans don't need to be on the server afterwards. A game with no PLAN.md has no plan page.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   return remixes.map(({ name }) => ({ name }));
 }
 
-async function readPlan(name) {
+async function readPlan(dir) {
   try {
-    return await readFile(path.join(/* turbopackIgnore: true */ process.cwd(), "app", "remix", name, "PLAN.md"), "utf8");
+    return await readFile(path.join(/* turbopackIgnore: true */ process.cwd(), "app", ...dir.split("/"), "PLAN.md"), "utf8");
   } catch {
     return null;
   }
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
 export default async function PlanPage({ params }) {
   const { name } = await params;
   const remix = remixes.find((item) => item.name === name);
-  const content = remix && (await readPlan(name));
+  const content = remix && (await readPlan(remix.dir));
   if (!content) notFound();
   return (
     <>
@@ -43,9 +43,9 @@ export default async function PlanPage({ params }) {
           <span>/</span><span>{remix.title}: the plan</span>
         </nav>
         <header className="article-heading">
-          <p className="eyebrow">A tentative plan</p>
+          <p className="eyebrow">The plan</p>
           <h1>{remix.title}</h1>
-          <p className="lede">How this combined game could fold the other groups' ideas into its core. It is a plan, not the finished game, and it will change as the groups' games change.</p>
+          <p className="lede">What this game is built around, and what it takes from the other groups' games.</p>
         </header>
         <article className="prose">
           <Markdown doc={{ content }} />

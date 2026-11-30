@@ -1,8 +1,14 @@
-// The combined games: each keeps one group's game at its core and brings in ideas from the other two. Its tentative
-// plan is the PLAN.md in app/remix/<name>/, shown at /student-games/plans/<name>. Set `ready: true` once the game
-// itself is here.
+// The games built from the groups' games. Each combined game keeps one group's game at its core and brings in ideas
+// from the other two. `all` is the one game that pulls all three together. A game's plan is the PLAN.md in its
+// folder (`dir`, inside app/), shown at /student-games/plans/<name>.
 export const remixes = [
-  { name: "cna", href: "/remix/cna", title: "CNA game, combined", copy: "The CNA game at the core, with ideas from The Race: a bag of safe and doom tokens, the choice to switch it on, the three rings and the pause treaty. Ideas from Break the datacentre come in once that game is here.", ready: true },
-  { name: "bmfafm", href: "/remix/bmfafm", title: "The Race, combined", copy: "The Race at the core, with ideas from the CNA game: world tension, covert operations, political systems, wildcards and a secret treaty vote. Ideas from Break the datacentre come in once that game is here.", ready: true },
-  { name: "break-the-datacentre", href: "/remix/break-the-datacentre", title: "Break the datacentre, combined", copy: "A first version: a data centre and the people trying to break it, with ideas from the CNA game and The Race. It will be rebuilt around the break-the-datacentre game when that game is here.", ready: true },
+  { name: "cna", dir: "remix/cna", href: "/remix/cna", title: "CNA game, combined", copy: "The CNA game at the core: lead a country through the AI race, one secret card a year. With ideas from The Race and Break the data centre, and the changes the group asked for.", ready: true },
+  { name: "bmfafm", dir: "remix/bmfafm", href: "/remix/bmfafm", title: "The Race, combined", copy: "The Race at the core: states and labs race to superintelligence, and a bag decides how it ends. With ideas from the CNA game and Break the data centre, and the changes the group asked for.", ready: true },
+  { name: "break-the-datacentre", dir: "remix/break-the-datacentre", href: "/remix/break-the-datacentre", title: "Break the data centre, combined", copy: "Built from what the group showed the class: stop the data centre being built, and if you can't, go inside. With ideas from the CNA game and The Race.", ready: true },
 ];
+
+export const all = [
+  { name: "normal-accidents", dir: "normal-accidents", href: "/normal-accidents", title: "Normal Accidents", copy: "One game made from all three of yours and from the course itself: keep the system that runs AI going through a month of real accidents.", ready: true },
+];
+
+export const plans = [...remixes, ...all];

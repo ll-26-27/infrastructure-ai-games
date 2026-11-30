@@ -15,7 +15,7 @@ export const sections = [
   { slug: "normal-accidents", title: "Normal Accidents", short: "Normal Accidents", copy: "Keep the system that runs AI going through a month of real accidents, where every failure runs down the couplings to the next.", route: true },
   { slug: "countdown", title: "Your game", short: "Countdown", copy: "The game you design today is being built. It opens Monday, November 30, at 12:45." },
   { slug: "cna-game", title: "CNA game", short: "CNA game", copy: "Our game about AI and infrastructure, piece by piece.", route: true },
-  { slug: "student-games", title: "Student games", short: "Student games", copy: "The three groups' games, and three combined versions, each built around one group's game with ideas from the other two.", route: true },
+  { slug: "student-games", title: "Student games", short: "Student games", copy: "Seven games: yours as you made them, three combined versions, and one game made from all of them.", route: true },
 ];
 
 // The sections that are routes in app/ rather than folders in content/. Listed here, not looked up on disk, because

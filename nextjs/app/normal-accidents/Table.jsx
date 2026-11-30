@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Board, { Status, dateRange, fmtDate } from "./Board.jsx";
 import {
-  ACTIONS_PER_TURN, CENTRAL_CUTS, DEVICE_COST, INSPECT_COST, LOCKDOWN_SPEED, MAX_DEVICES, MAX_SLACK, maxOf,
+  BAG_START, CENTRAL_CUTS, DEVICE_COST, INSPECT_COST, LOCKDOWN_SPEED, MAX_DEVICES, MAX_SLACK, maxOf,
   PROPOSALS, REPAIR_COST, RESTART_COST, SLACK_COST, IMPROVISE_SPEED, TREATY_SPEED,
   BUILD_SUPPORT, CENTRAL_UNPLANNED, HOLDOUT_ACTIONS, SIDEWAYS, TREATY_WHITE,
   askedOf, checkProposal, decideProposal, deviceCount, endRound, finalDraw, has, hitsOf, inspect, installDevice, isSummit,
@@ -13,6 +13,7 @@ import {
 } from "./rules.mjs";
 
 export const CHANNEL = "normal-accidents";
+const SAVED = "normal-accidents-saved"; // the game in progress, kept in this browser so a refresh doesn't lose it
 const SHORT_ROUNDS = 7; // the short game: the latest accidents, about 17 minutes
 
 // Tell the class screen (another window in the same browser) what is on the table.
@@ -38,7 +39,7 @@ export const PIECES = {
   lenses: { title: "Your lenses", from: "your own piles, September 28", text: "Five of the piles the class sorted the course into. Each gives one free move a round. With fewer than five of you, some of you hold two." },
   stance: { title: "Who runs the system", from: "the course: Perrow", text: "Central control cuts failures that travel along couplings, but is caught out by what nobody planned for. Operators who improvise catch the unplanned, but nobody stops the failures that travel. You can't have both." },
   agent: { title: "The agent", from: "the CNA game's secret simultaneous choice", text: "Each round the agent proposes something. Everyone shows thumbs up or down on three, then the operator decides. If it goes wrong, the operator is blamed. Until it is approved, it counts as stopped." },
-  summit: { title: "Summits", from: "The Race", text: `Every third round the table stops for a summit. Everyone signs a pause treaty (the system doesn't grow, ${TREATY_WHITE} white marbles go in the bag, −${TREATY_SPEED} speed), or someone holds out (the race goes on: the system grows, and you get ${HOLDOUT_ACTIONS} extra actions).` },
+  summit: { title: "Summits", from: "The Race", text: `Every third round ends with a summit, before the accidents happen. Everyone signs a pause treaty (the system doesn't grow, ${TREATY_WHITE} white marbles go in the bag, −${TREATY_SPEED} speed), or someone holds out (the race goes on: the system grows, and you get ${HOLDOUT_ACTIONS} extra actions).` },
   devices: { title: "Safety devices", from: "the course: Perrow", text: `A safety device (${DEVICE_COST} actions) absorbs the first hit on its part each round. It is a part too: it puts a black marble in the bag, and it can fail.` },
   inspect: { title: "Inspecting the bag", from: "The Race", text: `A marble comes out of the bag for each accident that touched the system, and a black one is a hit nobody saw coming. Inspecting (${INSPECT_COST} action) turns over the next marble and fixes a black one, but some black marbles are built in: the bag never holds fewer than it started with.` },
   lockdown: { title: "Lockdown", from: "Break the data centre's night shift", text: `From now on an attacker moves sideways along ${SIDEWAYS === 1 ? "a coupling" : `${SIDEWAYS} couplings`} (one more while the security teams are down). Lock down an alert you think is sabotage: it stops an attacker there, for ${LOCKDOWN_SPEED} speed and 1 slow harm each. Lock down an accident and you pay for nothing.` },
@@ -47,7 +48,7 @@ export const PIECES = {
 
 export function Line({ l, label }) {
   if (l.paused) return <p className="na-absorbed">The pause treaty held: the system did not grow this round.</p>;
-  if (l.grew) return <p className="na-growth">The system grew: {label(l.grew.from)} → {label(l.grew.to)}, tightly coupled{l.why === "short" ? ", because it fell short of the speed asked for" : ""}. {l.grew.rel}.</p>;
+  if (l.grew) return <p className="na-growth">The system grew: {label(l.grew.from)} → {label(l.grew.to)}, tightly coupled{l.why === "short" ? ", because it fell short of the speed asked for" : ""}. {l.grew.rel.charAt(0).toUpperCase() + l.grew.rel.slice(1)}.</p>;
   if (l.grewBag) return <p className="na-growth">The system grew more complex: {l.grewBag} more black marbles in the bag{l.why === "short" ? ", because it fell short of the speed asked for" : ""}.</p>;
   if (l.waited) return <p className="na-harm">Users waited: 1 slow harm.</p>;
   if (l.deviceLost) return <p className="na-unexpected">The safety device on {label(l.id)} was never tested, and is gone.</p>;
@@ -56,7 +57,7 @@ export function Line({ l, label }) {
   if (l.oldLayer) return <p className="na-absorbed">{l.via ? "↳ " : ""}The older layer under {label(l.id)} took the hit (Materiality).</p>;
   const how = l.sideways ? `The attacker moved sideways from ${label(l.via)}: ` : l.unexpected ? `Unexpected, through ${label(l.via)}: ` : l.cascade ? `${label(l.via)} failed, so ` : "";
   const cls = l.sideways ? "na-sideways" : l.unexpected ? "na-unexpected" : l.cascade ? "na-cascade" : "";
-  if (l.device) return <p className={cls || "na-absorbed"}>{l.via ? "↳ " : ""}{how}the safety device on {label(l.id)} absorbed the hit.</p>;
+  if (l.device) return <p className={cls || "na-absorbed"}>{l.via ? "↳ " : ""}{how}{how ? "the" : "The"} safety device on {label(l.id)} absorbed the hit.</p>;
   return <p className={cls}>{l.via ? "↳ " : ""}{how}{label(l.id)} {l.down ? "went down" : `took ${l.damage > 1 ? `${l.damage} hits` : "a hit"}`}.</p>;
 }
 
@@ -71,7 +72,7 @@ export function FrontPage({ report, total, lensName, big = false }) {
         {f.blamed && <li><strong>Operator blamed.</strong> The {lensName(f.blamed)} seat approved the proposal that went wrong.</li>}
         {f.down > 0 && <li><strong>{f.down} {f.down === 1 ? "part is" : "parts are"} down.</strong> The system is visible now that it has broken.</li>}
         {f.unexpected > 0 && <li><strong>{f.unexpected} unexpected {f.unexpected === 1 ? "hit" : "hits"}</strong> arrived along couplings nobody was watching.</li>}
-        {f.grew > 0 && <li><strong>The build goes on.</strong> &quot;We are building the future,&quot; says Hensen Juang, chief executive of the chip company.</li>}
+        {f.grew > 0 && <li><strong>{report.treaty ? "The build goes on anyway." : "The build goes on."}</strong> {report.treaty ? "The treaty held, but the system fell short of the speed it was asked for, and grew to make it up. " : ""}&quot;We are building the future,&quot; says Hensen Juang, chief executive of the chip company.</li>}
         {report.treaty && <li><strong>A pause treaty.</strong> At the summit, everyone signed.</li>}
       </ul>
       <p className="na-front-credit">A front page every round, from the CNA game.</p>
@@ -86,7 +87,7 @@ export function AccidentCard({ card, label }) {
       <p className="na-acc-top"><span>{fmtDate(e.date)}</span> <span className={`na-tag ${card.attack ? "is-attack" : ""}`}>{card.attack ? "An attack" : "An accident"}</span></p>
       <h3>{e.title}</h3>
       <p className="na-meta">{e.where}</p>
-      <p className="na-meta">What it exposed: {e.exposedRecords.map((r, i) => <span key={r.id}>{i ? ", " : ""}<Link href={r.href}>{r.title.toLowerCase()}</Link></span>)}.{e.becomes && <> It became <Link href={e.becomes.href}>{e.becomes.title.toLowerCase()}</Link>.</>}</p>
+      <p className="na-meta">What it exposed: {e.exposedRecords.map((r, i) => <span key={r.id}>{i ? ", " : ""}<Link href={r.href}>{r.phrase || r.title}</Link></span>)}.{e.becomes && <> It became <Link href={e.becomes.href}>{e.becomes.phrase || e.becomes.title}</Link>.</>}</p>
       <div className="na-acc-lines">{card.lines.map((l, i) => <Line key={i} l={l} label={label} />)}{card.lines.length === 0 && <p className="na-meta">It touched no part of this system.</p>}</div>
       <p className="na-source"><Link href={e.href}>On the timeline, with its sources</Link></p>
     </li>
@@ -134,7 +135,7 @@ export function Debrief({ game, lensName, big = false, onAgain }) {
 }
 
 // The summit stops the table: every seat answers, sign or hold out. One holdout and the treaty fails, as in The Race.
-function Summit({ game, lensName, onDone }) {
+function Summit({ game, lensName, onDone, onLater }) {
   const [answers, setAnswers] = useState({});
   const seats = game.lenses;
   const all = seats.every((id) => answers[id] !== undefined);
@@ -144,7 +145,11 @@ function Summit({ game, lensName, onDone }) {
       <div className="na-modal-box na-summit-box">
         <p className="eyebrow">Stop the table · a summit, from The Race</p>
         <h2 id="na-summit-title">Do you sign a pause treaty?</h2>
-        <p>The system is due to grow a new tight coupling this round. Sign, and it doesn&apos;t, but the treaty caps it: −{TREATY_SPEED} speed this round. Everyone answers. One holdout, and there is no treaty.</p>
+        <p>The system is due to grow a new tight coupling this round. Everyone answers. One holdout, and there is no treaty.</p>
+        <ul className="na-sides">
+          <li><strong>If everyone signs:</strong> the system doesn&apos;t grow this round, and {TREATY_WHITE} white marbles go in the bag. But the treaty caps it: −{TREATY_SPEED} speed this round.</li>
+          <li><strong>If anyone holds out:</strong> the race goes on. The system grows a new tight coupling and a black marble goes in the bag{has(game, "support") ? `, and public support falls ${BUILD_SUPPORT}` : ""}. You get {HOLDOUT_ACTIONS} extra actions this round.</li>
+        </ul>
         <ul className="na-seats">
           {seats.map((id) => (
             <li key={id}>
@@ -155,7 +160,10 @@ function Summit({ game, lensName, onDone }) {
           ))}
         </ul>
         {all && <p className={signed ? "na-absorbed" : "na-unexpected"}><strong>{signed ? "Everyone signed. The treaty is in force this round." : `No treaty: ${seats.filter((id) => !answers[id]).map(lensName).join(", ")} held out. The system will grow.`}</strong></p>}
-        <button type="button" className="na-button" disabled={!all} onClick={() => onDone(signed)}>{all ? "Back to the round" : "Waiting for every seat"}</button>
+        <div className="na-row">
+          <button type="button" className="na-button" disabled={!all} onClick={() => onDone(signed)}>{all ? "Back to the round" : "Waiting for every seat"}</button>
+          {!all && <button type="button" className="na-button is-quiet" onClick={onLater}>Not yet: back to the board</button>}
+        </div>
       </div>
     </div>
   );
@@ -188,6 +196,9 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   const [seed, setSeed] = useState(1);
   const [rules, setRules] = useState(false);
   const [drawn, setDrawn] = useState(0); // marbles turned over in this round's report
+  const [saved, setSaved] = useState(null); // a game in progress from before a refresh
+  const [confirmNew, setConfirmNew] = useState(false);
+  const [summitOpen, setSummitOpen] = useState(false); // the summit opens when the table is ready to end the round
   const top = useRef(null);
 
   const byId = Object.fromEntries(parts.map((p) => [p.id, p]));
@@ -197,14 +208,30 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   const total = game?.rounds.length || Math.ceil(events.length / 4);
   const report = game?.report && { ...game.report, dates: dateRange(game.report.cards.map((c) => c.event)) };
 
-  useEffect(() => { setSeed(Math.floor(Math.random() * 2 ** 31)); }, []);
+  useEffect(() => {
+    setSeed(Math.floor(Math.random() * 2 ** 31));
+    try { const s = JSON.parse(localStorage.getItem(SAVED) || "null"); if (s?.game && !s.game.over && Array.isArray(s.game.rounds)) setSaved(s); } catch {}
+  }, []);
   useEffect(() => {
     if (!game) { broadcast({ phase: "setup" }); return; }
     broadcast({ phase: game.phase, drawn, game: { ...game, report } });
+    try {
+      if (game.over) localStorage.removeItem(SAVED);
+      else localStorage.setItem(SAVED, JSON.stringify({ game, drawn }));
+    } catch {}
   }, [game, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const carryOn = () => { setGame(saved.game); setDrawn(saved.drawn || 0); setSaved(null); setMode("repair"); setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 50); };
+  const startOver = () => {
+    try { localStorage.removeItem(SAVED); } catch {}
+    setConfirmNew(false); setGame(null); setDrawn(0); setMode("repair"); setRules(false); setSummitOpen(false);
+    setSeed(Math.floor(Math.random() * 2 ** 31));
+  };
 
   const act = (f) => setGame((g) => f(g));
   const start = (short = false) => {
+    setSaved(null);
+    setDrawn(0);
     setGame(newGame(short ? events.slice(-SHORT_ROUNDS * 4) : events, { lenses: lenses.map((l) => l.id), seed }));
     setRules(false);
     setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 50);
@@ -214,6 +241,12 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
     return (
       <>
         {intro}
+        {saved && (
+          <div className="na-quick na-resume">
+            <button type="button" className="na-button na-start" onClick={carryOn}>Carry on the game in progress →</button>
+            <span className="na-meta">Round {saved.game.round + 1} of {saved.game.rounds.length}, in this browser. Starting a new game below replaces it.</span>
+          </div>
+        )}
         <div className="na-quick">
           <button type="button" className="na-button na-start" onClick={() => start(true)}>Start the game</button>
           <button type="button" className="na-button na-start is-quiet" onClick={() => start(false)}>The full game ({Math.ceil(events.length / 4)} rounds)</button>
@@ -246,7 +279,8 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   const speed = speedOf(game);
   const demand = askedOf(game);
   const fresh = planning ? newPieces(game) : [];
-  const summitNow = planning && has(game, "summit") && isSummit(game.round) && !game.vote;
+  const summitDue = planning && has(game, "summit") && isSummit(game.round) && !game.vote;
+  const summitNow = summitDue && summitOpen;
 
   const clickPart = (id) => {
     if (!planning) return;
@@ -277,6 +311,9 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
         <span className="na-bar-buttons">
           <button type="button" className={rules ? "is-on" : ""} onClick={() => setRules((r) => !r)}>{rules ? "Back to the game" : "Rules"}</button>
           <Link href="/normal-accidents/screen" target="_blank">Class screen</Link>
+          {game.over ? null : confirmNew ? (
+            <span className="na-confirm">Start over? This game will be lost. <button type="button" onClick={startOver}>Yes, start over</button> <button type="button" onClick={() => setConfirmNew(false)}>Keep playing</button></span>
+          ) : <button type="button" onClick={() => setConfirmNew(true)}>New game</button>}
         </span>
       </div>
 
@@ -298,7 +335,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
         </div>
 
         <aside className="na-side" aria-label="This round">
-          {game.over && (allDrawn || game.finalToken) && <Debrief game={game} lensName={lensName} onAgain={() => { setGame(null); setDrawn(0); setSeed(Math.floor(Math.random() * 2 ** 31)); }} />}
+          {game.over && (allDrawn || game.finalToken) && <Debrief game={game} lensName={lensName} onAgain={startOver} />}
 
           {planning && fresh.length > 0 && (
             <div className="na-card na-new">
@@ -351,13 +388,13 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                       <p className="na-meta">Thumbs up or down on three, then the operator decides.</p>
                       <div className="na-row">
                         <button type="button" className="na-button" onClick={() => act((g) => decideProposal(g, true))}>Approve</button>
-                        <button type="button" className="na-button is-quiet" disabled={p.checked || game.actions < INSPECT_COST} onClick={() => act((g) => checkProposal(g))}>Check ({INSPECT_COST})</button>
+                        <button type="button" className="na-button is-quiet" disabled={p.checked || (!game.peek && game.actions < INSPECT_COST)} onClick={() => act((g) => checkProposal(g))}>{game.peek ? "Check (free: the next marble is known)" : `Check (${INSPECT_COST})`}</button>
                         <button type="button" className="na-button is-quiet" onClick={() => act((g) => decideProposal(g, false))}>Stop (−1 speed)</button>
                       </div>
                     </>
                   ) : (
                     <div className="na-outcome">
-                      {p.status === "stopped" && <p>Stopped. The system runs a little slower this round.</p>}
+                      {p.status === "stopped" && <p>Stopped. The system runs a little slower this round.{p.returned ? " The black marble you saw goes back in the bag." : ""}</p>}
                       {p.status === "approved" && p.outcome !== "fault" && <p className="na-absorbed">Approved, and it worked: {P.good(target)}</p>}
                       {p.status === "approved" && p.outcome === "fault" && <>
                         <p className="na-unexpected">Approved, and it went wrong. The {lensName(op)} seat takes the blame.</p>
@@ -389,15 +426,20 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                       );
                     })}
                   </ul>
-                  {has(game, "inspect") && <div className="na-row"><button type="button" className="na-button is-quiet" disabled={game.actions < INSPECT_COST || !!game.peek} onClick={() => act((g) => inspect(g))}>Inspect the bag ({INSPECT_COST} action)</button></div>}
+                  {has(game, "inspect") && <div className="na-row"><button type="button" className="na-button is-quiet" disabled={game.actions < INSPECT_COST || game.peek === "clear" || (game.peek === "fault" && game.bag.fault <= BAG_START.fault)} onClick={() => act((g) => inspect(g))}>Inspect the bag ({INSPECT_COST} action)</button></div>}
                   {game.lastInspect && <p className={`na-peek ${game.lastInspect === "clear" ? "clear" : "fault"}`}>{game.lastInspect === "fault" ? "A black marble: a hidden fault, found and taken out." : game.lastInspect === "built-in" ? "A black marble, but one that is built in: it stays, and it is the next one drawn." : "A white marble. It goes back, and it is the next one drawn."}</p>}
                 </div>
               )}
 
               <div className="na-card na-end">
                 {has(game, "speed") && <p className={speed < demand ? "na-warn" : "na-meta"}>Speed {speed}, {demand} asked for.{speed < demand ? " You fall short: the system will grow." : ""}</p>}
-                <p className="na-meta">{game.actions} of {ACTIONS_PER_TURN} actions left.</p>
-                <button type="button" className="na-button" onClick={() => { setDrawn(0); act((g) => endRound(g)); }}>The accidents happen</button>
+                <p className="na-meta">{game.actions} {game.actions === 1 ? "action" : "actions"} left.</p>
+                {summitDue ? (
+                  <>
+                    <p className="na-meta">This round ends with a summit: the table decides on a pause treaty before the accidents happen.</p>
+                    <button type="button" className="na-button" onClick={() => setSummitOpen(true)}>Go to the summit</button>
+                  </>
+                ) : <button type="button" className="na-button" onClick={() => { setDrawn(0); act((g) => endRound(g)); }}>The accidents happen</button>}
               </div>
             </>
           )}
@@ -416,19 +458,30 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
                     <p className="na-meta">{marbles.length} {marbles.length === 1 ? "marble comes" : "marbles come"} out, one for each accident that touched the system.</p>
                     <div className="na-draws">{marbles.map((u, i) => <Marble key={i} token={u.token} shown={i < drawn} />)}</div>
                     <ol className="na-draw-lines">{marbles.slice(0, drawn).map((u, i) => <li key={i}><MarbleEffect u={u} label={label} /></li>)}</ol>
-                    {!allDrawn && <button type="button" className="na-button" onClick={() => setDrawn((d) => d + 1)}>Draw a marble</button>}
                   </>
                 )}
                 {allDrawn && report.growth.map((l, i) => <Line key={i} l={l} label={label} />)}
               </div>
               {allDrawn && <FrontPage report={report} total={total} lensName={lensName} />}
-              {allDrawn && game.phase === "report" && <button type="button" className="na-button" onClick={() => { setMode("repair"); setDrawn(0); act((g) => nextRound(g)); }}>Next round</button>}
+              {(!allDrawn || game.phase === "report") && (
+                <div className="na-card na-end">
+                  {drawn > 0 && !allDrawn && <div className="na-meta">Marble {drawn} of {marbles.length}: <MarbleEffect u={marbles[drawn - 1]} label={label} /></div>}
+                  {!allDrawn ? (
+                    <button type="button" className="na-button" onClick={() => setDrawn((d) => d + 1)}>Draw a marble ({marbles.length - drawn} to come)</button>
+                  ) : (
+                    <>
+                      <p className="na-meta">The front page is up{report.growth.some((l) => l.grew || l.grewBag) ? ", and the system grew" : ""}. Read it, then:</p>
+                      <button type="button" className="na-button" onClick={() => { setMode("repair"); setDrawn(0); act((g) => nextRound(g)); }}>Next round</button>
+                    </>
+                  )}
+                </div>
+              )}
             </>
           )}
         </aside>
       </div>
 
-      {summitNow && !rules && <Summit key={game.round} game={game} lensName={lensName} onDone={(signed) => act((g) => vote(g, signed))} />}
+      {summitNow && !rules && <Summit key={game.round} game={game} lensName={lensName} onDone={(signed) => { setSummitOpen(false); act((g) => vote(g, signed)); }} onLater={() => setSummitOpen(false)} />}
       {game.phase === "final" && allDrawn && !rules && <LastDraw game={game} onDraw={() => act((g) => finalDraw(g))} />}
     </section>
   );

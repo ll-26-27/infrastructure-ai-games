@@ -369,10 +369,12 @@ export function useLens(game, lens, { part = null, coupling = null } = {}) {
 // The human in the loop. Check costs an action and shows the next token in the bag, which is the one an approval
 // will draw. Approve applies the proposal, and if the token is a fault, its risk as well, and the blame lands on the
 // operator. Stop costs 1 speed this round.
+// If the next marble is already known (someone inspected the bag), checking costs nothing.
 export function checkProposal(game) {
-  if (!canAct(game) || game.proposal?.status !== "open" || game.proposal.checked || game.actions < INSPECT_COST) return game;
+  const known = !!game.peek;
+  if (!canAct(game) || game.proposal?.status !== "open" || game.proposal.checked || (!known && game.actions < INSPECT_COST)) return game;
   const g = clone(game);
-  g.actions -= INSPECT_COST;
+  if (!known) g.actions -= INSPECT_COST;
   g.proposal.seen = lookAhead(g);
   g.proposal.checked = true;
   return g;
@@ -382,7 +384,8 @@ export function decideProposal(game, approve) {
   if (!canAct(game) || game.proposal?.status !== "open") return game;
   const g = clone(game);
   const p = g.proposal;
-  if (!approve) { p.status = "stopped"; g.stats.stopped += 1; return g; }
+  // Stopping a proposal you checked and saw was black: the agent never drew it, so the marble goes back in the bag.
+  if (!approve) { p.status = "stopped"; g.stats.stopped += 1; if (p.checked && g.peek === "fault") { g.peek = null; p.returned = true; } return g; }
   p.status = "approved";
   g.stats.approved += 1;
   const token = draw(g);
@@ -611,7 +614,7 @@ export function frontPage(g, r) {
     blamed: went ? r.operator : null,
     down: downNow,
     unexpected: r.unexpected.filter((u) => u.token === "fault" && !u.caught && !u.absorbed && !u.nothing).length,
-    grew: r.growth.length,
+    grew: r.growth.filter((l) => l.grew || l.grewBag).length, // a held treaty is in `growth` too, but nothing was built
   };
 }
 

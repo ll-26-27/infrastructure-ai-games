@@ -43,17 +43,28 @@ export async function loadGameData() {
     return { ...p, label: LABELS[p.id], title: r.title, description: r.description, href: worldHref(p.id) };
   });
 
-  // A few events have no place in the database: name the organisation they exposed, if any, or say so.
+  // A few events have no place in the database: name the organisation they exposed, or the one their title names
+  // ("Chase's online banking fails"), so the alert says who, without giving away what happened.
   const placeOf = (e) => {
     const org = (e.exposed || []).map((id) => records.get(id)).find((r) => r && ["labs", "governments", "compute", "datacentres"].includes(r.category) && !PARTS.some((p) => p.id === r.id));
-    return org ? org.title : "Place not recorded";
+    if (org) return org.title;
+    const owner = e.title.match(/^(.+?)['’]s\s/)?.[1];
+    return owner || "Somewhere in the system";
+  };
+  // A record's title as it reads inside a sentence: "the electricity grid", "users", but "Microsoft", "Data Center Alley".
+  const inSentence = (r) => {
+    const t = r.title;
+    const [first, ...rest] = t.split(" ");
+    const proper = ["labs", "governments"].includes(r.category) || rest.some((w) => /^[A-Z]/.test(w) && !/^\(/.test(w));
+    if (["A", "An", "The"].includes(first)) return first.toLowerCase() + t.slice(first.length);
+    return proper ? t : t.charAt(0).toLowerCase() + t.slice(1);
   };
   const events = [...shelves.world.events]
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
     .map((e) => ({
       id: e.id, date: e.date, title: e.title, where: e.where || placeOf(e), kind: e.kind, trigger: e.trigger, exposed: e.exposed || [],
-      exposedRecords: (e.exposed || []).filter((id) => records.has(id)).map((id) => ({ id, title: records.get(id).title, href: worldHref(id) })),
-      becomes: e.becomes && records.has(e.becomes) ? { id: e.becomes, title: records.get(e.becomes).title, href: worldHref(e.becomes) } : null,
+      exposedRecords: (e.exposed || []).filter((id) => records.has(id)).map((id) => ({ id, title: records.get(id).title, phrase: inSentence(records.get(id)), href: worldHref(id) })),
+      becomes: e.becomes && records.has(e.becomes) ? { id: e.becomes, title: records.get(e.becomes).title, phrase: inSentence(records.get(e.becomes)), href: worldHref(e.becomes) } : null,
       sources: e.sources || [],
       href: `/timeline?show=accidents#${e.id}`,
     }));

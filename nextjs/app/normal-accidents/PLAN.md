@@ -6,17 +6,19 @@ The argument is Charles Perrow's, from *Normal Accidents* (read on November 16):
 
 ## How it goes
 
-Each round, four alerts come in: where, when, and which parts each touches. You spend six actions, then the accidents happen, marbles come out of the bag, and a front page tells the round. The game teaches itself a piece at a time:
+Each round, four alerts come in: where, when, and which parts each touches. You spend five actions, then the accidents happen, marbles come out of the bag, and a front page tells the round. The game teaches itself a piece at a time:
 
 - **Round 1:** repair. The system is already worn (each part has 4 points; the users, who are many people, have 6), and a part knocked to its last point passes a hit along a coupling.
 - **Round 2:** slack (it stops failures travelling, but costs speed), speed, and your lenses.
-- **Round 3:** who runs the system, the agent's proposals, the first summit, and (in the 7-round game) the build and public support.
+- **Round 3:** who runs the system, the agent's proposals, the first summit (it comes at the end of the round, once you have read the round), and (in the 7-round game) the build and public support.
 - **Round 4:** safety devices (they can fail) and inspecting the bag.
 - **Round 5:** attackers start to move sideways, so you can lock down the alerts you think are sabotage. In the full game, public support starts to count here.
 
-The choices that matter: **central control** cuts failures travelling along couplings but is caught out by what nobody planned for, while **improvising** catches the unplanned but stops nothing that travels, and is slow. **The agent** proposes something each round; everyone shows thumbs up or down, the operator decides, and if it goes wrong the operator is blamed. **Lockdown** stops an attacker, but costs speed and keeps users waiting, attack or not.
+The choices that matter: **central control** cuts failures travelling along couplings but is caught out by what nobody planned for, while **improvising** catches the unplanned but stops nothing that travels, and is slow. **The agent** proposes something each round; everyone shows thumbs up or down, the operator decides, and if it goes wrong the operator is blamed. You can check first: it shows the next marble, the one an approval would draw, and if you then stop the proposal, a black marble you saw goes back in the bag. **The summit** asks every seat: sign, and the system doesn't grow and two white marbles go in the bag, for 2 speed; hold out, and the system grows, and the table gets two extra actions that round. **Lockdown** stops an attacker, but costs speed and keeps users waiting, attack or not.
 
 You lose if the users go down, if four parts are down at once, or if public support runs out. Reach today and draw one last marble: white, you win.
+
+The game is kept in the browser as you play, so a refresh doesn't lose it: the page offers to carry on. "New game" at the top asks before it starts over.
 
 ## Your three games, inside it
 

@@ -262,3 +262,30 @@
   .rx-screenview .rx-card h3 { font-size: 26px; }
   .rx-screenview .rx-card p { font-size: 20px; }
 }
+
+/* The class screen's standings: one row a player, beside the board. On a narrower screen the cards below do the job. */
+.rx-standings { display: none; }
+@media (min-width: 1600px) {
+  .rx-screenview .rx-screens { display: none; }
+  .rx-standings { display: table; width: 100%; border-collapse: collapse; color: var(--ink-brown); font-size: 20px; font-variant-numeric: tabular-nums; }
+  .rx-standings th { font: 700 14px/1.2 var(--font-sans, system-ui), sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #8a3b1c; text-align: right; padding: 0 0 6px 10px; }
+  .rx-standings th:first-child, .rx-standings td:first-child { text-align: left; padding-left: 0; }
+  .rx-standings td { text-align: right; padding: 5px 0 5px 10px; border-top: 1px solid #d8c49a; vertical-align: top; }
+  .rx-standings td:first-child b { color: var(--pc); }
+  .rx-standings td small { display: block; font-size: 16px; font-style: italic; color: #5c4630; padding-left: 20px; }
+  .rx-standings .rx-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--pc); margin-right: 8px; }
+  .rx-standings tr.rx-on td { background: #f6e2a8; }
+}
+@media (min-width: 1600px) {
+  .rx-standings th:not(:first-child), .rx-standings td:not(:first-child) { width: 1%; white-space: nowrap; }
+  .rx-standings td small { padding-left: 0; }
+}
+/* On the projector the standings sit under a smaller board, so the side column keeps the incident and the tracks. */
+@media (min-width: 1600px) {
+  .rx-screenview .rx-boardwrap .rx-board { max-height: calc(100vh - 400px); }
+  .rx-screenview .rx-standings { margin-top: 14px; background: #f6e9c6; border-radius: 10px; padding: 8px 14px; border-collapse: separate; border-spacing: 0; box-shadow: 0 3px 0 var(--wood-dark); }
+  .rx-screenview .rx-standings td { padding-top: 4px; padding-bottom: 4px; }
+  .rx-screenview .rx-standings td:first-child { padding-left: 4px; }
+  .rx-screenview .rx-standings th:first-child { padding-left: 4px; }
+  .rx-screenview .rx-standings td small { display: inline; padding-left: 10px; }
+}

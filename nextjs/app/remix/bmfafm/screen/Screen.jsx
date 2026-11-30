@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { GOALS, TAKEOVER, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE, longDate, possessive, capFirst, theName } from "../data.mjs";
-import { cardOf, rulesOf } from "../engine.mjs";
+import { cardOf, rulesOf, where, odds, ownedKeys, finishedKeys } from "../engine.mjs";
 import { Board, CHANNEL, Debrief, DoomTrail, HEADS, Paper, PlayerScreen, Track } from "../Table.jsx";
 
 // The class screen follows the game on the players' laptop, in another window of the same browser. It shows only what
@@ -49,7 +49,7 @@ export default function Screen() {
   return (
     <div className="rx rx-screenview">
       <div className="rx-top">
-        <div className="rx-boardwrap"><Board g={g} /></div>
+        <div className="rx-boardwrap"><Board g={g} /><Standings g={g} /></div>
         <div className="rx-side">
           <p className="rx-label">Class screen · the game is played on the laptop, at /remix/bmfafm</p>
           <p className="rx-now"><b>Now:</b> {now}</p>
@@ -76,5 +76,26 @@ export default function Screen() {
       <Paper paper={g.paper} />
       <div className="rx-screens">{g.seats.map((x, p) => <PlayerScreen key={x.key} g={g} p={p} />)}</div>
     </div>
+  );
+}
+
+// Who has what, one row a player, big enough for the room: on a wide projector it stands in for the player cards.
+function Standings({ g }) {
+  return (
+    <table className="rx-standings">
+      <thead><tr><th>Player</th><th>Compute</th><th>Capital</th><th>Data centres</th><th>Bag safe</th></tr></thead>
+      <tbody>
+        {g.seats.map((s, p) => {
+          const pl = g.players[p], done = finishedKeys(g, p).length, all = ownedKeys(g, p).length;
+          const on = g.turn === p && !g.ended && g.phase !== "brief";
+          return (
+            <tr key={s.key} className={on ? "rx-on" : undefined} style={{ "--pc": s.color }}>
+              <td><span className="rx-dot" /><b>{s.name}</b><small>{where(g, p)}</small></td>
+              <td>{pl.compute}</td><td>{pl.capital}</td><td>{done}{all > done ? `+${all - done}` : ""}</td><td>{Math.round(100 * odds(pl))}%</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

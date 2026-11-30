@@ -348,7 +348,8 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
           {!game.over && !game.called && ["plan", "report"].includes(game.phase) && game.round + 1 < game.rounds.length && (confirmCall ? (
             <span className="na-confirm">{game.phase === "plan" ? "Make this round the last? Play it out, then draw the last marble." : "End here? The last marble is drawn now."} <button type="button" onClick={() => { setConfirmCall(false); act((g) => callTime(g)); }}>Yes, last round</button> <button type="button" onClick={() => setConfirmCall(false)}>Keep going</button></span>
           ) : <button type="button" onClick={() => setConfirmCall(true)} title="Out of time? Make this round the last one.">Last round</button>)}
-          {game.over ? null : confirmNew ? (
+          {/* At the end the debrief is long, and its Play again is at the bottom: the bar has one too. */}
+          {game.over ? (ended ? <button type="button" onClick={startOver}>Play again</button> : null) : confirmNew ? (
             <span className="na-confirm">Start over? This game will be lost. <button type="button" onClick={startOver}>Yes, start over</button> <button type="button" onClick={() => setConfirmNew(false)}>Keep playing</button></span>
           ) : <button type="button" onClick={() => setConfirmNew(true)}>New game</button>}
         </span>

@@ -56,7 +56,7 @@ export function CourseNote({ note, style }) {
   return (
     <aside className="cx-course" style={style}>
       <p className="cx-kicker">From the course{note.reading?.week || note.week ? ` · week of ${note.reading?.week || note.week}` : ""}</p>
-      <p>{note.why} <a href={note.href} target="_blank" rel="noreferrer"><b>{note.title}</b></a>: {note.description}{note.reading && <> From <a href={note.reading.href} target="_blank" rel="noreferrer">{note.reading.title}</a>.</>}</p>
+      <p>{note.why} <a href={note.href} target="_blank" rel="noreferrer"><b>{note.title}</b></a>. {note.description ? note.description.charAt(0).toUpperCase() + note.description.slice(1) : ""}{note.reading && <> From <a href={note.reading.href} target="_blank" rel="noreferrer">{note.reading.title}</a>.</>}</p>
     </aside>
   );
 }

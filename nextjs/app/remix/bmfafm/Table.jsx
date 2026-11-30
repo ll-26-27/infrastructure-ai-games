@@ -658,6 +658,19 @@ export default function Table({ world }) {
     if (wasBrief.current && g && g.phase !== "brief") setTimeout(() => document.querySelector(".rx-rulesbar")?.scrollIntoView({ block: "start" }), 60);
     wasBrief.current = g?.phase === "brief";
   }, [g?.phase]);
+  // When a press makes its own button disappear (Roll, OK, a brief, a vote), the keyboard would be left on the page, past
+  // the panel's new buttons. Put it on the panel's first button instead, without scrolling.
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) { moved.current = true; return; }
+    if (!g || g.ended) return;
+    const t = setTimeout(() => {
+      const a = document.activeElement;
+      if (a && a !== document.body && document.contains(a)) return;
+      document.querySelector(".rx-controls button:not([disabled])")?.focus({ preventScroll: true });
+    }, 90);
+    return () => clearTimeout(t);
+  }, [g?.phase, g?.turn, g?.queue?.length, g?.vote?.i, g?.vote?.done, g?.brief?.i, g?.brief?.covered, !!g?.campaign]);
   // A game saved in this browser: show its card at the top, whatever scroll the browser restored.
   useEffect(() => { if (saved) window.scrollTo({ top: 0 }); }, [saved]);
   const startNew = () => { setConfirmNew(false); setSaved(null); setG(null); save(null); window.scrollTo({ top: 0 }); };

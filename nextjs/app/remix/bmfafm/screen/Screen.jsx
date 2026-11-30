@@ -119,7 +119,7 @@ function Standings({ g }) {
           return (
             <tr key={s.key} className={on ? "rx-on" : undefined} style={{ "--pc": s.color }}>
               <td><span className="rx-dot" /><b>{s.name}</b><small>{where(g, p)}</small></td>
-              <td>{pl.compute}</td><td>{pl.capital}</td><td>{done}{all > done ? `+${all - done}` : ""}</td><td>{Math.round(100 * odds(pl))}%</td>
+              <td>{pl.compute}</td><td>{pl.capital}</td><td>{done}{all > done && <small> ({all - done} building)</small>}</td><td>{Math.round(100 * odds(pl))}%</td>
             </tr>
           );
         })}

@@ -59,6 +59,13 @@ export default function Screen({ parts, lenses, links = {} }) {
   const evs = roundEvents(game);
   const p = game.proposal;
   const P = p && PROPOSALS[p.kind];
+  const proposalCard = p && (
+    <div className="na-card na-loop">
+      <p className="eyebrow">The agent proposes · operator: {lensName(operatorOf(game))}</p>
+      <p>{P.say(p.target ? label(p.target) : "")}</p>
+      <p className="na-meta">{p.status === "open" ? "Thumbs up or down, on three." : p.status === "stopped" ? "Stopped." : p.outcome === "fault" ? "Approved, and it went wrong." : "Approved, and it worked."}</p>
+    </div>
+  );
 
   if (game.over && (allDrawn || game.finalToken)) {
     return (
@@ -89,19 +96,15 @@ export default function Screen({ parts, lenses, links = {} }) {
           {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">{game.called ? `Time called in round ${game.called.round + 1} of ${game.called.of}` : "Today"} · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
           {game.phase === "plan" && (
             <>
-              {/* The room reads the proposal and the alerts first; the new pieces are explained on the laptop. */}
-              {p && (
-                <div className="na-card na-loop">
-                  <p className="eyebrow">The agent proposes · operator: {lensName(operatorOf(game))}</p>
-                  <p>{P.say(p.target ? label(p.target) : "")}</p>
-                  <p className="na-meta">{p.status === "open" ? "Thumbs up or down, on three." : p.status === "stopped" ? "Stopped." : p.outcome === "fault" ? "Approved, and it went wrong." : "Approved, and it worked."}</p>
-                </div>
-              )}
+              {/* The room reads what it is deciding first: an open proposal, else the summit; then the alerts. The new pieces are explained on the laptop. */}
+              {p?.status === "open" && proposalCard}
+              {has(game, "summit") && isSummit(game.round) && p?.status !== "open" && <div className="na-card na-summit"><p className="eyebrow">A summit, from The Race</p><h2>Sign a pause treaty, or the system grows</h2><p>{game.vote === "signed" ? "Everyone signed." : game.vote === "failed" ? "Someone held out. No treaty." : "At the end of this round, every seat answers: sign, and the system doesn't grow; one holdout, and it does."}</p></div>}
               <div className="na-card">
                 <h2>Something is wrong</h2>
                 <ol className="na-alerts">{evs.map((e) => <li key={e.id}><strong>{e.where}</strong>{game.locked?.[e.id] ? <span className="na-tag is-attack"> locked down</span> : null}<br /><span className="na-meta">{hitsOf(e).map(label).join(", ") || "no part"}</span></li>)}</ol>
               </div>
-              {has(game, "summit") && isSummit(game.round) && <div className="na-card na-summit"><p className="eyebrow">A summit, from The Race</p><h2>Sign a pause treaty, or the system grows</h2><p>{game.vote === "signed" ? "Everyone signed." : game.vote === "failed" ? "Someone held out. No treaty." : "At the end of this round, every seat answers: sign, and the system doesn't grow; one holdout, and it does."}</p></div>}
+              {has(game, "summit") && isSummit(game.round) && p?.status === "open" && <div className="na-card na-summit"><p className="eyebrow">A summit, from The Race</p><h2>Sign a pause treaty, or the system grows</h2><p>{game.vote === "signed" ? "Everyone signed." : game.vote === "failed" ? "Someone held out. No treaty." : "At the end of this round, every seat answers: sign, and the system doesn't grow; one holdout, and it does."}</p></div>}
+              {p && p.status !== "open" && proposalCard}
               {newPieces(game).length > 0 && (
                 <div className="na-card na-new">
                   <p className="eyebrow">{game.round === 0 ? "How it starts" : "New this round"}</p>

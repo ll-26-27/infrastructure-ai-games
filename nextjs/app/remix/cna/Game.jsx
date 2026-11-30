@@ -5,6 +5,7 @@ import { BARS, COUNTRIES, FIRST_YEAR, HAND, KINDS, LENGTHS, MAX_COUNTRIES, PAUSE
 import { Bag, Ending, FrontPage, Morning, Night, Players, Ranking, Topline, VoteResult, WorldMap, colorsFor } from "./Board.jsx";
 import { Avatar, Face, FaceMaker } from "./Face.jsx";
 import Intro from "./Intro.jsx";
+import { listThe } from "./debrief.mjs";
 import Rules from "./Rules.jsx";
 
 // The class screen (/remix/cna/screen) follows the game through this channel. Only what everyone may see is sent:
@@ -358,7 +359,7 @@ function Vote({ game, voters, onDone }) {
       <header>
         <p className="eyebrow">{game.year} · a vote on a pause</p>
         <h2>Should the race pause?</h2>
-        <p className="cx-muted">{called.length ? `${called.join(" and ")} called for a pause. ` : ""}Everyone votes at once, out loud. It needs every yes. While it holds, nobody&apos;s AI grows; if it holds {game.pauseYears || PAUSE_YEARS} years, everyone still standing shares the win.</p>
+        <p className="cx-muted">{called.length ? `${listThe(called)} called for a pause. ` : ""}Everyone votes at once, out loud. It needs every yes. While it holds, nobody&apos;s AI grows; if it holds {game.pauseYears || PAUSE_YEARS} years, everyone still standing shares the win.</p>
       </header>
       <div className="cx-votes">
         {voters.map((p) => (

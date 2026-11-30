@@ -1,0 +1,18 @@
+/* A manifesto, set like one: heavy type, red numbers, one declaration per block. */
+.mf-shell { max-width: 980px; margin: 0 auto; padding: 28px max(16px, 4vw) 80px; }
+.mf-head { margin: 26px 0 30px; }
+.mf-kicker { margin: 0 0 14px; color: #ff2d3a; font-size: 13px; font-weight: 900; letter-spacing: .28em; text-transform: uppercase; }
+.mf-title { margin: 0; font-size: clamp(46px, 9vw, 120px); font-weight: 900; line-height: .9; letter-spacing: -.045em; text-transform: uppercase; text-wrap: balance; }
+.mf-lede { max-width: 760px; margin: 22px 0 0; font-size: clamp(18px, 2.2vw, 24px); line-height: 1.4; color: var(--ink); font-weight: 600; }
+.mf-body { max-width: none; font-size: 19px; }
+.mf-body > p { max-width: 760px; font-size: clamp(19px, 2vw, 23px); line-height: 1.45; font-weight: 600; }
+.mf-body ol { list-style: none; counter-reset: mf; margin: 34px 0; padding: 0; display: grid; gap: 0; }
+.mf-body ol > li { counter-increment: mf; position: relative; padding: 22px 0 22px clamp(64px, 9vw, 120px); border-top: 3px solid var(--ink); }
+.mf-body ol > li:last-child { border-bottom: 3px solid var(--ink); }
+.mf-body ol > li::before { content: counter(mf); position: absolute; left: 0; top: 14px; color: #ff2d3a; font-size: clamp(40px, 6vw, 76px); font-weight: 900; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.mf-body ol > li > p { margin: 0 0 8px; max-width: 760px; font-size: 18px; line-height: 1.5; }
+.mf-body ol > li strong:first-child { display: block; margin-bottom: 8px; font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); }
+.mf-body h2 { margin-top: 48px; font-size: clamp(26px, 3.4vw, 40px); font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; }
+.mf-body h2:last-of-type ~ ul, .mf-body h2:last-of-type ~ ol { font-size: 15px; }
+.mf-also { margin-top: 40px; color: var(--muted); font-size: 15px; }
+.mf-also a { color: #ff5560; }

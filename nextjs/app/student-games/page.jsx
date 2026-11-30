@@ -27,7 +27,8 @@ function Tiles({ items, start, label }) {
             <span className="tile-copy">{copy}</span>
             {from && <span className="tile-note">From {from}</span>}
             {!ready && <span className="tile-note">Not here yet</span>}
-            {plan}
+            {ready && plan && <span className="tile-actions"><span className="tile-play" aria-hidden="true">Play</span>{plan}</span>}
+            {!(ready && plan) && plan}
           </div>
         );
       })}

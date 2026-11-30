@@ -13,7 +13,7 @@ export const sections = [
   { slug: "challenges", title: "Challenges", short: "Challenges", copy: "Today's tasks: make a piece of a game, or as many pieces as you can." },
   { slug: "race", title: "The Race", short: "The Race", copy: "A board game about racing to superintelligence: the board and the five player screens, with the full rules.", route: true },
   { slug: "normal-accidents", title: "Normal Accidents", short: "Normal Accidents", copy: "Keep the system that runs AI going through a month of real accidents, where every failure runs down the couplings to the next.", route: true },
-  { slug: "countdown", title: "Your game", short: "Countdown", copy: "The games built from yours. They open Monday, November 30, at 12:45." },
+  { slug: "countdown", title: "Your game", short: "Countdown", copy: "The games built from yours, from Monday, November 30, at 12:45." },
   { slug: "cna-game", title: "CNA game", short: "CNA game", copy: "Our game about AI and infrastructure, piece by piece.", route: true },
   { slug: "student-games", title: "Student games", short: "Student games", copy: "Seven games: yours as you made them, three combined versions, and one game made from all of them.", route: true },
 ];

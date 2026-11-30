@@ -45,3 +45,24 @@ export function writePaper({ turn, lines = [], ev, advance, s, outcome }) {
     figures: `Build ${Math.round(s?.build ?? 0)}% (it grew ${advance ?? 0} points this turn) · Support ${Math.round(s?.support ?? 0)}%`,
   };
 }
+
+// The morning after: The Ledger's front page on each ending (phase is the game's ending; s is part one's last state).
+const MORNING = {
+  stopped: ["The backers pull out: the site stays a field", "The land at the south edge of town goes back on the market. The neighbours who fought it say they will be at the next council meeting anyway."],
+  broken: ["The data centre goes dark overnight", "Its customers were offline by morning. The company says service will be back \"as soon as possible\" and will not say what failed first."],
+  caught: ["Break-in at the data centre; it keeps running", "Nothing was taken, the company says, and the servers never stopped. \"We take security very seriously.\""],
+  dismantled: ["The board votes to dismantle the data centre", "The racks will be sold and the land given back to the town. The company calls it \"a change in strategy\"."],
+  boardlost: ["The board keeps the data centre", "A visitor argued for an hour in the boardroom. The company says the plans go ahead as before."],
+};
+export function writeMorning(phase, s) {
+  const m = MORNING[phase];
+  if (!m) return null;
+  return {
+    masthead: "The Ledger",
+    week: "The morning after",
+    headline: m[0],
+    dek: m[1],
+    figures: s && phase === "stopped" ? `Build ${Math.round(s.build ?? 0)}% · Support ${Math.round(s.support ?? 0)}%` : "",
+    stories: [],
+  };
+}

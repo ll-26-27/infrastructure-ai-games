@@ -13,7 +13,7 @@ export const metadata = {
 // What this combined version adds to the group's game, and which game each idea comes from.
 const CHANGED = [
   ["The town's bag when the data centre opens", "from The Race", "the town fills a bag in part one: a white token for every 20 points of public support, a black one for each turn the data centre opened early. Before you walk in, the table draws one. White, a friend on the night shift looks the other way and suspicion rises at half speed; black, the night shift is doubled and it rises half again as fast"],
-  ["The town's paper after every turn", "from the CNA game", "when you end a turn at the clock tower, the town's weekly paper prints what you did, the builders' event card and where the build and support stand"],
+  ["The town's paper after every turn", "from the CNA game", "when you end a turn at the clock tower, the builders' event card becomes the front page of The Ledger, the paper in the group's own town: your best move that turn as the headline, where the build and support stand, and the builders' card with its real case. Every ending has the morning-after front page too"],
 ];
 
 const href = (rec) => `/database/world/${rec[0]}#${rec[1]}`;

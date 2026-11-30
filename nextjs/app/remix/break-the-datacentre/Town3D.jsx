@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { createStage, holdKey, label, listenKeys, makePerson, mat, moveBody, part, slab, startLoop, steer, turnToward, walk } from "./kit3d.js";
 import { ACTIONS, AP_PER_TURN, BASE_ADVANCE, FLYERS_PER_TURN, STAGES, TURNS, act, canDo, chance, endTurn, pickFlyer } from "./town.mjs";
-import { Meter } from "./ui.jsx";
+import { Ledger, Meter } from "./ui.jsx";
 import { writePaper } from "./paper.mjs";
 
 const recHref = (rec) => `/database/world/${rec[0]}#${rec[1]}`;
@@ -424,18 +424,7 @@ function TownPopup({ pop, s, cb, log }) {
     const paper = writePaper({ turn: pop.turn, lines: log.filter((l) => l.turn === pop.turn), ev: pop.ev, advance: pop.advance, s, outcome: pop.outcome });
     return (
       <div className="bdx-pop is-event is-paper" role="dialog" aria-label={`${paper.masthead}, ${paper.week}`}>
-        <div className="bdx-paper">
-          <div className="bdx-paper-mast"><span>{paper.masthead}</span><span>{paper.week}</span></div>
-          <h3>{paper.headline}</h3>
-          {paper.dek && <p className="bdx-paper-dek">{paper.dek}</p>}
-          <p className="bdx-paper-figures">{paper.figures}</p>
-          {paper.rec && <p className="bdx-paper-rec">The real case: <a href={recHref(paper.rec)} target="_blank" rel="noreferrer">{paper.rec[2]}</a></p>}
-          {paper.stories.length > 0 && (
-            <div className="bdx-paper-stories">
-              {paper.stories.map((st, i) => <div key={i}><span className="bdx-paper-kicker">{st.kicker}</span><h4>{st.title}</h4>{st.body && <p>{st.body}</p>}{st.rec && <p className="bdx-paper-rec">The real case: <a href={recHref(st.rec)} target="_blank" rel="noreferrer">{st.rec[2]}</a></p>}</div>)}
-            </div>
-          )}
-        </div>
+        <Ledger paper={paper} />
         <div className="bdx-row"><button className="bdx-btn" onClick={() => cb.current.confirm()}>{pop.outcome === "built" ? "The data centre opens… (E)" : pop.outcome === "stopped" ? "See what happens (E)" : "Next turn (E)"}</button></div>
       </div>
     );

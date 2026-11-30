@@ -150,3 +150,6 @@
 .bdx-paper-kicker { color: #9a3d16; font: 800 10.5px/1.2 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .bdx-paper-rec a { color: #0f5d63; text-decoration: underline; }
 @media (max-width: 760px) { .bdx-paper-stories { grid-template-columns: 1fr; } }
+
+.bdx-screen > .bdx-paper { margin: 4px 0 16px; }
+.bdx-screen .bdx-paper h3 { margin: 10px 0 6px; color: #1d1a14; font-size: 24px; line-height: 1.15; }

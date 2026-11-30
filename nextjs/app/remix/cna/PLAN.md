@@ -5,11 +5,12 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 ## How a game goes
 
 1. **Set up.** Choose how many people are playing (one to five, on one laptop) and how long the game runs: 4, 6, 8 or 10 years from 2027 (4 for three to five people, 6 for one or two, unless you choose). Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules open any time from "Rules".
-2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. Pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what.
+2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. Pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what. Two things can change a turn: when the AI stops in your country it may offer a deal (take 10 AI and 2 doom tokens, or refuse, before you play next year), and a leader whose country is hit in the night by a hack, a military strike, autonomous weapons or an assassination that works sits the next year out.
 3. **Night falls.** When the last leader has chosen, the cards are turned over in the dark, and the AI moves. Nothing on the board changes until everyone wakes up.
-4. **Morning.** Everyone wakes up and a narrator tells what happened: the biggest story first, then the next few.
+4. **Morning.** Everyone wakes up and a narrator tells what happened: the biggest story first, then the next few, one line at a time. The narrator is the lowest-ranked leader who hasn't read yet, so the reading goes round the table.
 5. **The paper.** The Daily Compute: one headline and everyone's card. The rest of the paper (the AI's stops, the other stories, the numbers) opens for whoever wants it.
 6. **Again**, until someone switches on superintelligence, everyone loses together, a pause holds, or time runs out.
+7. **The ending.** Who won, or why everyone lost; what happened and why, in two or three sentences from this game's own record; two or three questions for the table, each tied to an idea from the course; every bag opened, to show what each country would have drawn; and the game again, year by year, on the map. On the class screen the ending comes first, so the room can talk it through.
 
 ## What you asked for
 

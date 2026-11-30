@@ -2,7 +2,10 @@
 
 import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, askedOf, maxOf, dstOf, srcOf, buildOf, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
 
-const R = 46; // a part's radius on the board
+const R = 52; // a part's radius on the board
+// The health squares: a row centred under the label, well inside the circle. The users have six, so theirs are narrower.
+const PIP = (n) => (n > 4 ? { w: 9, gap: 3 } : { w: 12, gap: 4 });
+const PIP_Y = 12; // top of the row; the row ends 10 below, about 30 above the rim
 
 // A coupling is drawn as a slight curve, so two couplings between the same parts in opposite directions don't overlap.
 function curve(a, b) {
@@ -85,13 +88,13 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
             <circle r={R} className="na-disc" />
             {game.oldLayer === p.id && !game.oldLayerUsed && <g transform={`translate(${-R + 10},${-R + 8})`} className="na-oldlayer"><circle r="11" /><text y="4">≡</text></g>}
             {game.devices[p.id] && <g transform={`translate(${R - 10},${-R + 8})`} className="na-device"><circle r="11" /><text y="4">+</text></g>}
-            <text y={-6} className="na-label">{words.length > 1 && p.label.length > 12 ? <>
-              <tspan x="0" dy="-0.2em">{words.slice(0, -1).join(" ")}</tspan><tspan x="0" dy="1.15em">{words.slice(-1)}</tspan>
+            <text y={-8} className="na-label">{words.length > 1 && p.label.length > 12 ? <>
+              <tspan x="0" dy="-0.75em">{words.slice(0, -1).join(" ")}</tspan><tspan x="0" dy="1.15em">{words.slice(-1)}</tspan>
             </> : p.label}</text>
-            <g transform={`translate(${-(maxOf(p.id) - 1) * (maxOf(p.id) > 4 ? 6 : 8)},26)`}>
-              {Array.from({ length: maxOf(p.id) }, (_, i) => <rect key={i} x={i * (maxOf(p.id) > 4 ? 12 : 16) - 6} y={-5} width={maxOf(p.id) > 4 ? 9 : 12} height={10} rx={2} className={i < h ? "na-pip on" : "na-pip"} />)}
-            </g>
-            {h <= 0 && <text y={46 + 16} className="na-down-tag">DOWN</text>}
+            {(() => { const n = maxOf(p.id); const { w, gap } = PIP(n); const x0 = -(n * w + (n - 1) * gap) / 2; return (
+              <g>{Array.from({ length: n }, (_, i) => <rect key={i} x={x0 + i * (w + gap)} y={PIP_Y} width={w} height={10} rx={2} className={i < h ? "na-pip on" : "na-pip"} />)}</g>
+            ); })()}
+            {h <= 0 && <text y={R + 16} className="na-down-tag">DOWN</text>}
           </g>
         );
       })}

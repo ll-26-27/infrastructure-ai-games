@@ -155,8 +155,9 @@
 .na-play[hidden] { display: none; }
 @media (min-width: 901px) {
   .na-play { height: calc(100vh - 70px); min-height: 520px; }
-  .na-play > .na-board-wrap { position: static; display: flex; flex-direction: column; min-height: 0; height: 100%; }
-  .na-play .na-board { flex: 1 1 auto; min-height: 0; max-height: calc(100vh - 190px); }
+  /* The board's box is the diagram's own size, at the top of the column; it never stretches to the report column. */
+  .na-play > .na-board-wrap { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; min-height: 0; }
+  .na-play .na-board { flex: 0 0 auto; aspect-ratio: 880 / 420; height: auto; width: min(100%, calc((100vh - 190px) * 880 / 420)); }
   .na-play > .na-side { height: 100%; overflow-y: auto; padding-right: 6px; align-content: start; }
 }
 @media (max-width: 900px) { .na-play { grid-template-columns: 1fr; } }

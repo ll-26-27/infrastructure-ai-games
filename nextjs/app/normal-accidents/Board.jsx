@@ -106,8 +106,9 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
             <circle r={R} className="na-disc" />
             {game.oldLayer === p.id && !game.oldLayerUsed && <g transform={`translate(${-R + 10},${-R + 8})`} className="na-oldlayer"><circle r="11" /><text y="4">≡</text></g>}
             {game.devices[p.id] && <g transform={`translate(${R - 10},${-R + 8})`} className="na-device"><circle r="11" /><text y="4">+</text></g>}
-            <text y={-5} className="na-label">{words.length > 1 && p.label.length > 10 ? <>
-              <tspan x="0" dy="-0.75em">{lines(words)[0]}</tspan><tspan x="0" dy="1.15em">{lines(words)[1]}</tspan>
+            {/* A two-line name sits a little lower, where the circle is wider, so the top line keeps clear of the rim. */}
+            <text y={words.length > 1 && p.label.length > 10 ? -2 : -5} className="na-label">{words.length > 1 && p.label.length > 10 ? <>
+              <tspan x="0" dy="-0.75em">{lines(words)[0]}</tspan><tspan x="0" dy="1.1em">{lines(words)[1]}</tspan>
             </> : p.label}</text>
             {(() => { const n = maxOf(p.id); const { w, gap } = PIP(n); const x0 = -(n * w + (n - 1) * gap) / 2; return (
               <g>{Array.from({ length: n }, (_, i) => <rect key={i} x={x0 + i * (w + gap)} y={PIP_Y} width={w} height={10} rx={2} className={i < h ? "na-pip on" : "na-pip"} />)}</g>

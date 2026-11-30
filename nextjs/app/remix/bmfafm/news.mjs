@@ -100,6 +100,13 @@ export function writeNews(g, events, round) {
   }
 
   const over = events.some((e) => e.type === "end");
+  // What raised the doom track this round, cause by cause.
+  const rises = (g.doomTrail || []).filter((d) => d.round === round).reverse();
+  if (rises.length) {
+    const total = rises.reduce((sum, d) => sum + d.n, 0);
+    const causes = Object.entries(rises.reduce((m, d) => ({ ...m, [d.why]: (m[d.why] || 0) + d.n }), {})).map(([why, n]) => (n > 1 && !/\d/.test(why) ? `${why} (${n})` : why));
+    add(total >= 3 ? 7 : 3, "The doom track", `Doom rises ${total} to ${rises[rises.length - 1].doom}`, `What raised it: ${causes.join("; ")}.`, "bad");
+  }
   if (g.tension >= 7 && !over) add(6, "World", "The world on edge", `World tension stands at ${g.tension}. At 10, it is war.`, "bad");
   if (g.doom >= 9 && !over) add(6, "World", "Scientists sound the alarm", `The doom track stands at ${g.doom}. At 12, the AI takes over.`, "bad");
   if (g.treaty && !over) brief.unshift(`The treaty has held ${g.treaty.rounds} of ${TREATY_ROUNDS} rounds.`);

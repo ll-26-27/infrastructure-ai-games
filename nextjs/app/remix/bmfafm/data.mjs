@@ -132,7 +132,7 @@ export const GOALS = {
   lead: { title: "Keep the lead", text: "At the end, a US player is further in than every Chinese player.", for: ["us"] },
   catchup: { title: "Catch up", text: "At the end, a Chinese player is at least as far in as every US player.", for: ["cn"] },
   front: { title: "Out in front", text: "At the end, nobody is further in than you.", for: ["lab"] },
-  landlord: { title: "Landlord", text: "At the end, you own at least 3 working data centres.", for: ["lab"] },
+  landlord: { title: "Landlord", text: "At the end, you own at least 3 finished data centres (not building sites).", for: ["lab"] },
   safest: { title: "Safest bag", text: "At the end, your bag gives you the best odds at the table (ties count).", for: ["lab"] },
   richest: { title: "Deep pockets", text: "At the end, you hold the most capital at the table (ties count).", for: ["lab"] },
   inspector: { title: "Trust, but verify", text: "Catch someone building in secret.", for: ["lab"] },

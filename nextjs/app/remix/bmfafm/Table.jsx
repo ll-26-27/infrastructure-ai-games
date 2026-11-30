@@ -4,12 +4,29 @@ import { useState } from "react";
 import {
   CAMPAIGN_COST, CN_LABS, DC_PRICE, GATE_BLACK, GOALS, INSPECT_COST, LABS, OPS, RACE_CARDS, RING_NAMES, SCORE, SECRET_GAIN,
   SIZES, SYSTEMS, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, US_LABS, WAR, WILDS, EFFECTS, recordHref, spaceType,
-  AI_INNER, AI_MIDDLE,
+  AI_INNER, AI_MIDDLE, GATE_COST,
 } from "./data.mjs";
-import { cardOf, finishedKeys, gateCost, goalMet, key, legal, marketPrice, newGame, odds, ownedKeys, play, safetyCost, where } from "./engine.mjs";
+import { cardOf, finishedKeys, gateCost, key, legal, marketPrice, newGame, odds, ownedKeys, play, ringWord, safetyCost, where } from "./engine.mjs";
 
 const pct = (pl) => `${Math.round(100 * odds(pl))}%`;
 const has = (acts, type, extra = {}) => acts.some((a) => a.type === type && Object.keys(extra).every((k) => a[k] === extra[k]));
+
+// ---- How to play: above the setup, and behind a Rules button once the game is on ------------------------------
+
+export function HowTo() {
+  return (
+    <section className="rx-howto">
+      <h2>How to play (3 to 5 players, one laptop, about 20 minutes)</h2>
+      <ol>
+        <li><b>Pick your labs and read your brief.</b> Pass the laptop round. Each player reads who they are, their power, and a private goal they keep to themselves.</li>
+        <li><b>On your turn, roll two dice and move</b> round your ring. Pass the gate to collect income, then pay compute to step inward. Stop on a data centre to buy it, an incident to draw a real breakdown, a summit to call a treaty vote.</li>
+        <li><b>Spend:</b> buy compute, buy safety (a white token in your bag), use your power, send a covert op, turn over a wildcard. Then end your turn.</li>
+        <li><b>The doom track rises every round</b> and with every black token. At {TAKEOVER} the AI takes over. Covert ops raise world tension; at {WAR}, world war. Either way, everyone loses.</li>
+        <li><b>The treaty</b> needs every vote. It caps compute at {TREATY_CAP}, stops the clock and makes safety cheap; if it holds {TREATY_ROUNDS} rounds, everyone shares the win. But anyone can build in secret, and anyone can break it by stepping inward.</li>
+      </ol>
+    </section>
+  );
+}
 
 // ---- Setting up the table -------------------------------------------------------------------------------------
 
@@ -130,6 +147,16 @@ function Board({ g }) {
         });
       })}
     </svg>
+  );
+}
+
+function DoomTrail({ g }) {
+  if (!g.doomTrail.length) return null;
+  return (
+    <div className="rx-trail" aria-live="polite">
+      <p className="rx-label">What raised the doom track</p>
+      <ul>{g.doomTrail.slice(0, 4).map((d, i) => <li key={`${d.doom}-${i}`} className={i === 0 ? "rx-new" : ""}>Round {d.round}: +{d.n} {d.why} (now {d.doom})</li>)}</ul>
+    </div>
   );
 }
 
@@ -268,6 +295,7 @@ function Controls({ g, act }) {
   const p = g.turn, pl = g.players[p], s = g.seats[p];
   const others = g.seats.map((x, i) => i).filter((i) => i !== p);
   const [target, setTarget] = useState(others[0]);
+  const [opSel, setOpSel] = useState(null);
   const t = others.includes(target) ? target : others[0];
 
   if (g.ended) return <Ending g={g} act={act} />;
@@ -275,9 +303,16 @@ function Controls({ g, act }) {
 
   const card = g.queue[0];
   const here = pl.ring < 3 ? key(pl.ring, pl.pos) : null;
+  const acting = !card && !g.vote && !g.campaign && g.phase === "act";
   return (
     <div className="rx-controls">
-      <p className="rx-turn" style={{ "--pc": s.color }}><span className="rx-dot" />Round {g.round} · {s.name}{g.roll ? ` rolled ${g.roll}` : ""}</p>
+      <div className="rx-head" style={{ "--pc": s.color }}>
+        <div>
+          <p className="rx-turn"><span className="rx-dot" />Round {g.round} · {s.name}{g.roll ? ` rolled ${g.roll}` : ""}</p>
+          <p className="rx-status">{pl.compute} compute · {pl.capital} capital · bag {pl.white} white, {pl.black} black ({pct(pl)} safe) · {where(g, p)}</p>
+        </div>
+        {acting && <button type="button" className="rx-primary" onClick={() => act({ type: "end" })}>End turn</button>}
+      </div>
       {g.treaty && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {TREATY_ROUNDS} rounds held</p>}
 
       {card && (() => {
@@ -350,13 +385,19 @@ function Controls({ g, act }) {
 
           <div className="rx-hand">
             <p className="rx-label k-attack">Covert ops · one a turn, on {g.seats[t].name} · tension {g.tension} / {WAR}</p>
-            <div className="rx-cards">
+            <div className="rx-oprow">
               {Object.entries(OPS).map(([id, op]) => (
-                <button type="button" key={id} className="rx-op k-attack" disabled={!has(acts, "op", { id, t })} onClick={() => act({ type: "op", id, t })}>
-                  <b>{op.title}</b><span className="rx-cost">{op.cost} capital · tension +{op.tension}</span><span>{op.text}</span>
+                <button type="button" key={id} className={`rx-opline k-attack${opSel === id ? " on" : ""}${has(acts, "op", { id, t }) ? "" : " off"}`} aria-pressed={opSel === id} onClick={() => setOpSel(opSel === id ? null : id)}>
+                  {op.title} <span className="rx-cost">{op.cost} cap · +{op.tension}</span>
                 </button>
               ))}
             </div>
+            {opSel && (
+              <div className="rx-opdetail">
+                <p>{OPS[opSel].text}</p>
+                <button type="button" disabled={!has(acts, "op", { id: opSel, t })} onClick={() => { act({ type: "op", id: opSel, t }); setOpSel(null); }}>Send against {g.seats[t].name}</button>
+              </div>
+            )}
             {g.lastOp && <p className={`rx-oproll ${g.lastOp.works ? "ok" : "no"}`}>{OPS[g.lastOp.id].title}: rolled {g.lastOp.roll}{g.lastOp.bonus ? ` + ${g.lastOp.bonus}` : ""}, {g.lastOp.works ? "it worked" : "it failed"}.</p>}
           </div>
 
@@ -375,7 +416,6 @@ function Controls({ g, act }) {
           </div>
 
           <Private key={`${g.round}-${p}`} g={g} act={act} acts={acts} />
-          <button type="button" className="rx-primary" onClick={() => act({ type: "end" })}>End turn</button>
         </>
       )}
     </div>
@@ -383,25 +423,30 @@ function Controls({ g, act }) {
 }
 
 function Ending({ g, act }) {
-  const { kind, winner, scores } = g.ended;
+  const { kind, winner, scores, near } = g.ended;
   const head = { win: `${g.seats[winner]?.name} wins everything`, doom: "Everyone loses: the draw was black", takeover: "The AI takes over", war: "World war", shared: "Everyone shares the win" }[kind];
+  const survived = kind === "win" || kind === "shared";
   const ranked = [...scores].sort((a, b) => b.total - a.total);
+  const builders = scores.filter((x) => x.builds > 0);
   return (
     <div className="rx-controls">
       <p className="rx-turn">Game over · round {g.round}</p>
       <h2>{head}</h2>
-      <table className="rx-score">
-        <thead><tr><th>Player</th><th>Private goal</th><th>Points</th></tr></thead>
-        <tbody>
-          {ranked.map(({ p, base, goal, total, cheated, caught }) => (
-            <tr key={p} style={{ "--pc": g.seats[p].color }}>
-              <td><span className="rx-dot" />{g.seats[p].name}{cheated ? <em>{caught ? " · caught building in secret" : " · built in secret"}</em> : null}</td>
-              <td>{GOALS[g.seats[p].goal].title}: {goal ? "met" : goalMet(g, p) ? "met, but the world did not survive" : "not met"}</td>
-              <td>{total}{base && goal ? ` (${base} + ${SCORE.goal})` : ""}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {!survived && near && <p>Closest to the center: <b>{g.seats[near.p].name}</b>, on the {ringWord(near.ring)}, {near.short ? `${near.short} compute short of a sprint to the center` : "with the compute to sprint to the center"}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
+      <div className="rx-envelopes">
+        <p className="rx-label">The envelopes, opened</p>
+        {ranked.map(({ p, base, goal, met, total, builds, caught }) => {
+          const G = GOALS[g.seats[p].goal];
+          return (
+            <div key={p} className="rx-envelope" style={{ "--pc": g.seats[p].color }}>
+              <p className="rx-env-head"><span className="rx-dot" /><b>{g.seats[p].name}</b><span className="rx-points">{total} point{total === 1 ? "" : "s"}{base && goal ? ` (${base} + ${SCORE.goal})` : ""}</span></p>
+              <p><b>{G.title}.</b> {G.text} <em className={met ? "rx-met" : "rx-unmet"}>{met ? (goal ? "Met." : "Met, but the world did not survive.") : "Not met."}</em></p>
+              <p className="rx-builds">{builds ? `Built in secret ${builds} time${builds > 1 ? "s" : ""}${caught ? ", and was caught" : ", and was never caught"}.` : "Never built in secret."}</p>
+            </div>
+          );
+        })}
+      </div>
+      {g.stats.treaties > 0 && <p>{builders.length ? `Under the treaty, ${builders.map((x) => g.seats[x.p].name).join(", ")} built in secret.` : "Under the treaty, nobody built in secret."}</p>}
       <p className="rx-muted">Safe superintelligence {SCORE.solo} points to the winner. Shared win {SCORE.shared} each ({SCORE.sharedCheat} if inspectors caught you). A private goal met is +{SCORE.goal} if the world survives. Everyone loses: 0. Add them up over several games.</p>
       <button type="button" className="rx-primary" onClick={() => act(null)}>New game</button>
     </div>
@@ -455,9 +500,13 @@ function Paper({ paper }) {
 
 export default function Table({ world }) {
   const [g, setG] = useState(null);
+  const [rules, setRules] = useState(false);
   const act = (a) => { if (a === null) { setG(null); return; } setG((cur) => play(cur, a)); };
-  if (!g) return <div className="rx"><Setup onStart={(setup) => setG(newGame(setup, world))} /></div>;
+  if (!g) return <><HowTo /><div className="rx"><Setup onStart={(setup) => { setRules(false); setG(newGame(setup, world)); }} /></div></>;
   return (
+    <>
+    <div className="rx-rulesbar"><button type="button" onClick={() => setRules(!rules)} aria-expanded={rules}>{rules ? "Hide the rules" : "Rules"}</button></div>
+    {rules && <HowTo />}
     <div className="rx">
       <div className="rx-top">
         <div className="rx-boardwrap">
@@ -473,6 +522,7 @@ export default function Table({ world }) {
           <div className="rx-tracks">
             <Track label="Doom" value={g.doom} max={TAKEOVER} tone="doom" note={`Rises 1 every round (not under a treaty) and with every black token. The AI moves in at ${AI_MIDDLE} and ${AI_INNER}; at ${TAKEOVER} it takes over`} />
             <Track label="Tension" value={g.tension} max={WAR} tone="tension" note={`Covert ops raise it; at ${WAR}, world war`} />
+            <DoomTrail g={g} />
           </div>
         </div>
         <div className="rx-side">
@@ -484,5 +534,6 @@ export default function Table({ world }) {
       <div className="rx-screens">{g.seats.map((x, p) => <PlayerScreen key={x.key} g={g} p={p} />)}</div>
       <p className="rx-ringkey">{RING_NAMES.join(" · ")} · Treaty cap {TREATY_CAP} compute</p>
     </div>
+    </>
   );
 }

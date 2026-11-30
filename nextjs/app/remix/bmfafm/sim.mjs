@@ -121,6 +121,13 @@ const lines = [
   ["3 coop + 2 traitors", [T, C, T, C, C]],
   ["2 coop + 3 traitors", [T, C, T, C, T]],
   ["mixed (2C 1T 1R 1X)", [C, T, R, C, X]],
+  ["3p: 3 cooperators", [C, C, C]],
+  ["3p: 2 coop + 1 traitor", [T, C, C]],
+  ["3p: 1 coop + 2 traitors", [T, C, T]],
+  ["3p: 3 traitors", [T, T, T]],
+  ["3p: 2 coop + 1 racer", [R, C, C]],
+  ["4p: 3 coop + 1 traitor", [T, C, C, C]],
+  ["4p: 4 cooperators", [C, C, C, C]],
 ];
 const wins = {};
 for (const [label, kinds] of lines.filter(([l]) => l.includes(ONLY))) {

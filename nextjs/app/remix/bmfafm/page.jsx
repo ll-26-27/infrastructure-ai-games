@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/Chrome.jsx";
 import { loadDatabase } from "../../database/load.mjs";
-import { GATE_COST, INSPECT_COST, LABS, OPS, SCORE, SECRET_GAIN, STATES, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, WAR, WILDS, recordHref } from "./data.mjs";
+import { CAMPAIGN_COST, GATE_COST, INSPECT_COST, LABS, OPS, SCORE, SECRET_GAIN, STATES, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, WAR, WILDS, recordHref } from "./data.mjs";
 import Table from "./Table.jsx";
 import { buildWorld } from "./world.mjs";
 import "./remix.css";
@@ -66,17 +66,6 @@ export default async function RemixRacePage() {
           <p>The United States, China and their labs race round three rings to superintelligence. Whoever gets there draws from their own bag: white, they win everything; black, everyone loses. The AI grows every round whether anyone races or not. A pause treaty stops the clock and shares the win, if it holds. Can you trust the others to keep it?</p>
         </header>
 
-        <section className="rx-howto">
-          <h2>How to play (3 to 5 players, one laptop, about 20 minutes)</h2>
-          <ol>
-            <li><b>Pick your labs and read your brief.</b> Pass the laptop round. Each player reads who they are, their power, and a private goal they keep to themselves.</li>
-            <li><b>On your turn, roll two dice and move</b> round your ring. Pass the gate to collect income, then pay compute to step inward. Stop on a data centre to buy it, an incident to draw a real breakdown, a summit to call a treaty vote.</li>
-            <li><b>Spend:</b> buy compute, buy safety (a white token in your bag), use your power, send a covert op, turn over a wildcard. Then end your turn.</li>
-            <li><b>The doom track rises every round</b> and with every black token. At {TAKEOVER} the AI takes over. Covert ops raise world tension; at {WAR}, world war. Either way, everyone loses.</li>
-            <li><b>The treaty</b> needs every vote. It caps compute at {TREATY_CAP}, stops the clock and makes safety cheap; if it holds {TREATY_ROUNDS} rounds, everyone shares the win. But anyone can build in secret, and anyone can break it by stepping inward.</li>
-          </ol>
-        </section>
-
         <Table world={world} />
 
         <section className="rx-from">
@@ -106,7 +95,7 @@ export default async function RemixRacePage() {
           <div>
             <h3>From <Link href="/remix/break-the-datacentre">Break the data centre</Link> and <Link href="/normal-accidents">Normal Accidents</Link></h3>
             <ul>
-              <li><b>The land pushes back</b> (Break the data centre, where a town&apos;s public support races the construction). A data centre you buy is a building site until your next turn. A rival who stops there can back the town&apos;s campaign for {1} capital (free where the database already records a fight, at {sites.filter((s) => s.contested).map((s) => s.title).join(" and ")}), and the build is stopped.</li>
+              <li><b>The land pushes back</b> (Break the data centre, where a town&apos;s public support races the construction). A data centre you buy is a building site until your next turn. A rival who stops there can back the town&apos;s campaign for {CAMPAIGN_COST} capital (free where the database already records a fight, at {sites.filter((s) => s.contested).map((s) => s.title).join(" and ")}), and the build is stopped.</li>
               <li><b>Failures run along couplings</b> (Normal Accidents, after Perrow). A grid failure, a power failure or a strike takes a site dark, and every site coupled to it in the database goes dark too, whoever owns it: the Abilene campuses hang together, and so do the two Colossus sites and the two Fairwater sites.</li>
             </ul>
           </div>

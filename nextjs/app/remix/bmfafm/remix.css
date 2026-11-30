@@ -185,3 +185,35 @@
 .rx-howto { margin-top: 24px; display: grid; gap: 10px; max-width: 820px; }
 .rx-howto h2 { margin: 0; font-size: 22px; }
 .rx-howto ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
+
+/* Review 1: the board stays in view, the turn panel is compact, and the doom track says what raised it. */
+@media (min-width: 901px) {
+  .rx-boardwrap { position: sticky; top: 12px; align-self: start; }
+  .rx-boardwrap .rx-board { max-height: calc(100vh - 230px); width: auto; max-width: 100%; margin: 0 auto; }
+}
+.rx-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: -18px -18px 0; padding: 14px 18px 10px; border-bottom: 2px solid var(--pc); border-radius: 10px 10px 0 0; background: #f6e9c6; }
+.rx-head .rx-primary { flex: none; }
+.rx-status { margin: 4px 0 0; color: var(--ink-brown); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.rx-oprow { display: flex; flex-wrap: wrap; gap: 6px; }
+.rx .rx-opline { color: var(--ink-brown); background: #fbf3dc; border: 1.5px solid var(--wood-dark); border-left: 5px solid var(--k); box-shadow: 0 2px 0 var(--wood-dark); padding: 5px 9px; font-size: 13.5px; }
+.rx .rx-opline.on { background: #f3d8c8; }
+.rx .rx-opline.off { opacity: .55; }
+.rx-opline .rx-cost { margin-left: 4px; }
+.rx-opdetail { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; background: #fbf3dc; border: 1px dashed var(--k-attack); }
+.rx-opdetail p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+.rx-opdetail button { justify-self: start; }
+.rx .rx-back { min-height: 48px; }
+.rx .rx-back b { font-size: 20px; }
+.rx-trail { padding-top: 6px; border-top: 1px dashed rgba(74,42,16,.45); }
+.rx-trail ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 12.5px; color: #6b5235; }
+.rx-trail li.rx-new { color: #8a1f10; font-weight: 700; }
+.rx-rulesbar { display: flex; justify-content: flex-end; margin-top: 24px; }
+.rx-rulesbar button { font: inherit; font-size: 14px; cursor: pointer; padding: 6px 14px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: var(--ink); }
+.rx-envelopes { display: grid; gap: 8px; }
+.rx-envelope { padding: 8px 10px; border-radius: 8px; background: #fbf3dc; border: 1.5px solid var(--wood-dark); border-left: 6px solid var(--pc); }
+.rx-envelope p { margin: 0; font-size: 14px; line-height: 1.45; }
+.rx-env-head { display: flex; align-items: center; gap: 4px; margin-bottom: 2px !important; }
+.rx-points { margin-left: auto; font-weight: 700; }
+.rx-met { color: #3f7a2a; font-style: normal; font-weight: 700; }
+.rx-unmet { color: #8a3a1c; font-style: normal; }
+.rx-builds { color: #6b5235; font-size: 13px !important; }

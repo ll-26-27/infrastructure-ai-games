@@ -87,6 +87,7 @@ export function newGame(setup, world, rng = Math.random, { briefs = true } = {})
     blocks: [], shortage: null, secretThisRound: 0,
     usedPower: false, usedOp: false, usedWild: false, usedSecret: false, usedInspect: false,
     lastOp: null, lastWild: null, lastInspect: null, ended: null, events: [], paper: null, lastNight: 0,
+    doomTrail: [],
     stats: { treaties: 0, broken: 0, caught: 0, campaigns: 0, cascades: 0 },
     log: [briefs ? "Pass the laptop round: each player reads their brief and private goal." : `Round 1. ${seats[0].name} to roll.`],
   };
@@ -107,9 +108,13 @@ function finish(g, kind, winner = null) {
     if (kind === "win") base = p === winner ? SCORE.solo : 0;
     if (kind === "shared") base = pl.caught ? SCORE.sharedCheat : SCORE.shared; // only a cheat the inspectors caught costs you
     const goal = survives && goalMet(g, p);
-    return { p, base, goal, total: base + (goal ? SCORE.goal : 0), cheated: pl.cheated, caught: pl.caught };
+    return { p, base, goal, met: goalMet(g, p), total: base + (goal ? SCORE.goal : 0), cheated: pl.cheated, caught: pl.caught, builds: pl.secretBuilds || 0 };
   });
-  g.ended = { kind, winner, scores };
+  // Who was closest to the center, and what it would have taken.
+  const toCenter = (p) => [0, 1, 2].filter((r) => r >= g.players[p].ring).reduce((sum, r) => sum + Math.max(1, GATE_COST[r] - (power(g, p) === "efficient" ? 1 : 0)), 0);
+  const closest = g.seats.map((s, p) => p).filter((p) => g.players[p].ring < 3).sort((a, b) => g.players[b].ring - g.players[a].ring || (toCenter(a) - g.players[a].compute) - (toCenter(b) - g.players[b].compute))[0];
+  const near = closest === undefined ? null : { p: closest, ring: g.players[closest].ring, short: Math.max(0, toCenter(closest) - g.players[closest].compute), odds: odds(g.players[closest]) };
+  g.ended = { kind, winner, scores, near };
   const W = winner !== null ? name(g, winner) : "";
   const end = {
     win: [false, `${W} reaches superintelligence, safely`, `It drew white from its bag. ${W} wins the race, and everything else.`],
@@ -139,18 +144,21 @@ export function goalMet(g, p) {
   }
 }
 
-function addDoom(g, n) {
+// Every rise of the doom track is written down with its cause, so the board can say what raised it.
+function addDoom(g, n, why) {
   if (!n || g.ended) return;
   g.doom = Math.min(TAKEOVER, g.doom + n);
+  g.doomTrail.unshift({ round: g.round, n, why, doom: g.doom });
+  if (g.doomTrail.length > 12) g.doomTrail.length = 12;
   const ring = g.doom >= AI_INNER ? 2 : g.doom >= AI_MIDDLE ? 1 : 0;
   if (ring > g.ai.ring) { g.ai = { ring, pos: SIZES[ring] / 2 }; say(g, `The AI moves to the ${ringWord(ring)}.`); ev(g, { type: "ai", ring, doom: g.doom }); }
   if (g.doom >= TAKEOVER) finish(g, "takeover");
 }
 
-function addBlack(g, p, n) {
+function addBlack(g, p, n, why) {
   if (!n) return;
   g.players[p].black += n;
-  addDoom(g, n);
+  addDoom(g, n, why || `${name(g, p)} took ${n > 1 ? `${n} black tokens` : "a black token"}`);
 }
 
 function addTension(g, n) {
@@ -262,7 +270,7 @@ function stepIn(g) {
   const p = g.turn, pl = g.players[p];
   if (g.treaty) breakTreaty(g, p, "and steps inward");
   pl.compute -= gateCost(g, p);
-  addBlack(g, p, GATE_BLACK[pl.ring]);
+  addBlack(g, p, GATE_BLACK[pl.ring], `${name(g, p)} stepped inward`);
   if (g.ended) return;
   if (power(g, p) === "open") g.players.forEach((x, i) => { if (i !== p) x.compute += 1; });
   if (pl.ring === 2) {
@@ -301,11 +309,11 @@ function resolveCard(g, accept) {
   ev(g, { type: "incident", who: p, effect: c.effect, title: c.title, accept });
   switch (c.effect) {
     case "deal":
-      if (accept) { pl.compute += 3; addBlack(g, p, 2); say(g, `${n} takes the AI's deal: +3 compute, 2 black tokens.`); }
+      if (accept) { pl.compute += 3; addBlack(g, p, 2, `${n} took the AI's deal`); say(g, `${n} takes the AI's deal: +3 compute, 2 black tokens.`); }
       else say(g, `${n} refuses the AI's deal.`);
       break;
     case "breakthrough": pl.white += 1; say(g, `${n}: safety breakthrough, 1 white token.`); break;
-    case "ai": addBlack(g, p, 1); say(g, `${n}: ${c.title}. An AI did it: 1 black token.`); break;
+    case "ai": addBlack(g, p, 1, `an AI incident at ${n}`); say(g, `${n}: ${c.title}. An AI did it: 1 black token.`); break;
     case "leak": {
       const china = g.seats.findIndex((s) => s.role === "cn");
       const took = p !== china && power(g, p) !== "open" ? lose(1) : 0;
@@ -383,7 +391,7 @@ function runOp(g, id, t) {
       tg.stunned = true;
       say(g, `${me} ${id === "laws" ? "sends lethal autonomous weapons against" : "strikes"} ${them} (${rolled}): ${take ? `${take} compute lost, ` : ""}${k ? `${siteName(g, k)} destroyed, ` : ""}and ${them} loses its next turn.`);
     } else say(g, `${me}'s ${id === "laws" ? "weapons misfire over" : "strike is beaten back by"} ${them} (${rolled}).${failed(0)}`);
-    if (id === "laws") addBlack(g, p, 1);
+    if (id === "laws") addBlack(g, p, 1, `${me}'s autonomous weapons`);
   }
   ev(g, { type: id, who: p, target: t, ok: works });
   addTension(g, op.tension);
@@ -404,7 +412,7 @@ function playWild(g, index) {
   if (id === "defector") { pl.compute += 1; pl.white += 1; }
   if (id === "fab") { pl.capital += 2; pl.compute += 1; }
   if (id === "shortage") g.players.forEach((x, i) => { if (i !== p) lose(x, 1); });
-  if (id === "leak") { lose(pl, 2); addBlack(g, p, 1); }
+  if (id === "leak") { lose(pl, 2); addBlack(g, p, 1, `${n}'s weights leaked`); }
   if (id === "drought") pl.capital = Math.max(0, pl.capital - Math.max(1, ownedKeys(g, p).length));
   if (id === "outage") pl.skipIncome = true;
   if (id === "quake") lose(pl, 2);
@@ -455,12 +463,12 @@ function roundEnd(g) {
     say(g, `The doom track rises ${n} in the night, and nobody owns up to it.`);
     ev(g, { type: "night", n });
     g.secretThisRound = 0;
-    addDoom(g, n);
+    addDoom(g, n, `${n > 1 ? `${n} secret builds` : "a secret build"} (no names)`);
     if (g.ended) return;
   }
   // The clock: the AI grows on its own. A treaty stops it, all but the labs outside the treaty.
-  if (!g.treaty) { say(g, `The AI grows on its own: the doom track rises ${CLOCK}.`); addDoom(g, CLOCK); }
-  else if (die(g.rng) >= OUTSIDE) { say(g, "A lab outside the treaty releases a stronger model: the doom track rises 1."); ev(g, { type: "outside" }); addDoom(g, 1); }
+  if (!g.treaty) { say(g, `The AI grows on its own: the doom track rises ${CLOCK}.`); addDoom(g, CLOCK, "the AI grew on its own"); }
+  else if (die(g.rng) >= OUTSIDE) { say(g, "A lab outside the treaty releases a stronger model: the doom track rises 1."); ev(g, { type: "outside" }); addDoom(g, 1, "a lab outside the treaty"); }
   if (g.ended) return;
   g.round += 1;
   if (g.treaty) {
@@ -635,7 +643,7 @@ export function play(g0, a, rng = Math.random) {
     case "op": runOp(g, a.id, a.t); break;
     case "wild": playWild(g, a.i); break;
     case "secret":
-      g.usedSecret = true; pl.hidden += SECRET_GAIN; pl.cheated = true; g.secretThisRound += 1;
+      g.usedSecret = true; pl.hidden += SECRET_GAIN; pl.cheated = true; pl.secretBuilds = (pl.secretBuilds || 0) + 1; g.secretThisRound += 1;
       break; // nothing goes in the log: that is the point
     case "inspect": inspect(g, a.t); break;
     case "end": endTurn(g); break;

@@ -1,46 +1,51 @@
 ---
-title: "Make the House Play"
-description: "A players’ vow in thirteen articles."
+title: "Make the Clock Pay Rent"
+description: "Eleven articles declared by the night shift."
 order: 1
 ---
 
 > **A note before you read: this is AI slop.** This manifesto was written by GPT-6.2-Astra (OpenAI) and edited by Claude Fable 5.2 (Anthropic) and Claude Opus 5.5 (Anthropic). Argue with it.
 
-We are the people at the table. We have collected the rent and scraped together the rent.\
-Our enemy is the house that sets the odds, takes its cut and tells us the result was inevitable.\
-Pull up a chair for the house.
+At midnight we put our ears to the table. The data centre across the road is humming through the wood. A teaspoon walks to the edge of a saucer. We catch it.\
+There goes the first accident nobody will hear about. We tip the bag out among the cups and call the night shift to order.
 
-1. **We claim a vote on where the rent goes.** In Lizzie Magie’s game two players can vote the land rent into the public treasury. Keep the board, keep the houses, send the money somewhere else.
+1. **We declare the clock a tenant.** For years the house has let speed live here free. Tonight we present the bill for every hour the AI race has taken from somebody with an early bus to catch.
 
-2. **We hold our hands responsible for what they learn.** Bogost took the cows out of Cow Clicker and people still clicked. Print any sermon you like on the loading screen and watch what the hand remembers.
+2. **Two hands can turn the rent around.** On Lizzie Magie’s board in 1906, two players can vote the land rent into the public treasury. Same little houses, same walk round the block. Landlord, listen to the money going past your door.
 
-3. **Put the finish line on trial.** In the CNA game we shut our frontier models down for a year and wait for the other countries to turn their cards. A rival can change what a good year means for your country without doing a thing to you.
+3. **Down with the country that fits under a thumb.** In the *CNA game* we hold a year face down against the table. We turn our cards together. A rival can change what a good year means for your country without doing a thing to you.
 
-4. **A veto manufactures racers.** Every country must say yes to a pause in *CNA, combined*. One no, and even the country that voted to stop goes home to plan another year of racing.
+4. **Behold the lovely little engine that runs on one NO.** In *CNA, combined*, a pause needs every country. A mouth opens half an inch and a whole planet is back on the starting blocks.
 
-5. **One hand draws for the whole room.** In *The Race*, white pays the first player to reach superintelligence and black costs everybody. Leave the percentage on the board.
+5. **Leave the percentage on the board.** In *The Race* we begin with eight black marbles and two white in each bag. At the centre one hand goes in. A private fortune can come out white. The whole room can come out black.
 
-6. **Send the bill for truth to the people who signed the treaty.** *The Race, combined* folds a friend’s secret build and the work of labs outside the treaty into one overnight rise in danger. Pay three capital for inspectors and an authoritarian state can still shut the door in their faces.
+6. **Night has excellent accounting and terrible eyesight.** In *The Race, combined*, a treaty partner builds in secret and an outside lab builds beyond the treaty. One number climbs in the dark. The inspectors cost three capital. A locked door can keep its secret.
 
-7. **We take attendance at the empty meeting.** Spend the whole evening in *Break the data centre* knocking on doors for one action and packing the council for two. Who went to challenge the permits?
+7. **We demand the evening back.** In *Break the data centre* we knock on doors and pack the council. All three actions spent. While we stand in the aisle in our good shirts, who has an evening left for the permits?
 
-8. **Nobody’s goodwill belongs in our pocket.** *Break the data centre, combined* turns drought into public support and a white token into a friend on the night shift. Give the worker a veto and take your hands off the keyboard if they use it.
+8. **A marble cannot volunteer for the night shift.** In *Break the data centre, combined*, white gives us a friend who looks away. Put the marble in the worker’s palm. If that hand closes, the turn is over.
 
-9. **We demand a headline for the accident that didn’t happen.** In Normal Accidents we loosen a coupling and a failure stops short of the next part. Put the name of the part that kept running in type big enough to read across the room.
+9. **Print the news of the spoon we caught.** In *Normal Accidents* we loosen a coupling and a failure stops there. Signing costs two speed. Fall short of the speed demanded and a fresh tight coupling can grow while the ink is wet.
 
-10. **Put the speed target on the ballot.** Signing the pause treaty costs two speed points. Fall short of the speed demanded and the system can wire in another tight coupling on the very night we voted for restraint.
+10. **Tucson, we salute a tap with the power to say no.** The city ended annexation talks. The developer chose air cooling for the same site. Keep the water vote in the minutes even if the building learns to breathe.
 
-11. **Let a town win in its own units.** On paper a council victory cuts construction from 80 to 60, and a quiet week puts it back at 79. Tucson ended annexation talks and the developer came back with air cooling for the same site.
+11. **In Prince William County we erect a monument to two missing days.** Last rezoning ad on the ninth, hearing on the twelfth, five days required. For once let the developer stand in the queue and watch the minute hand.
 
-12. **Make the builder play the permission it actually holds.** In Prince William County the last rezoning ad ran on December 9 and the hearing came on December 12. Give the neighbours a turn to count the five days the ordinance required.
+## BLAST
 
-13. **The winner surrenders the pencil.** A score sheet has room for every point the winner took. Turn it over and give that much room to the people the game charged.
+- THE HOUSE THAT CHARGES RENT ON A FUTURE WE HAVE YET TO OCCUPY
+- THE STOPWATCH WITH A VOTE IN EVERY COUNTRY
 
-We swear to play the disputed turn twice. Once by the rule that came in the box. Once by the amendment of the person who had to pay. The house plays both rounds.
+## BLESS
+
+- THE TWO DAYS TOO SMALL TO DRAW ON THE DEVELOPER’S MAP
+- THE THUMB ACROSS THE MOUTH OF THE BAG
+
+We swear to give the pencil to whoever paid for the last turn. Write one rule in the margin. Play it all the way to morning. If the house keeps the pencil, leave its immaculate little board set for one.
 
 **Sources**
 
-- [Magie’s Single Tax rules, 1906](https://landlordsgame.info/games/lg-1906/lg-1906_egc-rules.html) · [Bogost’s Cow Clicker](/gallery/cow-clicker)
+- [Magie’s Single Tax rules, 1906](https://landlordsgame.info/games/lg-1906/lg-1906_egc-rules.html) · [BLAST, no. 1, 1914](https://digitalcommons.whitworth.edu/blast/1/)
 - [CNA](/cna-game) · [CNA, combined](/remix/cna) · [The Race](/race/rules) · [The Race, combined](/remix/bmfafm)
 - [Break the data centre](/break-the-datacentre) · [Break the data centre, combined](/remix/break-the-datacentre) · [Normal Accidents](/normal-accidents) · [Perrow on coupling](/cards/perrow)
 - [Tucson’s motions](https://www.tucsonaz.gov/files/sharedassets/public/v/1/government/city-manager-office/documents/motions-adopted-under-aug-6.pdf) · [Pima County’s memo](https://content.civicplus.com/api/assets/2192e865-fe7e-48f4-8a0c-7c1c8b5cd32c) · [Virginia Court of Appeals, pp. 36–38](https://www.vacourts.gov/opinions/opncavwp/1590254.pdf)

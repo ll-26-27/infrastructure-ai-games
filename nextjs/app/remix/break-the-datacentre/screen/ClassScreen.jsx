@@ -20,10 +20,12 @@ const ENDINGS = {
 };
 
 // What is happening now, and what the room does meanwhile. Both follow a label mid-line, so each starts in lower case.
-function nowLine(phase, s) {
+function nowLine(phase, s, token) {
   switch (phase) {
     case "build": return [`part one, the town: turn ${Math.min(s.turn, TURNS)} of ${TURNS}. The player on the laptop walks the town and has ${s.ap} of ${AP_PER_TURN} action points left this turn.`, "the room calls out where to go: which building, which gamble, and when to end the turn at the clock tower."];
-    case "built": return ["the data centre is open. Before going in, the laptop draws one token from the town's bag.", "guess the colour: white or black?"];
+    case "built": return token
+      ? [`the data centre is open, and the town's bag drew ${token}. Next, the player walks in.`, "watch the night shift on the laptop: how fast will suspicion rise?"]
+      : ["the data centre is open. Before going in, the laptop draws one token from the town's bag.", "guess the colour: white or black?"];
     case "inside": return ["part two, inside the data centre: dressed as the chip boss, the player breaks five systems while the night shift walks the hall.", "watch the guards' flashlights on the laptop, and call out when one turns."];
     case "boardroom": return ["the boardroom: the player argues with the board, one member at a time, to make them take the data centre apart.", "listen to each member's worry: which argument answers it?"];
     case "stopped": return ["part one is won: the build never finished.", "is a delay a win? The backers move to another county, where the fight starts again."];
@@ -39,7 +41,9 @@ function lastPaper(lines, s, phase) {
   const card = EVENTS.find((e) => `Event: ${e.name}` === ev.name);
   const advance = Number((/moves (-?\d+) points/.exec(ev.text || "") || [])[1]) || 0;
   const outcome = s.build >= 100 ? "built" : phase === "stopped" ? "stopped" : null; // the last paper keeps its headline inside
-  return writePaper({ turn: ev.turn, lines: lines.filter((l) => l.turn === ev.turn && !l.event).reverse(), ev: card || { name: ev.name.replace(/^Event: /, ""), msg: ev.text, rec: ev.rec, d: {} }, advance, s, outcome });
+  // the figures as they stood when the turn ended (kept with the line), so they match the laptop's paper
+  const after = ev.after ? { ...s, ...ev.after } : s;
+  return writePaper({ turn: ev.turn, lines: lines.filter((l) => l.turn === ev.turn && !l.event).reverse(), ev: card || { name: ev.name.replace(/^Event: /, ""), msg: ev.text, rec: ev.rec, d: {} }, advance, s: after, before: ev.before || undefined, outcome });
 }
 
 const SECRET = { boardroom: "inside" }; // the lift to the boardroom is a secret: the room sees "inside" until an ending
@@ -51,7 +55,7 @@ export default function ClassScreen() {
     setState(st);
     if (st.phase === "intro" || (st.phase === "build" && st.turn === 1 && !st.last)) setLines([]);
     const l = st.last;
-    if (l) setLines((ls) => (ls.some((x) => x.turn === l.turn && x.name === l.name && x.text === l.text) ? ls : [l, ...ls].slice(0, 40)));
+    if (l) setLines((ls) => (ls.some((x) => x.turn === l.turn && x.name === l.name && x.text === l.text) ? ls : [{ ...l, after: l.event ? { build: st.build, support: st.support } : null }, ...ls].slice(0, 40)));
   }), []);
   const phase = SECRET[state?.phase] || state?.phase;
   useEffect(() => { window.scrollTo({ top: 0 }); }, [phase]);
@@ -68,7 +72,7 @@ export default function ClassScreen() {
   }
 
   const s = { turn: state.turn, ap: state.ap, build: state.build, support: state.support, funds: state.funds };
-  const [now, meanwhile] = nowLine(phase, s);
+  const [now, meanwhile] = nowLine(phase, s, state.token);
   const stageName = [...STAGES].reverse().find(([at]) => s.build >= at)?.[1] || "Land for sale";
   const last = state.last;
   const paper = lastPaper(lines, s, phase);

@@ -5,7 +5,7 @@ import { CHANNEL } from "../Game.jsx";
 import { Ending, FrontPage, Morning, Night, Players, Ranking, Topline, VoteResult, WorldMap, colorsFor } from "../Board.jsx";
 import { Avatar } from "../Face.jsx";
 
-export default function Screen() {
+export default function Screen({ course }) {
   const [state, setState] = useState(null);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function Screen() {
         <div className="cx-choosing">
           <p className="eyebrow">{game.year}</p>
           <h2>The leaders are choosing their cards</h2>
-          <p>{w.total ? `${w.locked} of ${w.total} locked in.` : "The countries run by the game are deciding."} {next ? `Now choosing: ${next.name}. Everyone else, eyes up here.` : ""} The countries run by the game have already decided. All cards are revealed at once, in the morning.</p>
+          <p>{w.total ? `${w.locked} of ${w.total} locked in.` : "The countries run by the game are deciding."} {next ? `Now choosing: ${next.leader ? `${next.leader} (${next.country})` : next.country}. Everyone else, eyes up here.` : ""} The countries run by the game have already decided. All cards are revealed at once, in the morning.</p>
           <div className="cx-locks">{game.players.filter((p) => !p.out).map((p) => {
             const humans = game.players.filter((q) => q.human && !q.out && !q.stunned);
             const done = p.stunned || !p.human || (w.total && humans.indexOf(p) < w.locked);
@@ -62,8 +62,8 @@ export default function Screen() {
       )}
 
       {night && <Night year={game.year} />}
-      {state.phase === "morning" && last && <Morning game={game} entry={last} />}
-      {(state.phase === "reveal" || state.phase === "ended") && last && <FrontPage game={game} entry={last} colorOf={colorOf} />}
+      {state.phase === "morning" && last && <Morning game={game} entry={last} course={course} />}
+      {(state.phase === "reveal" || state.phase === "ended") && last && <FrontPage game={game} entry={last} colorOf={colorOf} course={course} />}
       {state.phase === "ended" && game.ended && <Ending game={game} />}
 
       {!night && <div className="cx-board">

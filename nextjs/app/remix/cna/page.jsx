@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/Chrome.jsx";
 import { loadDatabase } from "../../database/load.mjs";
+import { classWords, courseNotes } from "./course.mjs";
 import Game from "./Game.jsx";
-import { CARDS, COUNTRIES, COUPLINGS, INCIDENTS, KINDS, PAUSE_YEARS, START_BAG, WILDS, recordHref } from "./engine.mjs";
+import { ALLIES_TO_WIN, BARS, BLOC, CARDS, COUNTRIES, COUPLINGS, INCIDENTS, KINDS, PAUSE_YEARS, START_BAG, TENSION_COOLS, WILDS, recordHref } from "./engine.mjs";
 import "./remix-cna.css";
 
 export const metadata = {
@@ -24,7 +25,7 @@ const mechanics = [
   ["Non-Player Characters", "The AI is a piece on the map that moves on its own and sets off incidents."],
   ["Roll / Spin and Move", "Every year the AI rolls a die to see where it stops."],
   ["Voting", "A pause starts only if every country still in the race votes yes."],
-  ["Bluffing", "Building in secret: your card shows only as a sealed envelope."],
+  ["Bluffing", "Building in secret looks like an ordinary investment to everyone else, so an inspection is a guess."],
   ["Take That", "Backing a protest at a rival's data-centre site stops their build if they build that year."],
   ["Cooperative Play", "A pause that holds three years is a win for everyone still standing."],
   ["Time Track", "Six, eight or ten years from 2027; if nobody switches it on, the last year decides."],
@@ -55,6 +56,8 @@ const fromRace = [
 export default async function CnaCombined() {
   const { shelves } = await loadDatabase();
   const world = shelves.world;
+  const course = courseNotes(shelves);
+  const words = classWords(shelves);
   const byId = new Map(world.records.map((r) => [r.id, r]));
   const events = world.events.map(({ id, title, date, where, kind, becomes }) => ({ id, title, date, where, kind, becomes }));
   const eventHref = (id) => `/timeline?show=accidents#${id}`;
@@ -65,8 +68,17 @@ export default async function CnaCombined() {
   for (const c of COUNTRIES) {
     const r = c.record?.[1] ? byId.get(c.record[1]) : null;
     const e = c.event ? world.events.find((x) => x.id === c.event) : null;
-    if (r) countries[c.id] = { title: r.title, description: r.description, href: recordHref(c.record) };
-    else if (e) countries[c.id] = { title: e.title, description: `A real breakdown there, on ${e.date}.`, href: eventHref(e.id) };
+    const why = (c.why || []).map((w) => ({
+      bars: w.bars,
+      text: w.text,
+      links: [
+        ...w.records.filter(([, id]) => byId.has(id)).map((rec) => ({ title: byId.get(rec[1]).title, href: recordHref(rec) })),
+        ...(w.event ? world.events.filter((x) => x.id === w.event).map((x) => ({ title: x.title, href: eventHref(x.id) })) : []),
+      ],
+    }));
+    if (r) countries[c.id] = { title: r.title, description: r.description, href: recordHref(c.record), why };
+    else if (e) countries[c.id] = { title: e.title, description: `A real breakdown there, on ${e.date}.`, href: eventHref(e.id), why };
+    else countries[c.id] = { why };
   }
 
   // Every record the game names, for the list at the bottom.
@@ -77,71 +89,10 @@ export default async function CnaCombined() {
   for (const x of INCIDENTS) note(x.record);
   for (const c of COUNTRIES) note(c.record);
   for (const c of COUPLINGS) note(c.record);
+  for (const c of COUNTRIES) for (const w of c.why || []) for (const r of w.records) note(r);
   const records = [...named.values()].sort((a, b) => a.title.localeCompare(b.title));
   const breakdowns = events.length;
 
-  const intro = (
-    <div className="cx-introwrap">
-          <header className="home-heading">
-            <p className="eyebrow">A combined game: the CNA game at the core</p>
-            <h1>CNA game, combined</h1>
-          </header>
-          <div className="cx-intro">
-            <p><b>How to play, in a minute.</b> You lead a country in the AI race. Set up below: make your leader, pick a country and a political system. Every year each leader is dealt a hand of seven cards and plays one in secret: pass the laptop, and everyone else watches the class screen. Then night falls, and in the morning the narrator tells what everyone did.</p>
-            <p>Keep all four of your bars above zero (safety, cybersecurity, allies, economy) while your AI climbs. Racing ahead puts black doom tokens in your bag; safety work puts white ones in. At 100 AI you may switch on superintelligence and draw one token: white, you win; black, everyone loses. Or call for a pause: if every country votes yes and it holds {PAUSE_YEARS} years, everyone still standing shares the win.</p>
-          </div>
-    </div>
-  );
-  const rules = (
-    <div className="cx-rules">
-          <div className="cx-rules-grid">
-            <div>
-              <h3>Your bars and your bag</h3>
-              <ul>
-                <li><b>AI progress:</b> the race, in stages: chatbots, agents from 40, automated research from 70. Each new stage adds doom tokens to your bag. At 100 you may switch on superintelligence.</li>
-                <li><b>AI safety:</b> at 0 your own AI goes rogue.</li>
-                <li><b>Cybersecurity:</b> how hard you are to hack. At 0 you are out.</li>
-                <li><b>Allyship:</b> your friends in the world. At 0 your leader is assassinated.</li>
-                <li><b>Economy:</b> pays for everything. At 0 you collapse.</li>
-                <li><b>The bag:</b> safe and doom tokens. The draw at the centre comes from your own bag, so what you put in it is what you get.</li>
-              </ul>
-            </div>
-            <div>
-              <h3>The cards</h3>
-              <p><b>Your hand:</b> every year each leader is dealt seven cards: two attacks, two to develop AI, two to reinforce, and a wildcard. One of them always helps your weakest bar. The countries the game runs choose from every card.</p>
-              <ul>{Object.entries(KINDS).map(([k, v]) => <li key={k} className={`k-${k}`}><b className="cx-dot">{v.label}:</b> {v.copy}</li>)}</ul>
-              <p>A wildcard is three face-down cards: half are good news, half are real breakdowns from the database that now happen to you. Lethal autonomous weapons are the strongest attack, and the most dangerous for everyone: two doom tokens go in your bag.</p>
-              <p>Cards resolve in order: protests, then reinforce, then develop, then wildcards, then attacks. So a protest can stop a build the same year, shoring up your defences protects you the same year, and an inspection catches what was built in secret that year. A successful hack, attack or assassination makes the target lose next year&apos;s turn.</p>
-              <p><b>Knock-on failures:</b> a heavy hit (10 or more off one bar) runs along the country&apos;s couplings, so Taiwan&apos;s trouble reaches everyone who buys its chips. See the list under Built from.</p>
-            </div>
-            <div>
-              <h3>The AI and the pause</h3>
-              <ul>
-                <li><b>The AI</b> rolls every year and stops in one country, or more as the world gets riskier. That country draws an incident.</li>
-                <li><b>A pause</b> is called with a card and voted on the next year, by everyone at once. It needs every yes. While it holds, AI doesn&apos;t grow and safe tokens come easier.</li>
-                <li><b>Breaking it:</b> play a card that grows AI and the pause ends, openly, for 10 allies. Or build in secret and hope nobody inspects you.</li>
-              </ul>
-            </div>
-            <div>
-              <h3>The news, the ranking and the class screen</h3>
-              <ul>
-                <li><b>Night and morning:</b> when the last leader has chosen, night falls; in the morning the narrator reads out what happened.</li>
-                <li><b>The Daily Compute:</b> then the year&apos;s front page: one headline and everyone&apos;s card, and, if you open it, the rest of the paper, with a cast of made-up leaders, CEOs, spies and hackers, the AI&apos;s stops and a table of how every country&apos;s points changed.</li>
-                <li><b>Power:</b> one number for how well a country is doing: 40% AI progress, 40% its four survival bars, and 20% its weakest bar. It doesn&apos;t count the bag, so the country at the top may be the one most likely to draw black.</li>
-                <li><b>The class screen:</b> open it from the button above the game and put it on the projector. It follows the game and never shows the cards being chosen.</li>
-              </ul>
-            </div>
-            <div>
-              <h3>The endings</h3>
-              <ul>
-                <li><b>One country wins:</b> it switches on superintelligence and draws white, or is the last one standing, or leads when time runs out.</li>
-                <li><b>Some countries win:</b> a pause holds {PAUSE_YEARS} years, or several draw white the same year, or several end the last year close together at the front with allies to spare.</li>
-                <li><b>Everyone loses:</b> a black token at the centre, the AI taking over (risk 100), world war (tension 100), or every economy giving out at once.</li>
-              </ul>
-            </div>
-          </div>
-    </div>
-  );
 
   return (
     <>
@@ -149,7 +100,7 @@ export default async function CnaCombined() {
       <main id="main" className="home-shell cx-shell">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>CNA game, combined</span></nav>
 
-        <Game data={{ events, countries }} intro={intro} rules={rules} />
+        <Game data={{ events, countries, course, words }} />
 
 
         <section className="cx-rules cx-credit">
@@ -160,7 +111,7 @@ export default async function CnaCombined() {
               <h3>What you asked for</h3>
               <ul>
                 <li><b>Hidden choices that stay hidden:</b> a cover screen passes the laptop from leader to leader, and the class screen shows who has chosen but never what.</li>
-                <li><b>A reveal like Mafia:</b> night falls, everyone chooses, and in the morning everyone wakes up and a narrator tells what happened.</li>
+                <li><b>A reveal like Mafia</b> (the party game Dmitry Davidoff made at Moscow State University in 1986, <a href="https://en.wikipedia.org/wiki/Mafia_(party_game)">Wikipedia</a>): night falls, everyone chooses, and in the morning everyone wakes up and a narrator tells what happened.</li>
                 <li><b>A simpler front page:</b> one headline and everyone&apos;s card; the rest of the paper opens if you want it.</li>
                 <li><b>More countries:</b> Brazil, Kenya and Nigeria join the race.</li>
                 <li><b>Make your own leader:</b> a simple face, put together from a few parts.</li>
@@ -188,6 +139,14 @@ export default async function CnaCombined() {
               <ul>{ideas.map(([slug, name, why]) => <li key={slug}><Link href={`/cards/${slug}`}>{name}</Link>: {why}</li>)}</ul>
               <h3>Real breakdowns, from the database</h3>
               <p>The bad half of the wildcard deck is the {breakdowns} real breakdowns on the <Link href="/timeline?show=accidents">timeline</Link> (October 20 to November 22, 2026): hacks, outages, cut cables and grid failures. Turn one over and it happens again, to you. What it does depends on what it became in the database: a hack hits cybersecurity, a grid failure the economy, a leak of model weights your AI and the world&apos;s risk.</p>
+            </div>
+            <div>
+              <h3>From the course</h3>
+              <p>These ideas come up in play, in the morning and in the paper, at the moment the game acts them out: once each a game.</p>
+              <ul>{Object.values(course).map((c) => <li key={c.id}><Link href={c.href}>{c.title}</Link>: {c.description}{c.reading && <> (<Link href={c.reading.href}>{c.reading.title}</Link>{c.reading.week ? `, week of ${c.reading.week}` : ""})</>}</li>)}</ul>
+              <h3>Your cards, from September 28</h3>
+              <p>Words from the cards the class wrote and sorted, in the <Link href="/database/card-index">card index</Link>, and where they are in the game:</p>
+              <ul>{words.map((w) => <li key={w.text}><b>{w.text}</b>{w.pile ? ` (${w.pile} pile)` : ""}: {w.where}</li>)}</ul>
             </div>
             <div>
               <h3>Records, from the <Link href="/database">database</Link></h3>

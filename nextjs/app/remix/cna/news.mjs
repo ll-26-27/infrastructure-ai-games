@@ -4,7 +4,8 @@ import { REAL_WHAT, longDate, placeOf, realEffect } from "./engine.mjs";
 
 const FIRST = ["Chip", "Ada", "Max", "Nova", "Rex", "Lumen", "Vera", "Byron", "Pixel", "Juno", "Otto", "Echo", "Tess", "Moss", "Ivy", "Cosmo"];
 const LAST = ["Gigaflop", "Overfit", "Backprop", "Gradient", "Kilowatt", "Latency", "Bitwise", "Cache", "Tokenski", "Hashwell", "Byteman", "Parameter", "Petaflop", "Dropout", "Softmax", "Loopwell"];
-const LAB_A = ["Deep", "Open", "Bright", "Quantum", "Silver", "Infinite", "Hyper", "Neon", "Cloud", "True"];
+// Made-up lab names, never a real one: Deep and Open are left out, so no name can come out as DeepMind or OpenAI.
+const LAB_A = ["Bright", "Quantum", "Silver", "Infinite", "Hyper", "Neon", "Cloud", "True", "Polar", "Velvet"];
 const LAB_B = ["Mind", "Spark", "Tensor", "Oracle", "Cortex", "Horizon", "Lattice", "Beacon", "Forge", "Loop"];
 const SPIES = ["Agent Velvet Teapot", "Agent Silent Mango", "Agent Grey Heron", "Agent Paper Lantern", "Agent Copper Sparrow", "Agent Quiet Walrus", "Agent Biscuit", "Agent Midnight Pretzel", "Agent Lemon Drizzle", "Agent Houseplant", "Agent Blue Thimble", "Agent Night Owl Nine"];
 const CREWS = ["the Midnight Kettle Collective", "Cozy Raccoon", "the Byte Hornets", "Error 418", "the Sleepless Pigeons", "Fancy Ferret", "the Semicolon Syndicate", "Packet Goblin"];
@@ -14,7 +15,7 @@ const hash = (text) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>>
 const from = (list, seed) => list[seed % list.length];
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 const THE = new Set(["United States", "European Union", "United Kingdom", "UAE"]);
-const named = (p) => (THE.has(p.country) && p.name === p.country ? `the ${p.name}` : p.name);
+const named = (p) => (THE.has(p.country) ? `the ${p.country}` : p.country);
 const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const poss = (name) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
@@ -22,10 +23,10 @@ const poss = (name) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 export function castOf(p) {
   const h = hash(p.id);
   const leaderName = `${from(FIRST, h)} ${from(LAST, h >> 3)}`;
-  const leader = p.human && p.name && p.name !== p.country ? p.name : `President ${leaderName}`;
+  const leader = p.leader || `President ${leaderName}`;
   return {
     leader: p.system === "authoritarian" && leader.startsWith("President") ? leader.replace("President", "Supreme Leader") : leader,
-    ceo: `${from(FIRST, h >> 5)} ${from(LAST, h >> 7)}`,
+    ceo: `${from(FIRST, (h >> 5) % FIRST.length === h % FIRST.length ? (h >> 5) + 1 : h >> 5)} ${from(LAST, h >> 7)}`, // never the leader's first name
     lab: `${from(LAB_A, h >> 2)}${from(LAB_B, h >> 6)}`,
     general: `General ${from(LAST, h >> 9)}`,
   };
@@ -76,7 +77,7 @@ export function writeNews(g, entry) {
     const tn = t ? named(t) : null;
     const spy = any(SPIES);
     if (e.type === "card" && e.blocked) brief.push(`${cap(n)} tried to build, but the protesters got there first. ${c.ceo} watches the cranes leave.`);
-    else if (e.type === "card") brief.push(BRIEF[e.card]?.(n, c) || `${n} plays ${e.card}.`);
+    else if (e.type === "card") brief.push(BRIEF[e.card === "secret" ? "invest" : e.card]?.(n, c) || `${n} plays ${e.card}.`); // a secret build reads as an investment
     if (e.type === "protest") {
       if (e.ok) add(7, "Public support", `Protesters stop ${poss(tn)} data centre`, `Neighbours of ${poss(tc.lab)} new site, backed by money traced to ${n}, win the vote on the permit. The cranes leave, and ${tn} has paid for a building it won't get.`, "attack");
       else brief.push(`${cap(n)} funds protests against data centres in ${tn}. Nothing was being built, but ${tc.leader} loses friends over it anyway.`);

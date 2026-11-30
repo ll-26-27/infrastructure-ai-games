@@ -15,13 +15,13 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 - **Hidden choices that are really hidden.** In the room you closed your eyes. Now a cover screen sits between leaders, and the class screen shows only who has chosen. True separate devices would need a server the game doesn't have; this is the one-laptop version.
 - **A simpler reveal.** The year's report had too many boxes. Now there is one headline and the cards; everything else is folded away.
-- **A cut scene like Mafia.** Night falls while everyone chooses; in the morning everyone wakes up and a narrator tells the story of the night. It stands in for the generated video you imagined.
+- **A cut scene like Mafia**, the party game Dmitry Davidoff made at Moscow State University in 1986 ([Wikipedia](https://en.wikipedia.org/wiki/Mafia_(party_game))). Night falls while everyone chooses; in the morning everyone wakes up and a narrator tells the story of the night. It stands in for the generated video you imagined.
 - **More countries.** Brazil, Kenya and Nigeria join the race, so there is a country in Latin America and two in Africa. Kenya is linked to the database's record of the data labellers there; Brazil and Nigeria to real breakdowns that happened in them in November 2026.
 - **Make your own leader.** A face put together from skin, hair, hair colour, eyes, mouth and one extra (glasses, shades, a crown, a cap, a headset). It means nothing in the game; it is just you, on the cover screen, the map and the ranking.
 
 ## From The Race (the BMFAFM game, `/race`)
 
-- **The bag of safe and doom tokens.** Every country has a bag everyone can see, starting with 2 white and 6 black. Racing cards put doom in; safety cards put safe tokens in.
+- **The bag of safe and doom tokens.** Every country has a bag everyone can see, starting with 4 white and 4 black, so the draw at the centre starts as an even bet and every card changes it. Racing cards put doom in; safety cards put safe tokens in.
 - **The draw at the centre.** At 100 AI you may switch on superintelligence and draw from your own bag: white, you win everything; black, everyone loses. It replaces the CNA game's hidden roll at AGI.
 - **The three rings** (chatbots, agents from 40, automated research from 70) along the AI bar. Crossing into a ring adds doom tokens.
 - **The doom track.** Every doom token added to any bag raises the world's AI risk; at 100 the AI takes over.
@@ -38,7 +38,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## New mechanic: a hand each year
 
-- **Hand Management**, from the mechanics list. Choosing among every card in the game took too long, so each leader now gets a fresh hand of seven each year. Years differ, and a hand without an attack, or without a way to fix your economy, is part of the game. The countries the game runs still choose from every card.
+- **Hand Management**, from the mechanics list. Choosing among every card in the game took too long, so each leader now gets a fresh hand of seven each year. Every hand has two attacks, two cards to develop AI, two to reinforce and a wildcard, and one card always helps your weakest bar, but which ones you get changes every year. The countries the game runs still choose from every card.
 
 ## From the class database
 
@@ -48,7 +48,16 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## The game's length
 
-A full decade ran too long for a class. The game now offers 6, 8 or 10 years (8 by default). In a shorter game AI grows faster by itself each year, so the centre, and the draw from the bag, is in reach whichever length you choose.
+A full decade ran too long for a class. The game now offers 6, 8 or 10 years (6 by default). In a shorter game AI grows faster by itself each year, so the centre, and the draw from the bag, is in reach whichever length you choose.
+
+## How it ends, in numbers
+
+- **Win on time:** when the last year ends, every country within 3 AI of the leader that has at least 25 allies shares the win. If only one country qualifies, it wins alone.
+- **World war:** world tension at 100 is war, and everyone loses. Tension eases by 12 at the end of every year, so it takes a run of strikes, killer robots or assassinations in a year or two to get there.
+- **The two political systems** start and grow differently (democracies gain allies every year, authoritarian states gain cybersecurity), and each card shows you its numbers for your own system. Neither system is the better bet: in thousands of test games they win about as often as each other.
+- **Countries the game runs** switch on superintelligence only when their bag gives them at least a 35% chance of white.
+- **Protests wait:** a protest at a country that isn't building yet stops its next build if it comes the following year.
+- **A secret build** looks like an ordinary investment to everyone else, so an inspection is a real guess.
 
 ## What stays as it was in the CNA game
 

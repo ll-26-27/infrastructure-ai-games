@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import world from "world-atlas/countries-110m.json";
-import { BARS, FIRST_YEAR, PAUSE_YEARS, RINGS, aiVisits, card, countryOf, incident, power, ranking, ringOf } from "./engine.mjs";
+import { BARS, FIRST_YEAR, PAUSE_YEARS, RINGS, TENSION_COOLS, aiVisits, card, countryOf, incident, power, ranking, ringOf } from "./engine.mjs";
 import { Avatar, Face } from "./Face.jsx";
 
 const COLORS = ["#c58cff", "#ff6fb5", "#5fe1e6", "#ffd84a", "#ff9a3d", "#7fc787", "#8ab4ff", "#ff8a80", "#e6e6a0", "#b0ffd8"];
@@ -22,14 +22,52 @@ const REGIONS = [
   ["Southeast Asia", [110, 5]], ["Oceania", [135, -25]],
 ];
 
+// The course in the game: when a mechanic acts out an idea from the readings, the morning and the paper say so. Each idea
+// comes up at most once a game, the first year it fits, and one a year at most. `course` holds the course database's
+// records for these ids (title, description, reading), passed in by the page.
+const COURSE_MOMENTS = [
+  ["invisible-work", (e) => e.type === "cascade" && e.who === "ke", "Kenya's labellers stopped, and the models downstream felt it."],
+  ["complexity-and-coupling", (e) => e.type === "cascade", "A failure in one country ran along a coupling into others."],
+  ["visible-upon-breakdown", (e) => e.type === "wild" && e.real, "A real breakdown came back, and the infrastructure behind it was suddenly visible."],
+  ["today-human-in-the-loop", (e) => e.type === "deal", "A leader was asked to approve what the AI proposed."],
+  ["autonomous-technology", (e) => (e.type === "draw" && !e.safe) || (e.type === "out" && e.bar === "safety") || (e.type === "incident" && e.incident === "escape"), "A machine did something no one decided."],
+  ["infrastructure-space", (e) => e.type === "protest", "A fight over a data centre was a fight over the place it stands."],
+  ["artifacts-have-politics", (e) => e.type === "card" && ["regulation", "surveillance", "mass"].includes(e.card), "The same card did different things in a democracy and an authoritarian state."],
+];
+function momentFor(entry, seen) {
+  for (const [id, test, why] of COURSE_MOMENTS) if (!seen.has(id) && entry.events.some(test)) return { id, why };
+  return null;
+}
+export function courseMoment(game, entry, course) {
+  if (!course) return null;
+  const seen = new Set();
+  for (const e of game.history) {
+    if (e === entry || e.year === entry.year) break;
+    const m = momentFor(e, seen);
+    if (m) seen.add(m.id);
+  }
+  const m = momentFor(entry, seen);
+  return m && course[m.id] ? { ...course[m.id], why: m.why } : null;
+}
+
+export function CourseNote({ note, style }) {
+  if (!note) return null;
+  return (
+    <aside className="cx-course" style={style}>
+      <p className="cx-kicker">From the course{note.reading?.week ? ` · week of ${note.reading.week}` : note.week ? ` · ${note.week}` : ""}</p>
+      <p>{note.why} <a href={note.href} target="_blank" rel="noreferrer"><b>{note.title}</b></a>: {note.description}{note.reading && <> From <a href={note.reading.href} target="_blank" rel="noreferrer">{note.reading.title}</a>.</>}</p>
+    </aside>
+  );
+}
+
 // A real breakdown, cited after the story it set off.
 function Cite({ c }) {
   if (!c) return null;
   return <> <a href={c.href} target="_blank" rel="noreferrer"><i>{c.title}</i></a> ({c.when}).</>;
 }
 
-// What a played card shows to everyone: building in secret shows only as a sealed envelope.
-export const shownTitle = (c) => (c.id === "secret" ? "✉ A sealed envelope" : c.title);
+// What a played card shows to everyone: a secret build looks like an ordinary investment, so an inspection is a guess.
+export const shownTitle = (c) => (c.id === "secret" ? card("invest").title : c.title);
 
 export function Topline({ game, year }) {
   const v = aiVisits(game.world.risk);
@@ -41,7 +79,7 @@ export function Topline({ game, year }) {
         <span className="cx-of">of {FIRST_YEAR}–{game.last}</span>
       </div>
       <Meter label="World AI risk" hint="Every doom token added to any bag raises it. At 100 the AI takes over and everyone loses." value={game.world.risk} color="var(--pink)" note={`the AI visits ${v} ${v === 1 ? "country" : "countries"} a year`} />
-      <Meter label="World tension" hint="At 100, world war: everyone loses." value={game.world.tension} color="var(--orange)" />
+      <Meter label="World tension" hint={`At 100, world war: everyone loses. It eases by ${TENSION_COOLS} at the end of every year.`} value={game.world.tension} color="var(--orange)" />
       {game.pause && <div className="cx-pause-tag" title="While the pause holds, nobody's AI grows. If it holds three years, everyone still standing shares the win.">Pause in force · {game.pause.years} of {PAUSE_YEARS} years</div>}
     </div>
   );
@@ -175,9 +213,9 @@ export function Players({ game, colorOf, you = true }) {
               <span className="cx-avatar"><Avatar p={p} size={34} /></span>
               <div>
                 <b>{p.out ? "" : `#${i + 1} `}{p.name}</b>
-                <small>{p.name !== p.country ? `${p.country} · ` : ""}{p.system === "authoritarian" ? "Authoritarian" : "Democratic"}{p.human ? (you ? " · you" : " · player") : ""}</small>
+                <small>{p.leader ? `${p.leader} · ` : ""}{p.system === "authoritarian" ? "Authoritarian" : "Democratic"}{p.human ? (you ? " · you" : " · player") : ""}</small>
               </div>
-              {p.out ? <span className="cx-tag is-out">OUT</span> : p.stunned ? <span className="cx-tag">loses a turn</span> : p.hidden ? <span className="cx-tag is-env" title="Something is in its envelope">✉ sealed</span> : <span className="cx-power" title="Power score">{power(p)}</span>}
+              {p.out ? <span className="cx-tag is-out">OUT</span> : p.stunned ? <span className="cx-tag">loses a turn</span> : <span className="cx-power" title="Power score">{power(p)}</span>}
             </div>
             {p.out ? <p className="cx-small cx-muted">Out in {p.out.year}. {p.out.why}</p> : (
               <>
@@ -218,9 +256,10 @@ export function VoteResult({ game, colorOf }) {
 
 // The front page for one year. One headline and every card turned over; the rest of the paper is there for whoever
 // wants it.
-export function FrontPage({ game, entry, colorOf }) {
+export function FrontPage({ game, entry, colorOf, course }) {
   const P = (id) => game.players.find((p) => p.id === id);
   const n = entry.news;
+  const note = courseMoment(game, entry, course);
   return (
     <article className="cx-paper">
       <header className="cx-masthead">
@@ -234,6 +273,7 @@ export function FrontPage({ game, entry, colorOf }) {
         <h3>{n.lead.title}</h3>
         <p>{n.lead.body}<Cite c={n.lead.cite} /></p>
       </div>
+      <CourseNote note={note} />
 
       <div className="cx-revealed">
         {entry.plays.map((x, i) => {
@@ -304,8 +344,9 @@ export function Night({ year, onDone }) {
   );
 }
 
-export function Morning({ game, entry, onDone }) {
+export function Morning({ game, entry, onDone, course }) {
   const n = entry.news;
+  const note = courseMoment(game, entry, course);
   const lines = [n.lead, ...n.stories.slice(0, 3)];
   const ending = !!game.ended;
   return (
@@ -320,7 +361,8 @@ export function Morning({ game, entry, onDone }) {
           </li>
         ))}
       </ol>
-      {onDone && <div className="cx-actions" style={{ animationDelay: `${0.6 + lines.length * 1.8}s` }}><button className="cx-btn" onClick={onDone}>{ending ? "How it ends →" : "Read the paper →"}</button></div>}
+      <CourseNote note={note} style={{ animationDelay: `${0.6 + lines.length * 1.8}s` }} />
+      {onDone && <div className="cx-actions" style={{ animationDelay: `${0.6 + lines.length * 1.8 + (note ? 1.2 : 0)}s` }}><button className="cx-btn" onClick={onDone}>{ending ? "How it ends →" : "Read the paper →"}</button></div>}
     </section>
   );
 }

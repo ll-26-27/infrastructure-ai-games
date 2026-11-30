@@ -5,7 +5,7 @@
 import { writeNews } from "./news.mjs";
 
 export const FIRST_YEAR = 2027;
-export const YEARS = 8; // the default; the setup offers 6, 8 or 10 years
+export const YEARS = 6; // the default; the setup offers 6, 8 or 10 years
 export const LENGTHS = [6, 8, 10];
 // AI grows by itself every year; in a shorter game it grows faster, so the centre is in reach either way.
 const DRIFT = { 6: 9, 8: 6, 10: 3 };
@@ -29,30 +29,35 @@ export const RINGS = [
 export const ringOf = (ai) => (ai >= 100 ? 3 : ai >= 70 ? 2 : ai >= 40 ? 1 : 0);
 
 // The bag (from The Race): white tokens are safe, black tokens are doom. Everyone can see every bag.
-export const START_BAG = { white: 2, black: 6 };
+export const START_BAG = { white: 4, black: 4 };
 export const RISK_PER_BLACK = 2; // every doom token added to any bag raises the world's AI risk: The Race's doom track
-export const PAUSE_YEARS = 3; // a pause treaty that holds this many years ends the game in a shared win
+export const PAUSE_YEARS = 3;
+export const TENSION_COOLS = 12; // world tension eases this much at the end of every year
+export const ALLIES_TO_WIN = 25;
+export const BLOC = 3; // when time runs out, countries within this much AI of the leader share the win // a win on time needs at least this many allies // a pause treaty that holds this many years ends the game in a shared win
 export const SECRET_AI = 8;
 
 // Up to ten major players in AI. `system` is the default for NPCs; a player chooses their own.
 // `iso` are the countries on the map (numeric ISO codes) that each one lights up.
 const EU = ["040", "056", "100", "191", "196", "203", "208", "233", "246", "250", "276", "300", "348", "372", "380", "428", "440", "442", "470", "528", "616", "620", "642", "703", "705", "724", "752"];
 export const COUNTRIES = [
-  { id: "us", name: "United States", system: "democratic", iso: ["840"], at: [-98, 39], record: ["governments", "united-states"], start: { ai: 30, safety: 45, cyber: 60, allies: 65, econ: 70 }, leans: { develop: 3, reinforce: 1.5, attack: 1.2 } },
-  { id: "cn", name: "China", system: "authoritarian", iso: ["156"], at: [104, 35], record: ["governments", "china"], start: { ai: 28, safety: 40, cyber: 65, allies: 45, econ: 65 }, leans: { develop: 3, reinforce: 1.5, attack: 1.5 } },
-  { id: "eu", name: "European Union", system: "democratic", iso: EU, at: [12, 50], record: ["governments", "european-union"], start: { ai: 20, safety: 60, cyber: 55, allies: 70, econ: 65 }, leans: { develop: 1.5, reinforce: 3, attack: 0.5 } },
-  { id: "uk", name: "United Kingdom", system: "democratic", iso: ["826"], at: [-2, 54], record: null, start: { ai: 22, safety: 55, cyber: 60, allies: 65, econ: 55 }, leans: { develop: 2, reinforce: 2.5, attack: 0.8 } },
-  { id: "in", name: "India", system: "democratic", iso: ["356"], at: [79, 22], record: ["datacentres", "google-visakhapatnam"], start: { ai: 15, safety: 45, cyber: 45, allies: 60, econ: 60 }, leans: { develop: 3, reinforce: 1.5, attack: 0.6 } },
-  { id: "jp", name: "Japan", system: "democratic", iso: ["392"], at: [138, 37], record: ["governments", "japan-chip-tool-controls"], start: { ai: 18, safety: 55, cyber: 55, allies: 65, econ: 60 }, leans: { develop: 2, reinforce: 2.5, attack: 0.5 } },
-  { id: "kr", name: "South Korea", system: "democratic", iso: ["410"], at: [128, 36], record: ["compute", "samsung-pyeongtaek"], start: { ai: 18, safety: 50, cyber: 55, allies: 60, econ: 60 }, leans: { develop: 2.5, reinforce: 2, attack: 0.6 } },
-  { id: "tw", name: "Taiwan", system: "democratic", iso: ["158"], at: [121, 24], record: ["governments", "taiwan"], start: { ai: 16, safety: 50, cyber: 50, allies: 55, econ: 65 }, leans: { develop: 2, reinforce: 2.5, attack: 0.4 } },
-  { id: "ae", name: "UAE", system: "authoritarian", iso: ["784"], at: [54, 24], record: ["datacentres", "stargate-uae"], start: { ai: 14, safety: 45, cyber: 50, allies: 55, econ: 70 }, leans: { develop: 3, reinforce: 1.2, attack: 0.6 } },
-  { id: "ru", name: "Russia", system: "authoritarian", iso: ["643"], at: [90, 60], record: null, event: "2026-11-10-hosting-providers-russia-belarus", start: { ai: 15, safety: 35, cyber: 60, allies: 35, econ: 45 }, leans: { develop: 1.5, reinforce: 1.2, attack: 3 } },
-  { id: "br", name: "Brazil", system: "democratic", iso: ["076"], at: [-52, -10], record: null, event: "2026-11-06-port-of-santos", start: { ai: 12, safety: 45, cyber: 40, allies: 60, econ: 55 }, leans: { develop: 2.5, reinforce: 2, attack: 0.4 } },
-  { id: "ke", name: "Kenya", system: "democratic", iso: ["404"], at: [38, 0], record: ["people", "sama-openai-labellers-kenya"], start: { ai: 10, safety: 45, cyber: 40, allies: 60, econ: 45 }, leans: { develop: 2.5, reinforce: 2, attack: 0.3 } },
-  { id: "ng", name: "Nigeria", system: "democratic", iso: ["566"], at: [8, 9], record: null, event: "2026-11-19-nigeria-grid-trip", start: { ai: 10, safety: 40, cyber: 40, allies: 55, econ: 50 }, leans: { develop: 3, reinforce: 1.5, attack: 0.4 } },
+  { id: "us", name: "United States", system: "democratic", iso: ["840"], at: [-98, 39], record: ["governments", "united-states"], start: { ai: 30, safety: 45, cyber: 60, allies: 65, econ: 70 }, leans: { develop: 3, reinforce: 1.5, attack: 1.2 } , why: [{ bars: ["ai"], text: "Home of the biggest labs", records: [["labs", "openai"], ["labs", "anthropic"], ["labs", "google-deepmind"]] }, { bars: ["econ"], text: "Pays to build chip factories at home", records: [["governments", "chips-act"]] }] },
+  { id: "cn", name: "China", system: "authoritarian", iso: ["156"], at: [104, 35], record: ["governments", "china"], start: { ai: 28, safety: 40, cyber: 65, allies: 45, econ: 65 }, leans: { develop: 3, reinforce: 1.5, attack: 1.5 } , why: [{ bars: ["ai"], text: "Its own labs and its own AI chips", records: [["labs", "deepseek"], ["labs", "alibaba-cloud"], ["compute", "huawei-ascend"]] }, { bars: ["allies"], text: "The target of other countries' export controls", records: [["governments", "export-controls"], ["governments", "japan-chip-tool-controls"], ["governments", "dutch-chip-tool-controls"]] }] },
+  { id: "eu", name: "European Union", system: "democratic", iso: EU, at: [12, 50], record: ["governments", "european-union"], start: { ai: 20, safety: 60, cyber: 55, allies: 70, econ: 65 }, leans: { develop: 1.5, reinforce: 3, attack: 0.5 } , why: [{ bars: ["safety"], text: "The first broad law on AI", records: [["governments", "eu-ai-act"]] }, { bars: ["ai"], text: "One leading lab of its own", records: [["labs", "mistral-ai"]] }] },
+  { id: "uk", name: "United Kingdom", system: "democratic", iso: ["826"], at: [-2, 54], record: null, start: { ai: 22, safety: 55, cyber: 60, allies: 65, econ: 55 }, leans: { develop: 2, reinforce: 2.5, attack: 0.8 } , why: [{ bars: ["ai"], text: "DeepMind began in London", records: [["labs", "google-deepmind"]] }] },
+  { id: "in", name: "India", system: "democratic", iso: ["356"], at: [79, 22], record: ["datacentres", "google-visakhapatnam"], start: { ai: 15, safety: 45, cyber: 45, allies: 60, econ: 60 }, leans: { develop: 3, reinforce: 1.5, attack: 0.6 } , why: [{ bars: ["ai", "econ"], text: "A gigawatt-scale data centre under construction", records: [["datacentres", "google-visakhapatnam"]] }] },
+  { id: "jp", name: "Japan", system: "democratic", iso: ["392"], at: [138, 37], record: ["governments", "japan-chip-tool-controls"], start: { ai: 18, safety: 55, cyber: 55, allies: 65, econ: 60 }, leans: { develop: 2, reinforce: 2.5, attack: 0.5 } , why: [{ bars: ["ai"], text: "Makes the machines that make chips, more than models", records: [["compute", "tokyo-electron"]] }, { bars: ["allies"], text: "Joined the controls on chip-making tools", records: [["governments", "japan-chip-tool-controls"]] }] },
+  { id: "kr", name: "South Korea", system: "democratic", iso: ["410"], at: [128, 36], record: ["compute", "samsung-pyeongtaek"], start: { ai: 18, safety: 50, cyber: 55, allies: 60, econ: 60 }, leans: { develop: 2.5, reinforce: 2, attack: 0.6 } , why: [{ bars: ["ai", "econ"], text: "Makes the memory every AI chip needs", records: [["compute", "samsung-pyeongtaek"], ["compute", "sk-hynix"]] }] },
+  { id: "tw", name: "Taiwan", system: "democratic", iso: ["158"], at: [121, 24], record: ["governments", "taiwan"], start: { ai: 16, safety: 50, cyber: 50, allies: 55, econ: 65 }, leans: { develop: 2, reinforce: 2.5, attack: 0.4 } , why: [{ bars: ["econ"], text: "Makes the most advanced chips in the world", records: [["compute", "tsmc"]] }, { bars: ["ai"], text: "But one earthquake from losing them", records: [["risks", "an-earthquake-in-taiwan"]] }] },
+  { id: "ae", name: "UAE", system: "authoritarian", iso: ["784"], at: [54, 24], record: ["datacentres", "stargate-uae"], start: { ai: 14, safety: 45, cyber: 50, allies: 55, econ: 70 }, leans: { develop: 3, reinforce: 1.2, attack: 0.6 } , why: [{ bars: ["econ", "ai"], text: "Money for a 1 GW cluster, built for an American lab", records: [["datacentres", "stargate-uae"]] }] },
+  { id: "ru", name: "Russia", system: "authoritarian", iso: ["643"], at: [90, 60], record: null, event: "2026-11-10-hosting-providers-russia-belarus", start: { ai: 15, safety: 35, cyber: 60, allies: 35, econ: 45 }, leans: { develop: 1.5, reinforce: 1.2, attack: 3 } , why: [{ bars: [], text: "No record in the database explains Russia's start: its numbers are the CNA game's own", records: [] }] },
+  { id: "br", name: "Brazil", system: "democratic", iso: ["076"], at: [-52, -10], record: null, event: "2026-11-06-port-of-santos", start: { ai: 12, safety: 45, cyber: 40, allies: 60, econ: 55 }, leans: { develop: 2.5, reinforce: 2, attack: 0.4 } , why: [{ bars: ["cyber"], text: "A cyberattack hit the authority that runs its biggest port", records: [], event: "2026-11-06-port-of-santos" }] },
+  { id: "ke", name: "Kenya", system: "democratic", iso: ["404"], at: [38, 0], record: ["people", "sama-openai-labellers-kenya"], start: { ai: 10, safety: 45, cyber: 40, allies: 60, econ: 45 }, leans: { develop: 2.5, reinforce: 2, attack: 0.3 } , why: [{ bars: ["ai", "econ"], text: "Its workers label the data other countries' models learn from, and the work can leave overnight", records: [["people", "sama-openai-labellers-kenya"], ["people", "remotasks-exit-kenya"]] }] },
+  { id: "ng", name: "Nigeria", system: "democratic", iso: ["566"], at: [8, 9], record: null, event: "2026-11-19-nigeria-grid-trip", start: { ai: 10, safety: 40, cyber: 40, allies: 55, econ: 50 }, leans: { develop: 3, reinforce: 1.5, attack: 0.4 } , why: [{ bars: ["econ"], text: "Its national grid tripped in November 2026", records: [], event: "2026-11-19-nigeria-grid-trip" }, { bars: ["allies"], text: "Linked to Europe by undersea cable", records: [["materials", "2africa-cable"]] }] },
 ];
 export const MAX_COUNTRIES = 10;
+// Each country's `why` says which records its starting bars come from. The numbers for the first ten countries are the
+// CNA game's; the records say why they are what they are.
 
 // Tight couplings (from Normal Accidents, and Perrow's idea card): what one country supplies to others. When a country
 // takes a heavy hit (10 or more off one bar), the failure runs along its couplings and every country it supplies loses
@@ -90,13 +95,13 @@ export const CARDS = [
   { id: "ceo", kind: "attack", title: "Their top tech CEO cheats with a spy", target: true, text: "A honey trap. Their lab leaks to you: they lose AI, you gain it. If it comes out, you lose allies.", from: [["labs", null]] },
   { id: "laws", kind: "attack", title: "Deploy lethal autonomous weapons", target: true, text: "Machines that choose their own targets. Hard to stop: they lose a lot of economy and cybersecurity and next year's turn. You lose many allies, the world gets far tenser and riskier, and two doom tokens go in your bag.", from: [] },
   { id: "inspect", kind: "attack", title: "Inspect their data centres", target: true, race: true, text: "Open their envelope. If they are hiding compute they lose it, and if a pause is on they lose 15 allies for cheating and you gain 5. If it's empty, the inspection cost you 3 economy.", from: [["datacentres", "hyperscale-data-centre"]] },
-  { id: "protest", kind: "attack", title: "Back the protest at their data-centre site", target: true, text: "Fund the local campaign against their next build. If they build this year (data centres, a space data centre, or a rush to AGI), public support wins: they pay for it and get no AI. If they don't, the campaign still costs them 5 allies. It costs you 3 economy.", from: [["people", "local-communities"], ["people", "data-center-watch"]] },
+  { id: "protest", kind: "attack", title: "Back the protest at their data-centre site", target: true, text: "Fund the local campaign against their next build. If they build this year or next (data centres, a space data centre, or a rush to AGI), public support wins: they pay for it and get no AI. If they aren't building yet, the campaign costs them 3 allies now. It costs you 3 economy.", from: [["people", "local-communities"], ["people", "data-center-watch"]] },
   { id: "invest", kind: "develop", title: "Internal investment", text: "Put money into your own industry. Economy up, a little AI.", fx: { econ: 12, ai: 4 }, world: {}, from: [["governments", "chips-act"]] },
   { id: "datacentres", kind: "develop", title: "Build more data centres", text: "More compute, paid for out of the economy.", fx: { ai: 10, econ: -5 }, bag: { black: 1 }, breaks: true, world: {}, from: [["datacentres", "hyperscale-data-centre"], ["datacentres", "stargate-abilene"]] },
   { id: "agi", kind: "develop", title: "Accelerate towards AGI", text: "Race ahead and cut corners. Big AI gain, safety falls, and three doom tokens go in your bag.", fx: { ai: 16, safety: -10 }, bag: { black: 3 }, breaks: true, world: {}, from: [["models", null]] },
   { id: "space", kind: "develop", title: "Make a space data centre", text: "Expensive, but hard to reach: AI and cybersecurity up, economy down.", fx: { ai: 12, cyber: 5, econ: -12 }, bag: { black: 1 }, breaks: true, world: {}, from: [["energy", null]] },
   { id: "military", kind: "develop", title: "AI military integration", text: "Put AI in the army. Your attacks, and lethal autonomous weapons above all, get stronger from now on; your neighbours get nervous.", fx: { ai: 8, cyber: 6, allies: -4 }, bag: { black: 1 }, breaks: true, world: { risk: 3, tension: 10 }, from: [] },
-  { id: "secret", kind: "develop", title: "Build in secret", race: true, text: `Put ${SECRET_AI} AI in your sealed envelope, for 6 economy. It joins your AI at the end of the year, or, during a pause, when the pause ends. Hiding compute during a pause is cheating, and an inspection catches it.`, fx: { econ: -6 }, world: {}, from: [["datacentres", "building-a-data-centre"]] },
+  { id: "secret", kind: "develop", title: "Build in secret", race: true, text: `Everyone else sees an ordinary investment. Put ${SECRET_AI} AI in your sealed envelope, for 6 economy. It joins your AI at the end of the year, or, during a pause, when the pause ends. Hiding compute during a pause is cheating, and an inspection catches it.`, fx: { econ: -6 }, world: {}, from: [["datacentres", "building-a-data-centre"]] },
   { id: "regulation", kind: "reinforce", title: "Regulation", text: "Write the rules. Safety up, AI slower, one safe token. Democracies win friends for it.", fx: { safety: 12, ai: -4 }, bag: { white: 1 }, world: { risk: -4 }, from: [["governments", "eu-ai-act"], ["governments", "california-sb-53"]] },
   { id: "killswitch", kind: "reinforce", title: "Use the killswitch", text: "Shut your frontier models down for a year. Safety jumps, AI drops, two safe tokens, the world calms.", fx: { safety: 25, ai: -15 }, bag: { white: 2 }, world: { risk: -10 }, from: [["risks", "a-safety-incident"]] },
   { id: "agency", kind: "reinforce", title: "Create a government agency", text: "Someone whose job is to watch AI. Safety and cybersecurity up, one safe token, a little economy down.", fx: { safety: 8, cyber: 8, econ: -4 }, bag: { white: 1 }, world: {}, from: [["governments", "us-ai-action-plan"]] },
@@ -109,6 +114,15 @@ export const CARDS = [
 ];
 
 export const card = (id) => CARDS.find((c) => c.id === id);
+
+// What a card does to your own bars under your political system (Winner's idea: the same card, different politics).
+export function cardFx(c, system) {
+  const fx = { ...(c.fx || {}) };
+  if (c.id === "regulation") fx.allies = system === "democratic" ? 5 : 1;
+  if (c.id === "surveillance" && system === "democratic") fx.allies = -8;
+  if (c.id === "mass" && system === "authoritarian") fx.allies = -4;
+  return fx;
+}
 const BUILDS = ["datacentres", "space", "agi"];
 
 // Each year every leader is dealt a hand (Hand Management): two cards of each kind and one wildcard. One card in the
@@ -239,7 +253,7 @@ export function newGame(setup, data = {}) {
   for (const h of setup.humans) {
     const c = COUNTRIES.find((x) => x.id === h.country);
     used.add(c.id);
-    players.push({ id: c.id, country: c.name, human: true, name: h.name || c.name, system: h.system, avatar: h.avatar || "🙂", face: h.face || null, ...fresh(c) });
+    players.push({ id: c.id, country: c.name, human: true, name: c.name, leader: h.name?.trim() || null, system: h.system, avatar: h.avatar || "🙂", face: h.face || null, ...fresh(c) });
   }
   const npcAvatars = shuffle(AVATARS.filter((a) => !setup.humans.some((h) => h.avatar === a)));
   for (const id of setup.rivals) {
@@ -254,7 +268,7 @@ export function newGame(setup, data = {}) {
 }
 
 function applySystemStart(p) {
-  if (p.system === "authoritarian") { p.bars.cyber = clamp(p.bars.cyber + 8); p.bars.allies = clamp(p.bars.allies - 8); }
+  if (p.system === "authoritarian") { p.bars.cyber = clamp(p.bars.cyber + 8); p.bars.allies = clamp(p.bars.allies - 5); }
   else { p.bars.allies = clamp(p.bars.allies + 5); p.bars.safety = clamp(p.bars.safety + 5); }
 }
 
@@ -287,8 +301,8 @@ export function playable(game, p) {
 export function npcVote(game, p) {
   const left = alive(game);
   const top = Math.max(...left.map((q) => q.bars.ai));
-  let score = game.world.risk / 100 + (p.bars.ai < top - 8 ? 0.35 : 0) + (p.system === "democratic" ? 0.15 : 0) + (odds(p) < 0.3 ? 0.1 : 0);
-  if (p.bars.ai === top) score -= 0.25;
+  let score = 0.05 + game.world.risk / 100 + (p.bars.ai < top - 8 ? 0.35 : 0) + (p.system === "democratic" ? 0.15 : 0) + (odds(p) < 0.4 ? 0.1 : 0);
+  if (p.bars.ai === top) score -= 0.2;
   if (p.bars.ai >= 85) score -= 0.4;
   return score + Math.random() * 0.35 > 0.6;
 }
@@ -319,7 +333,7 @@ export function npcChoice(game, p) {
 
   // At the centre: switch it on when the bag is kind enough, when a rival is close, or when time is running out.
   if (b.ai >= 100) {
-    if (odds(p) >= 0.35 || last || (leader && leader.bars.ai >= 92) || Math.random() < 0.25) return choose("switch");
+    if (odds(p) >= 0.35) return choose("switch");
     return choose(Math.random() < 0.6 ? "interpretability" : "killswitch");
   }
   if (b.safety < 22) return choose(Math.random() < 0.5 ? "interpretability" : "killswitch");
@@ -425,13 +439,14 @@ export function resolveYear(game, choices) {
     if (!t || t.out) continue;
     add(p, { econ: -3 });
     const theirs = plays.find((y) => y.who === t.id)?.card;
+    if (!BUILDS.includes(theirs)) t.protested = 2; // the campaign waits for their next build, this year or next
     if (BUILDS.includes(theirs)) {
       blocked.add(t.id);
       say(`${p.name} backs the protest at ${poss(t.name)} data-centre site, and public support wins: the build is stopped. ${t.name} pays for it and gets no AI.`, "attack", p.id, t.id, "attack");
       ev({ type: "protest", who: p.id, target: t.id, ok: true, card: theirs });
     } else {
-      add(t, { allies: -5 });
-      say(`${p.name} backs a protest against ${poss(t.name)} data centres. Nothing was being built, but the campaign costs ${t.name} 5 allies.`, "attack", p.id, t.id, "attack");
+      add(t, { allies: -3 });
+      say(`${p.name} backs a protest against ${poss(t.name)} data centres. Nothing is being built yet: the campaign costs ${t.name} 3 allies, and will stop its next build if it comes next year.`, "attack", p.id, t.id, "attack");
       ev({ type: "protest", who: p.id, target: t.id, ok: false });
     }
   }
@@ -439,6 +454,7 @@ export function resolveYear(game, choices) {
   for (const x of sorted) {
     const p = P(x.who);
     const c = card(x.card);
+    if (p.protested && BUILDS.includes(c.id) && !blocked.has(p.id)) { blocked.add(p.id); p.protested = 0; say(`The protest waiting at ${poss(p.name)} site is still there.`, "attack", null, p.id, "attack"); ev({ type: "protest", who: null, target: p.id, ok: true, card: c.id, waited: true }); }
     if (blocked.has(p.id) && BUILDS.includes(c.id)) {
       add(p, { econ: c.fx.econ || 0 });
       say(`${p.name}: ${c.title}, stopped by the protest. It pays and gets nothing.`, "fail", p.id, null, c.kind);
@@ -446,10 +462,7 @@ export function resolveYear(game, choices) {
       continue;
     }
     if (c.kind === "reinforce" || c.kind === "develop") {
-      const fx = { ...c.fx };
-      if (c.id === "regulation") fx.allies = p.system === "democratic" ? 5 : 1;
-      if (c.id === "surveillance" && p.system === "democratic") fx.allies = -8;
-      if (c.id === "mass" && p.system === "authoritarian") fx.allies = -4;
+      const fx = cardFx(c, p.system);
       if (c.id === "military") p.military = true;
       if (g.pause && c.breaks) {
         g.pause = null;
@@ -466,7 +479,7 @@ export function resolveYear(game, choices) {
       if (c.id === "secret") p.hidden += SECRET_AI;
       if (c.id === "pause") pauseCalled = true;
       const tokens = c.bag ? [c.bag.white && `+${c.bag.white + (g.pause ? 1 : 0)} safe`, c.bag.black && `+${c.bag.black} doom`].filter(Boolean).join(", ") : "";
-      const title = c.id === "secret" ? "Something is being built, out of sight" : c.title;
+      const title = c.id === "secret" ? card("invest").title : c.title; // a secret build looks like an ordinary investment
       say(`${p.name}: ${title}.${tokens ? ` (${tokens} in the bag)` : ""}`, c.kind, p.id, null, c.kind);
       ev({ type: "card", who: p.id, card: c.id });
     } else if (c.kind === "wild") {
@@ -565,12 +578,14 @@ export function resolveYear(game, choices) {
 
   // The year passes: the race costs money, and the political systems pull their own ways.
   for (const p of playing) {
+    if (p.protested) p.protested -= 1;
     p.stunned = nextStunned.has(p.id);
     add(p, { econ: -3, ai: g.pause ? 0 : DRIFT[g.last - FIRST_YEAR + 1] || 3 });
-    if (p.system === "authoritarian") add(p, { cyber: 2, allies: -2 });
+    if (p.system === "authoritarian") add(p, { cyber: 2 });
     else add(p, { allies: 2, cyber: -1 });
   }
-  g.world.tension = clamp(g.world.tension - 1);
+  const war = g.world.tension >= 100; // checked before the year cools it
+  g.world.tension = clamp(g.world.tension - TENSION_COOLS);
   g.world.risk = clamp(g.world.risk + 1);
 
   // The AI moves (The Race): it rolls and steps from country to country, and each one it stops on draws an incident.
@@ -627,7 +642,7 @@ export function resolveYear(game, choices) {
     }
   }
 
-  g.ended = checkEnd(g, say, draws);
+  g.ended = checkEnd(g, say, draws, war);
   const after = Object.fromEntries(g.players.map((p) => [p.id, { ...p.bars }]));
   const ranks = ranking(g.players);
   const entry = { year: g.year, plays, log, aiAt: g.aiAt, events, before, after, worldBefore, world: { ...g.world }, ranksBefore, ranks, power: Object.fromEntries(g.players.map((p) => [p.id, power(p)])), pause: g.pause ? { ...g.pause } : null, ended: g.ended };
@@ -666,7 +681,7 @@ function incidentEffect(g, p, id, add, bag, ring) {
 }
 
 // The endings. Everyone can lose together; one country can win; several can win together.
-export function checkEnd(g, say, draws = []) {
+export function checkEnd(g, say, draws = [], war = false) {
   const left = alive(g);
   const end = (kind, winners, title, text) => { say(title + " " + text, kind === "all-lose" ? "out" : "win"); return { kind, winners, title, text }; };
   const name = (id) => g.players.find((p) => p.id === id).name;
@@ -675,7 +690,7 @@ export function checkEnd(g, say, draws = []) {
   const safe = draws.filter((d) => d.safe);
   if (safe.length === 1) return end("one-wins", [safe[0].who], `${name(safe[0].who)} draws white.`, "Its superintelligence is safe, and it wins everything.");
   if (safe.length > 1) return end("some-win", safe.map((d) => d.who), "Several countries draw white in the same year.", `${safe.map((d) => name(d.who)).join(" and ")} share the win.`);
-  if (g.world.tension >= 100) return end("all-lose", [], "World war.", "Tension boiled over. Nobody wins a world war.");
+  if (war || g.world.tension >= 100) return end("all-lose", [], "World war.", "Tension boiled over. Nobody wins a world war.");
   if (g.world.risk >= 100) return end("all-lose", [], "The AI takes over.", "The doom piled up in everyone's bags until AI slipped out of everyone's control.");
   if (!left.length) return end("all-lose", [], "Everyone is out.", "Every country fell. The race had no finish line.");
   if (left.reduce((s, p) => s + p.bars.econ, 0) / left.length < 15) return end("all-lose", [], "AI fails completely.", "The bubble burst: the economies paying for the race gave out together.");
@@ -683,11 +698,11 @@ export function checkEnd(g, say, draws = []) {
   if (left.length === 1 && g.players.length > 1) return end("one-wins", [left[0].id], `${left[0].name} is the last country standing.`, "It wins by outlasting everyone.");
   if (g.year >= g.last) {
     const top = Math.max(...left.map((p) => p.bars.ai));
-    const winners = left.filter((p) => p.bars.ai >= top - 10 && p.bars.allies >= 40);
+    const winners = left.filter((p) => p.bars.ai >= top - BLOC && p.bars.allies >= ALLIES_TO_WIN);
     const lead = left.filter((p) => p.bars.ai === top);
     const w = winners.length ? winners : lead;
     if (w.length === 1) return end("one-wins", w.map((p) => p.id), `${w[0].name} leads when time runs out.`, "Nobody switched on superintelligence, and when time runs out it is ahead, with allies to protect it.");
-    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${w.map((p) => p.name).join(", ")} are close together at the front when time runs out, with allies to spare, and share the win.`);
+    return end("some-win", w.map((p) => p.id), "A bloc wins.", `${w.map((p) => p.name).join(", ")} are within ${BLOC} AI of the leader when time runs out, each with at least ${ALLIES_TO_WIN} allies, and share the win.`);
   }
   return null;
 }

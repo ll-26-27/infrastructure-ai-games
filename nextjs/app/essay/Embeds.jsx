@@ -115,28 +115,33 @@ export function TownBag() {
   );
 }
 
-// Normal Accidents: the agent's proposal, the bag it draws from, and approval fatigue.
+// Normal Accidents: the agent's proposal, the bag it draws from, the action that looks first, and approval fatigue.
 export function Approvals() {
   const total = BAG_START.clear + BAG_START.fault;
-  const fresh = { run: 0, good: 0, bad: 0, stopped: 0, last: null };
+  const next = () => (Math.random() * total < BAG_START.clear ? "white" : "black");
+  const fresh = { run: 0, good: 0, bad: 0, stopped: 0, looks: 0, seen: null, last: null };
   const [s, setS] = useState(fresh);
   const tired = s.run >= FATIGUE_RUN;
+  const look = () => setS((x) => (x.seen ? x : { ...x, seen: next(), looks: x.looks + 1, last: null }));
   const approve = () => setS((x) => {
-    const white = Math.random() * total < BAG_START.clear;
-    return { ...x, run: x.run + 1, good: x.good + (white ? 1 : 0), bad: x.bad + (white ? 0 : 1), last: white ? "white" : "black" };
+    const marble = x.seen || next();
+    const white = marble === "white";
+    return { ...x, run: x.run + 1, good: x.good + (white ? 1 : 0), bad: x.bad + (white ? 0 : 1), seen: null, last: marble };
   });
-  const stop = () => setS((x) => ({ ...x, run: 0, stopped: x.stopped + 1, last: "stopped" }));
+  const stop = () => setS((x) => ({ ...x, run: 0, stopped: x.stopped + 1, seen: null, last: "stopped" }));
   return (
     <div className="es-widget">
       <Tokens white={BAG_START.clear} black={BAG_START.fault} />
       <p className="es-big">The agent proposes a move. {tired ? <strong>You have approved {s.run} in a row: this one goes through unless someone stops it.</strong> : "Thumbs up or down?"}</p>
+      {s.seen && <p className={`es-result es-${s.seen}`}>You looked: the next marble is {s.seen}.</p>}
       <div className="es-buttons">
         <button type="button" className="es-primary" onClick={approve}>{tired ? "Let it through" : "Approve"}</button>
         <button type="button" onClick={stop}>Stop it (costs speed)</button>
+        <button type="button" onClick={look} disabled={!!s.seen}>Look first (1 of your 5 actions)</button>
         <button type="button" className="es-quiet" onClick={() => setS(fresh)}>Start again</button>
       </div>
       {s.last && <p className={`es-result es-${s.last}`}>{s.last === "white" ? "A white marble: the proposal pays off." : s.last === "black" ? "A black marble: the hit nobody planned for, and the operator is blamed." : "Stopped. The system is slower this round."}</p>}
-      <p className="es-small">Went well: {s.good}. Went wrong: {s.bad}. Stopped: {s.stopped}. Each approval here is drawn at the bag&apos;s opening odds, {BAG_START.clear} white to {BAG_START.fault} black.</p>
+      <p className="es-small">Went well: {s.good}. Went wrong: {s.bad}. Stopped: {s.stopped}. Actions spent looking: {s.looks}. Each marble here is drawn at the bag&apos;s opening odds, {BAG_START.clear} white to {BAG_START.fault} black.</p>
     </div>
   );
 }

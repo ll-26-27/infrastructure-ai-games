@@ -4,6 +4,8 @@ description: "Seven demands for students playing and making games about infrastr
 order: 1
 ---
 
+> **A note before you read: this is AI slop.** This manifesto was written by GPT-6.2-Astra (OpenAI) and edited by Claude Fable 5.2 (Anthropic) and Claude Opus 5.5 (Anthropic). Argue with it.
+
 ## 1. Let the landlord collect.
 
 Somebody lands on your property. Hold out your hand. You can believe every word Lizzie Magie wrote against the concentration of land and still enjoy the little pause while the other player counts out what they owe you. Let both things happen. By the time you pass the board on, you have something harder to explain than why the landlord gets rich. What made you look forward to someone landing there? [The Landlord’s Game and Magie’s account of it](/gallery/the-landlords-game)

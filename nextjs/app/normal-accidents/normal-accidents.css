@@ -207,3 +207,7 @@
 .na-coupling.is-reversed.is-tight .na-line { stroke: var(--yellow); stroke-dasharray: 2 5; }
 .na-oldlayer circle { fill: var(--orange); stroke: var(--paper); stroke-width: 2; }
 .na-oldlayer text { fill: var(--paper); font-size: 14px; font-weight: 800; text-anchor: middle; }
+.na-fold { margin: 28px 0 8px; }
+.na-fold > summary { cursor: pointer; list-style: revert; }
+.na-fold > summary h2, .na-fold > summary h3 { display: inline; margin: 0; }
+.na-fold[open] > summary { margin-bottom: 12px; }

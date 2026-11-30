@@ -53,7 +53,8 @@ export default async function TablePage() {
         )} />
 
         <section className="na-about">
-          <h2>The rules in full</h2>
+          <details className="na-fold">
+          <summary><h2>The rules in full</h2></summary>
           <p>The pieces arrive in stages. Round 1: repair. Round 2: slack, speed and your lenses. Round 3: who runs the system, the agent, and the first summit. Round 4: safety devices and inspecting the bag. Round 5: attackers start to move sideways, so lockdown comes in, with the build and public support. The first round can&apos;t end the game.</p>
           <ul>
             <li><strong>Parts.</strong> Each of the ten parts has {MAX_HEALTH} points; three start worn. Repair a part for 1 action; restart a part that is down for 2 (it comes back with 1 point). You have {ACTIONS_PER_TURN} actions a round.</li>
@@ -71,6 +72,7 @@ export default async function TablePage() {
             <li><strong>Lenses.</strong> All five are always in play; with fewer than five players, some of you hold two.</li>
             <li><strong>Win</strong> by getting through all {rounds} rounds and drawing a white marble at the end. <strong>Lose</strong> if the users go down, if {DOWN_TO_LOSE} parts are down at once, if public support reaches 0, or if the last marble is black. However it ends, count the slow harm and see who was blamed.</li>
           </ul>
+          </details>
 
           <h2>The argument</h2>
           <p>The game is built on <Link href="/cards/perrow">Charles Perrow&apos;s <em>Normal Accidents</em></Link>, which the class read on November 16. Perrow argues that when a system is <strong>interactively complex</strong> (its parts can affect each other in ways no one planned or can easily see) and <strong>tightly coupled</strong> (one step follows another with no slack in between), small failures combine into accidents no operator could foresee: such accidents are &quot;normal&quot;, a product of the design (<Link href="/database/course/ideas#complexity-and-coupling">complexity and coupling</Link>). In the game, complexity is the bag, and tight coupling is the arrows. The safety devices put into play the idea that safety measures are parts too, and add complexity of their own (a reading of Perrow; not in the course records, so unverified here). Central control against improvising follows his argument that a tightly coupled system needs control from one centre, and a complex one needs operators free to improvise, so a system that is both can&apos;t have both (this is from later in <em>Normal Accidents</em> than the chapter you read; the page is not checked here).</p>
@@ -78,29 +80,6 @@ export default async function TablePage() {
           <p>Each lens&apos;s free move is its reading&apos;s idea. Method: infrastructural inversion, bringing what is hidden forward (Bowker, as Star cites him, p. 380), so you look in the bag. Materiality: the new is laid over older layers, so an older layer takes a hit (our paraphrase of Mattern, &quot;Deep Time of Media Infrastructure&quot;, 2015; not in the course records, so unverified here). Institution: an arrangement&apos;s disposition is what it does, whatever it is said to be for (Easterling, <em>Extrastatecraft</em>, 2014, from the course record), so you turn a coupling around. Representation: infrastructure built to be seen (Larkin, 2013, p. 329), so you put on a show. Theory: technology out of control (Winner&apos;s subtitle), so you name what the system is doing.</p>
 
           <h2>Built from</h2>
-          <h3>The accidents</h3>
-          <p>All {d.events.length} breakdowns in the world database, in date order: outages, hacks, cut cables and grid failures. Each card links to its entry on the <Link href="/timeline?show=accidents">timeline</Link>, with its sources. Which parts each one hits is the database&apos;s own list of what it exposed; whether it was an accident or an attack is its trigger. What each became is a risk record: {d.risks.map((r, i) => <span key={r.id}>{i ? ", " : ""}<Link href={r.href}>{r.title.toLowerCase()}</Link></span>)}.</p>
-          <h3>The parts</h3>
-          <ul className="na-list">{d.parts.map((p) => <li key={p.id}><Link href={p.href}>{p.title}</Link>: {p.description}</li>)}</ul>
-          <p>Accidents that touch other records hit the part those records belong to: {d.folded.map((f, i) => <span key={f.id}>{i ? "; " : ""}<Link href={f.href}>{f.title}</Link> hits {LABELS[f.part].toLowerCase()}</span>)}. Hackers and governments are not parts.</p>
-          <h3>The couplings</h3>
-          <p>Most couplings are relations in the database. The ones marked as the game&apos;s own are not: they are guesses.</p>
-          <ul className="na-list">{COUPLINGS.map((c) => <li key={c.from + c.to}>{LABELS[c.from]} → {LABELS[c.to]}: {c.rel}.</li>)}</ul>
-          <p>The couplings that grow, in order:</p>
-          <ul className="na-list">{GROWTH.map((c) => <li key={c.from + c.to}>{LABELS[c.from]} → {LABELS[c.to]}: {c.rel}.</li>)}</ul>
-          <h3>The lenses: your piles</h3>
-          <p>On September 28 the class sorted {d.cardCount} cards into {d.allPiles.length} piles, in three groups. Five of the piles are the lenses; the others are here too, as you named them.</p>
-          <ul className="na-list">{d.allPiles.map((p) => <li key={p.id}><Link href={p.href}>{p.group}: {p.label}</Link>{p.cards.length ? ` (${p.cards.join(", ")})` : ""}{p.lens ? <> · the <strong>{p.lens}</strong> lens</> : ""}</li>)}</ul>
-          <h3>The course</h3>
-          <ul className="na-list">
-            {d.lenses.map((l) => <li key={l.id}><Link href={l.idea.href}>{l.idea.title}</Link> ({l.idea.source}): the {l.name} lens.</li>)}
-            {Object.entries(d.proposals).map(([k, p]) => <li key={k}><Link href={p.idea.href}>{p.idea.title}</Link> ({p.idea.source}): one of the agent&apos;s proposals.</li>)}
-            {d.ideas.map((i) => <li key={i.id}><Link href={i.href}>{i.title}</Link> ({i.source}): {i.how}.</li>)}
-          </ul>
-          <p>Idea cards: <Link href="/cards/perrow">Perrow</Link>, <Link href="/cards/star">Star</Link>, <Link href="/cards/winner">Winner</Link>, <Link href="/cards/hasan">Hasan</Link>.</p>
-          <h3>The mechanics</h3>
-          <p>From the <Link href="/mechanics">mechanics list</Link>:</p>
-          <ul className="na-list">{MECHANICS.map(([name, how]) => <li key={name}><Link href={`/mechanics#${slug(name)}`}>{name}</Link>: {how}.</li>)}</ul>
           <h3 id="from-your-games">From your three games</h3>
           <p>Every group&apos;s game is in here. If you made one of them, this is where to find it.</p>
           <ul className="na-list">
@@ -108,6 +87,27 @@ export default async function TablePage() {
             <li><Link href="/race">The Race</Link>: <strong>the bag of white and black marbles</strong>, where spending on safety changes the odds (<Link href={`/mechanics#${slug("Chit-Pull System")}`}>Chit-Pull System</Link>); <strong>the summit</strong> where everyone votes on a pause treaty, and one holdout breaks it (<Link href={`/mechanics#${slug("Voting")}`}>Voting</Link>); and <strong>the last draw</strong>, one marble at the end, as The Race draws at superintelligence (<Link href={`/mechanics#${slug("Press Your Luck")}`}>Press Your Luck</Link>).</li>
             <li><Link href="/remix/break-the-datacentre">Break the data centre</Link>: <strong>the build against public support</strong>, two percentages that run against each other; <strong>sabotage on the night shift</strong> that, from inside, looks like any other accident, so you have to decide whether to lock down (<Link href={`/mechanics#${slug("Fog of War")}`}>Fog of War</Link>); and the chip company&apos;s chief executive, Hensen Juang (a made-up name), who keeps announcing the build.</li>
           </ul>
+          <h3>The accidents</h3>
+          <p>All {d.events.length} breakdowns in the world database, in date order, each linked to its entry on the <Link href="/timeline?show=accidents">timeline</Link> with its sources. Which parts each one hits is the database&apos;s list of what it exposed; whether it was an attack is its trigger; what it became is a risk record: {d.risks.map((r, i) => <span key={r.id}>{i ? ", " : ""}<Link href={r.href}>{r.title.toLowerCase()}</Link></span>)}.</p>
+          <h3>The parts and the lenses</h3>
+          <p>The ten parts are records in the world database: {d.parts.map((p, i) => <span key={p.id}>{i ? ", " : ""}<Link href={p.href}>{p.title.toLowerCase()}</Link></span>)}. The five lenses are five of the {d.allPiles.length} piles you made from {d.cardCount} cards on September 28: {d.lenses.map((l, i) => <span key={l.id}>{i ? "; " : ""}{l.name} ({l.piles.map((p) => `${p.group} ${p.label}`).join(", ")})</span>)}. All the piles are in <Link href="/database/card-index">the card index</Link>.</p>
+          <p>Idea cards: <Link href="/cards/perrow">Perrow</Link>, <Link href="/cards/star">Star</Link>, <Link href="/cards/winner">Winner</Link>, <Link href="/cards/hasan">Hasan</Link>.</p>
+          <details className="na-fold">
+            <summary><h3>Everything else it uses</h3></summary>
+            <h4>The course records</h4>
+            <ul className="na-list">
+              {d.lenses.map((l) => <li key={l.id}><Link href={l.idea.href}>{l.idea.title}</Link> ({l.idea.source}): the {l.name} lens.</li>)}
+              {Object.entries(d.proposals).map(([k, p]) => <li key={k}><Link href={p.idea.href}>{p.idea.title}</Link> ({p.idea.source}): one of the agent&apos;s proposals.</li>)}
+              {d.ideas.map((i) => <li key={i.id}><Link href={i.href}>{i.title}</Link> ({i.source}): {i.how}.</li>)}
+            </ul>
+            <h4>The mechanics</h4>
+            <ul className="na-list">{MECHANICS.map(([name, how]) => <li key={name}><Link href={`/mechanics#${slug(name)}`}>{name}</Link>: {how}.</li>)}</ul>
+            <h4>The couplings</h4>
+            <p>Most are relations in the database; the ones marked as the game&apos;s own are guesses. Accidents that touch other records hit the part those records belong to: {d.folded.map((f, i) => <span key={f.id}>{i ? "; " : ""}<Link href={f.href}>{f.title}</Link> hits {LABELS[f.part].toLowerCase()}</span>)}.</p>
+            <ul className="na-list">{COUPLINGS.map((c) => <li key={c.from + c.to}>{LABELS[c.from]} → {LABELS[c.to]}: {c.rel}.</li>)}</ul>
+            <p>The couplings that grow, in order:</p>
+            <ul className="na-list">{GROWTH.map((c) => <li key={c.from + c.to}>{LABELS[c.from]} → {LABELS[c.to]}: {c.rel}.</li>)}</ul>
+          </details>
           <p>For the projector: <Link href="/normal-accidents/screen">the class screen</Link>.</p>
         </section>
       </main>

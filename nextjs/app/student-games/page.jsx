@@ -12,7 +12,7 @@ export const metadata = {
 const games = [
   { href: "/cna-game", title: "CNA game", copy: "A strategy game about AI spreading around the world and the work of keeping it safe.", from: "the cna-game branch", ready: true },
   { href: "/race", title: "The Race", copy: "A board game about racing to superintelligence: two states and three labs, a doom track, and a bag that decides how it ends.", from: "the BMFAFM branch", ready: true },
-  { href: "/break-the-datacentre", title: "Break the data centre", copy: "Stop a data centre being built, and if you can't, break it from inside. This group's own files never reached us, so there is no copy to open here. Push them as a branch named break-the-datacentre and they will be.", ready: false },
+  { href: "/break-the-datacentre", title: "Break the data centre", copy: "Stop a data centre being built: walk a 3D town, act in its buildings and argue the board round; if it opens anyway, go in at night as the impostor on the night shift and sabotage it.", from: "the break-the-datacentre branch", ready: true },
 ];
 
 function Tiles({ items, start, label }) {

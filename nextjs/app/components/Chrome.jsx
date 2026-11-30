@@ -15,6 +15,7 @@ export const sections = [
   { slug: "normal-accidents", title: "Normal Accidents", short: "Normal Accidents", copy: "Keep the system that runs AI going through a month of real accidents, where every failure runs down the couplings to the next.", route: true },
   { slug: "countdown", title: "Your games", short: "Your games", copy: "The games built from yours, from Monday, November 30, at 12:45." },
   { slug: "cna-game", title: "CNA game", short: "CNA game", copy: "Our game about AI and infrastructure, piece by piece.", route: true },
+  { slug: "break-the-datacentre", title: "Break the data centre", short: "Break the data centre", copy: "Stop a data centre being built; if you can't, take a job inside and break it as the impostor on the night shift.", route: true },
   { slug: "student-games", title: "Student games", short: "Student games", copy: "Seven games: yours as you made them, three combined versions, and one game made from all of them.", route: true },
 ];
 
@@ -42,7 +43,7 @@ export async function readySections() {
 const parent = {
   cards: "inspirations", "games-history": "inspirations", takeover: "inspirations", gallery: "inspirations", stories: "inspirations",
   mechanics: "inspirations", timeline: "inspirations", challenges: "inspirations", graphs: "inspirations",
-  countdown: "games", remix: "games", "student-games": "games", "normal-accidents": "games", race: "games", "cna-game": "games", game: "inspirations",
+  countdown: "games", remix: "games", "student-games": "games", "normal-accidents": "games", race: "games", "cna-game": "games", "break-the-datacentre": "games", game: "inspirations",
 };
 
 export async function SiteHeader({ current = "" }) {

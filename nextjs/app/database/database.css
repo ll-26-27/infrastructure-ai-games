@@ -109,8 +109,9 @@
 .dbr-cats a { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--wash); font-size: 13.5px; }
 .dbr-cats a:hover { border-color: var(--hue-c); }
 .dbr-cats a[aria-current="page"] { border-color: var(--hue-c); color: var(--hue-c); font-weight: 750; }
-.dbr-list { margin: 34px 0 30px; padding: 0; list-style: none; display: grid; gap: 12px; }
-.dbr-record { padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--hue-c); border-radius: 10px; background: var(--wash); scroll-margin-top: 90px; }
+.dbr-list { margin: 34px 0 30px; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dbr-record { padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--hue-c); border-radius: 10px; background: var(--wash); scroll-margin-top: 90px; min-width: 0; overflow-wrap: anywhere; }
+.dbr-record pre { max-width: 100%; overflow-x: auto; }
 .dbr-record:target { border-color: var(--hue-c); box-shadow: 0 0 0 2px var(--hue-c); }
 .dbr-record h2 { margin: 0 0 6px; font-size: 21px; letter-spacing: -.02em; line-height: 1.25; }
 .dbr-record h2 a:hover { color: var(--hue-c); }

@@ -8,9 +8,8 @@ export const FIRST_YEAR = 2027;
 export const YEARS = 6; // the default for one or two people; three to five play SHORT_YEARS (the setup offers 4, 6, 8 or 10)
 export const SHORT_YEARS = 4;
 export const yearsFor = (people) => (people >= 3 ? SHORT_YEARS : YEARS);
-// How long a year takes at the table, as a range: the tables that played it by hand on November 29 took about 13 to 16
-// minutes for four years with three people and 18 to 22 with five (S4's and SL's reviews), so a year is about 1 + 0.75
-// minutes a person at the quick end and 1 + 1 minute a person at the slow end.
+// How long a year takes at the table, as a range: about 1 + 0.75 minutes a person at the quick end and 1 + 1 minute a
+// person at the slow end (about 13 to 16 minutes for four years with three people, 19 to 24 with five).
 export const minutesPerYear = (people) => Math.round((1 + 0.75 * people) * 2) / 2;
 export const minutesRange = (people, years) => [Math.round(years * (1 + 0.75 * people)), Math.round(years * (1 + people))];
 export const LENGTHS = [4, 6, 8, 10];

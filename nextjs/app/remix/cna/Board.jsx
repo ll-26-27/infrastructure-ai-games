@@ -202,12 +202,14 @@ export function Bag({ bag, small }) {
   );
 }
 
-export function Players({ game, colorOf, you = true }) {
+// `only`: show just this country (the leader who is choosing sees their own bars, not everyone's).
+export function Players({ game, colorOf, you = true, only = null }) {
   const order = ranking(game.players);
   return (
     <ol className="cx-players">
       {order.map((id, i) => {
         const p = game.players.find((q) => q.id === id);
+        if (only && id !== only) return null;
         return (
           <li key={p.id} className={p.out ? "cx-player is-out" : "cx-player"} style={{ "--pc": colorOf[p.id] }}>
             <div className="cx-player-head">
@@ -347,6 +349,24 @@ export function Night({ year, onDone }) {
 
 const NARRATION_WORDS = 60;
 
+// The narrator for a year's morning: the lowest-ranked leader who hasn't narrated yet, so the reading goes round the
+// table (Mafia's narrator is whoever is out of the action). Once everyone has read, it starts round again. Worked out from
+// the record of every year, so the laptop and the class screen always agree.
+export function narratorFor(game, entry) {
+  const people = (e) => (e.ranks || []).map((id) => game.players.find((p) => p.id === id)).filter((p) => p && p.human && !(p.out && p.out.year < e.year));
+  let read = new Set();
+  let who = null;
+  for (const e of game.history) {
+    const order = people(e);
+    if (!order.length) { who = null; continue; }
+    if (order.every((p) => read.has(p.id))) read = new Set();
+    who = [...order].reverse().find((p) => !read.has(p.id)) || null;
+    if (who) read.add(who.id);
+    if (e === entry || e.year === entry.year) return who;
+  }
+  return who;
+}
+
 export function Morning({ game, entry, onDone, course }) {
   const n = entry.news;
   const note = courseMoment(game, entry, course);
@@ -363,8 +383,7 @@ export function Morning({ game, entry, onDone, course }) {
     used += count;
   }
   const ending = !!game.ended;
-  // The narrator: the leader whose country ranks last among the people playing (Mafia's narrator is whoever is out).
-  const narrator = (entry.ranks || []).map((id) => game.players.find((p) => p.id === id)).filter((p) => p && p.human).at(-1) || null;
+  const narrator = narratorFor(game, entry);
   // Two things the table must hear before next year, whatever the paper leads with: who sits next year out, and a
   // pause that has been called (next year opens with its vote).
   if (!ending) {
@@ -379,7 +398,7 @@ export function Morning({ game, entry, onDone, course }) {
       <div className="cx-sun" aria-hidden="true">☀️</div>
       <p className="eyebrow">Morning, {entry.year}</p>
       <h2>Everyone wakes up. The narrator tells what happened in the night.</h2>
-      {narrator && <p className="cx-narrator"><Avatar p={narrator} size={22} /> <b>{narrator.leader ? `${narrator.leader} (${narrator.country})` : narrator.country}</b> reads this aloud: the leader last in the ranking is the narrator.</p>}
+      {narrator && <p className="cx-narrator"><Avatar p={narrator} size={22} /> <b>{narrator.leader ? `${narrator.leader} (${narrator.country})` : narrator.country}</b> reads this aloud. The narrator is the lowest-ranked leader who hasn&apos;t read yet.</p>}
       <ol className="cx-narration">
         {lines.map((l, i) => (
           <li key={i} className={`t-${l.tone}`} style={{ animationDelay: `${0.6 + i * 1.8}s` }}>

@@ -49,13 +49,13 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## The game's length
 
-4, 6, 8 or 10 years: 4 for three to five people and 6 for one or two, unless you choose. Tables that played it by hand took 13 to 16 minutes for four years with three people and 18 to 22 with five; the setup shows the range for the table chosen, and "Last year" at the top ends the game after the year in play if the class runs out of time. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
+4, 6, 8 or 10 years: 4 for three to five people and 6 for one or two, unless you choose. A four-year game takes about 13 to 16 minutes with three people and 19 to 24 with five, longer if the table talks; the setup shows the range for the table chosen, and "Last year" at the top ends the game after the year in play if the class runs out of time. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
 
 ## How it ends, in numbers
 
 - **Win on time:** when the last year ends, every country within 3 AI of the leader that has at least 25 allies shares the win. If only one country qualifies, it wins alone.
 - **World war:** world tension at 100 is war, and everyone loses. Tension eases by 12 at the end of every year, so it takes a run of strikes, killer robots or assassinations in a year or two to get there.
-- **The two political systems** start and grow differently (democracies gain allies every year, authoritarian states gain cybersecurity), and each card shows you its numbers for your own system. Neither system is the better bet: in thousands of test games they win about as often as each other.
+- **The two political systems** start and grow differently (democracies gain allies every year, authoritarian states gain cybersecurity), and each card shows you its numbers for your own system. Neither system is the better bet: they win about as often as each other.
 - **Countries the game runs** switch on superintelligence only when their bag gives them at least a 35% chance of white.
 - **Protests wait:** a protest at a country that isn't building yet stops its next build if it comes the following year.
 - **A secret build** looks exactly like Internal investment to everyone else, numbers and all, so an inspection is a real guess: look at who invested. The hidden 8 AI and its cost (18 economy) arrive together when the envelope opens, after the next year's reveal, or when a pause ends. Inspect their data centres is dealt only while a pause is on or about to be voted on, which is when there is something to find.

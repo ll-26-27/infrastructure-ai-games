@@ -122,6 +122,7 @@ export default function Game({ data = {} }) {
   const colorOf = colorsFor(game);
   const last = game.history[game.history.length - 1];
   const showing = phase === "morning" || phase === "reveal" || phase === "ended";
+  const choosing = phase === "choose" && !covered && !mustVote && seats[turn] ? seats[turn] : null; // the leader whose hand is open
 
   const submit = (choice) => {
     const next = choice ? { ...choices, [seats[turn].id]: choice } : { ...choices };
@@ -179,10 +180,13 @@ export default function Game({ data = {} }) {
       {!night && (
         <div className="cx-board">
           <WorldMap game={view} colorOf={colorOf} plays={showing ? last?.plays : null} aiAt={showing ? last?.aiAt : view.aiAt} />
-          <div className="cx-side-col">
-            <Ranking game={view} colorOf={colorOf} />
-            <Players game={view} colorOf={colorOf} />
-          </div>
+          {/* While a leader is choosing, the laptop shows only their own bars: everyone's ranking is on the class screen. */}
+          {choosing
+            ? <div className="cx-side-col"><Players game={view} colorOf={colorOf} only={choosing.id} /></div>
+            : <div className="cx-side-col">
+                <Ranking game={view} colorOf={colorOf} />
+                <Players game={view} colorOf={colorOf} />
+              </div>}
         </div>
       )}
     </div>
@@ -245,7 +249,7 @@ function Setup({ onStart, info }) {
         </div>
         <div className="cx-field"><span>Length</span>
           <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· {minutesRange(count, n).join(" to ")} min</small></button>)}</div>
-          <p className="cx-muted cx-small">A range, from tables that played it by hand: {minutesRange(count, years).join(" to ")} minutes for {years} years with {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}, longer if the table talks a lot. Out of time? &ldquo;Last year&rdquo; at the top ends the game after the year in play.{chosenYears === null ? ` ${years} years suits ${count >= 3 ? "three to five" : "one or two"} people.` : ""}</p>
+          <p className="cx-muted cx-small">About {minutesRange(count, years).join(" to ")} minutes for {years} years with {count === 1 ? "one person" : `${["", "", "two", "three", "four", "five"][count]} people`}; longer if the table talks. Out of time? &ldquo;Last year&rdquo; at the top ends the game after the year in play.{chosenYears === null ? ` ${years} years suits ${count >= 3 ? "three to five" : "one or two"} people.` : ""}</p>
         </div>
         <div className="cx-field cx-quickstart"><span>Ready?</span>
           <button className="cx-btn cx-start" disabled={!ok} onClick={() => onStart({ humans: playing, rivals: npcIds, years })}>Start in {FIRST_YEAR} →</button>
@@ -287,10 +291,11 @@ function Setup({ onStart, info }) {
       <p className="cx-small cx-muted">The same card does different things in a democracy and an authoritarian state: <a href="/cards/winner">Langdon Winner&apos;s</a> idea that artifacts have politics.</p>
 
       <section className="cx-setup-row">
-        <div className="cx-field"><span>Run by the game</span>
+        <details className="cx-field cx-rivals" open={clash || total < 2 || total > MAX_COUNTRIES}>
+          <summary>Change the countries the game runs <small className="cx-muted">({npcIds.map((id) => countryOf(id).name).join(", ")})</small></summary>
           <div className="cx-chips">{COUNTRIES.filter((c) => !taken.has(c.id)).map((c) => <button key={c.id} className={rivals.has(c.id) ? "is-on" : ""} onClick={() => toggle(c.id)}>{c.name}</button>)}</div>
           <p className="cx-muted cx-small">{total} countries{clash ? ": two leaders can't run the same country." : total < 2 ? ": choose at least one rival." : total > MAX_COUNTRIES ? `: ${MAX_COUNTRIES} at most.` : "."}</p>
-        </div>
+        </details>
       </section>
 
       <div className="cx-start-row">

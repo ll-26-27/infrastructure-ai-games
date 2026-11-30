@@ -468,3 +468,5 @@ details.cx-intro > summary { cursor: pointer; font-weight: 700; margin-bottom: 6
 .cx-narrator { display: flex; align-items: center; gap: 6px; margin: -4px 0 10px; font-size: 14px; color: var(--muted); }
 .cx-narrator b { color: var(--ink); }
 .cx-replay { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+details.cx-rivals > summary { cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+details.cx-rivals > summary small { letter-spacing: 0; text-transform: none; font-weight: 400; }

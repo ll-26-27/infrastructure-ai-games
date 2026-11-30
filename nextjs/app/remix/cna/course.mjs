@@ -33,6 +33,14 @@ export function weekOf(label) {
   return month ? `${month} ${Number(m[2])}, ${COURSE_YEAR}` : null;
 }
 
+// A record's description as the game prints it after the record's title ("Title: description"). Winner's record reads
+// "Values can be built into technical systems: Winner's question, as Star takes it up.", which after its title makes
+// two colons; the game keeps the first clause, as a sentence. course.json itself is left as it is.
+const TIDY = {
+  "artifacts-have-politics": (d) => { const first = d.split(": ")[0].replace(/[.]$/, ""); return `${first.charAt(0).toLowerCase()}${first.slice(1)}.`; },
+};
+const tidy = (id, d) => (d && TIDY[id] ? TIDY[id](d) : d);
+
 export function courseNotes(shelves) {
   const byId = new Map(shelves.course.records.map((r) => [r.id, r]));
   const href = (r) => `/database/course/${r.category}#${r.id}`;
@@ -41,7 +49,7 @@ export function courseNotes(shelves) {
     const r = byId.get(id);
     if (!r) continue;
     const reading = readingId ? byId.get(readingId) : null;
-    course[id] = { id, title: r.title, description: r.description, href: href(r), week: weekOf(r.week || reading?.week), reading: reading ? { title: reading.title, href: href(reading), week: weekOf(reading.week) } : null };
+    course[id] = { id, title: r.title, description: tidy(id, r.description), href: href(r), week: weekOf(r.week || reading?.week), reading: reading ? { title: reading.title, href: href(reading), week: weekOf(reading.week) } : null };
   }
   return course;
 }

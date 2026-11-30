@@ -57,7 +57,7 @@ A full decade ran too long for a class. The game now offers 6, 8 or 10 years (6 
 - **The two political systems** start and grow differently (democracies gain allies every year, authoritarian states gain cybersecurity), and each card shows you its numbers for your own system. Neither system is the better bet: in thousands of test games they win about as often as each other.
 - **Countries the game runs** switch on superintelligence only when their bag gives them at least a 35% chance of white.
 - **Protests wait:** a protest at a country that isn't building yet stops its next build if it comes the following year.
-- **A secret build** looks like an ordinary investment to everyone else, so an inspection is a real guess.
+- **A secret build** looks exactly like Internal investment to everyone else, numbers and all, so an inspection is a real guess. The hidden 8 AI and its cost (18 economy) arrive together when the envelope opens: at the start of the next year, or when a pause ends.
 
 ## What stays as it was in the CNA game
 

@@ -444,3 +444,5 @@
 
 .cx-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .cx-confirm { color: var(--ink); }
+
+.cx-note { max-width: 860px; color: var(--muted); }

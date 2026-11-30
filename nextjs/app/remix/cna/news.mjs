@@ -4,9 +4,10 @@ import { REAL_WHAT, longDate, placeOf, realEffect } from "./engine.mjs";
 
 const FIRST = ["Chip", "Ada", "Max", "Nova", "Rex", "Lumen", "Vera", "Byron", "Pixel", "Juno", "Otto", "Echo", "Tess", "Moss", "Ivy", "Cosmo"];
 const LAST = ["Gigaflop", "Overfit", "Backprop", "Gradient", "Kilowatt", "Latency", "Bitwise", "Cache", "Tokenski", "Hashwell", "Byteman", "Parameter", "Petaflop", "Dropout", "Softmax", "Loopwell"];
-// Made-up lab names, never a real one: Deep and Open are left out, so no name can come out as DeepMind or OpenAI.
-const LAB_A = ["Bright", "Quantum", "Silver", "Infinite", "Hyper", "Neon", "Cloud", "True", "Polar", "Velvet"];
-const LAB_B = ["Mind", "Spark", "Tensor", "Oracle", "Cortex", "Horizon", "Lattice", "Beacon", "Forge", "Loop"];
+// Made-up lab names. None is or contains a real lab, company or product name (checked against every lab, model, compute,
+// data-centre and energy record in world.json): no Deep, Open, Cloud, Oracle or Loop.
+const LAB_A = ["Bright", "Quantum", "Silver", "Infinite", "Hyper", "Maple", "Amber", "True", "Polar", "Velvet"];
+const LAB_B = ["Mind", "Spark", "Tensor", "Lantern", "Cortex", "Horizon", "Lattice", "Beacon", "Forge", "Spiral"];
 const SPIES = ["Agent Velvet Teapot", "Agent Silent Mango", "Agent Grey Heron", "Agent Paper Lantern", "Agent Copper Sparrow", "Agent Quiet Walrus", "Agent Biscuit", "Agent Midnight Pretzel", "Agent Lemon Drizzle", "Agent Houseplant", "Agent Blue Thimble", "Agent Night Owl Nine"];
 const CREWS = ["the Midnight Kettle Collective", "Cozy Raccoon", "the Byte Hornets", "Error 418", "the Sleepless Pigeons", "Fancy Ferret", "the Semicolon Syndicate", "Packet Goblin"];
 const ROBOTS = ["the Mosquito-7 drone swarm", "the Autonomous Tin Soldier battalion", "the Hornet-X loitering drones", "the Spider-class ground robots"];
@@ -84,8 +85,11 @@ export function writeNews(g, entry) {
     }
     if (e.type === "cascade") {
       const to = e.to.map((id) => named(P(id)));
-      add(5, "Knock-on", `${cap(n)}'s trouble spreads along ${e.what}`, `What broke in ${n} didn't stay there. Through ${e.what}, it reaches ${to.join(", ")}. "Tightly coupled," say the engineers, as if that helps.`, "bad");
+      const story = add(5, "Knock-on", `${cap(n)}'s trouble spreads along ${e.what}`, `What broke in ${n} didn't stay there. Through ${e.what}, it reaches ${to.join(", ")}. "Tightly coupled," say the engineers, as if that helps.`, "bad");
+      const via = g.through?.[e.who];
+      if (via) { story.body += ` The coupling, from the database: ${via.description}`; story.cite = { title: via.title, when: "the record", href: via.href }; }
     }
+    if (e.type === "opens") brief.push(`A building ${c.ceo} called "a car park" turns out to be a data centre: ${n} had been building in secret. ${e.ai ? `It adds ${e.ai} AI` : "Inspectors got there first"}, and the bill arrives: ${e.econ} off the economy.`);
     if (e.type === "stunned") brief.push(`${n} spends the year picking up the pieces. ${c.leader} cancels all public appearances.`);
     if (e.type === "wild") {
       const lines = {

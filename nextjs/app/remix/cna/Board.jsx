@@ -347,7 +347,9 @@ export function Night({ year, onDone }) {
 export function Morning({ game, entry, onDone, course }) {
   const n = entry.news;
   const note = courseMoment(game, entry, course);
+  // The headline and the next stories; in a quiet year, the short items fill in, so the narrator always tells what everyone did.
   const lines = [n.lead, ...n.stories.slice(0, 3)];
+  for (const b of n.brief) { if (lines.length >= 4) break; lines.push({ title: "", body: b, tone: "" }); }
   const ending = !!game.ended;
   return (
     <section className="cx-morning">
@@ -357,7 +359,7 @@ export function Morning({ game, entry, onDone, course }) {
       <ol className="cx-narration">
         {lines.map((l, i) => (
           <li key={i} className={`t-${l.tone}`} style={{ animationDelay: `${0.6 + i * 1.8}s` }}>
-            <b>{l.title}.</b> {l.body}<Cite c={l.cite} />
+            {l.title && <><b>{l.title}.</b> </>}{l.body}<Cite c={l.cite} />
           </li>
         ))}
       </ol>

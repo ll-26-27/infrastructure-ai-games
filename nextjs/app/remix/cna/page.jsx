@@ -90,6 +90,8 @@ export default async function CnaCombined() {
   for (const c of COUNTRIES) note(c.record);
   for (const c of COUPLINGS) note(c.record);
   for (const c of COUNTRIES) for (const w of c.why || []) for (const r of w.records) note(r);
+  // Each coupling's sentence is its record's, read here.
+  const couplings = Object.fromEntries(COUPLINGS.filter((c) => byId.has(c.record[1])).map((c) => [c.from, { title: byId.get(c.record[1]).title, description: byId.get(c.record[1]).description, href: recordHref(c.record) }]));
   const records = [...named.values()].sort((a, b) => a.title.localeCompare(b.title));
   const breakdowns = events.length;
 
@@ -100,11 +102,12 @@ export default async function CnaCombined() {
       <main id="main" className="home-shell cx-shell">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>CNA game, combined</span></nav>
 
-        <Game data={{ events, countries, course, words }} />
+        <Game data={{ events, countries, course, words, couplings }} />
 
 
         <section className="cx-rules cx-credit">
           <h2>Built from</h2>
+          <p className="cx-note"><b>What is real and what is made up.</b> The labs, leaders, chief executives, generals, spies and hackers in the paper are all made up, and so are their scandals; none is a real lab or person. The breakdowns it cites, and the records behind the countries, couplings and cards, are real and linked to the database.</p>
           <p><b>At its core: the CNA game (branch cna-game, route <Link href="/cna-game">/cna-game</Link>).</b> Its premise, its world map, its five bars, its two world meters, its four kinds of cards, its secret choices revealed at once, its attacks (lethal autonomous weapons among them), its face-down wildcards, its power ranking, its yearly front page in The Daily Compute, its class screen for the projector, and its endings are all here.</p>
           <div className="cx-rules-grid">
             <div className="cx-from-game">
@@ -128,7 +131,7 @@ export default async function CnaCombined() {
             <div className="cx-from-game">
               <h3>From Normal Accidents (<Link href="/normal-accidents">/normal-accidents</Link>)</h3>
               <p><b>Failures run along couplings.</b> When a country takes a heavy hit (10 or more off one bar), every country it supplies loses some of the same bar:</p>
-              <ul>{COUPLINGS.map((c) => { const r = byId.get(c.record[1]); return <li key={c.from}>{COUNTRIES.find((x) => x.id === c.from).name} → {c.to.map((id) => COUNTRIES.find((x) => x.id === id).name).join(", ")}, through {c.what} (<Link href={recordHref(c.record)}>{r?.title || c.record[1]}</Link>)</li>; })}</ul>
+              <ul>{COUPLINGS.map((c) => { const r = couplings[c.from]; return <li key={c.from}>{COUNTRIES.find((x) => x.id === c.from).name} → {c.to.map((id) => COUNTRIES.find((x) => x.id === id).name).join(", ")}, through {c.what}: <Link href={r.href}>{r.title}</Link>. {r.description}</li>; })}</ul>
             </div>
             <div>
               <h3>Mechanics, from the <Link href="/mechanics">list</Link></h3>

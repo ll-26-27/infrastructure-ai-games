@@ -32,6 +32,7 @@ export const ringOf = (ai) => (ai >= 100 ? 3 : ai >= 70 ? 2 : ai >= 40 ? 1 : 0);
 export const START_BAG = { white: 4, black: 4 };
 export const RISK_PER_BLACK = 2; // every doom token added to any bag raises the world's AI risk: The Race's doom track
 export const PAUSE_YEARS = 3;
+export const SECRET_COST = 18; // what a secret build costs, paid when its envelope opens
 export const TENSION_COOLS = 12; // world tension eases this much at the end of every year
 export const ALLIES_TO_WIN = 25;
 export const BLOC = 3; // when time runs out, countries within this much AI of the leader share the win // a win on time needs at least this many allies // a pause treaty that holds this many years ends the game in a shared win
@@ -101,7 +102,7 @@ export const CARDS = [
   { id: "agi", kind: "develop", title: "Accelerate towards AGI", text: "Race ahead and cut corners. Big AI gain, safety falls, and three doom tokens go in your bag.", fx: { ai: 16, safety: -10 }, bag: { black: 3 }, breaks: true, world: {}, from: [["models", null]] },
   { id: "space", kind: "develop", title: "Make a space data centre", text: "Expensive, but hard to reach: AI and cybersecurity up, economy down.", fx: { ai: 12, cyber: 5, econ: -12 }, bag: { black: 1 }, breaks: true, world: {}, from: [["energy", null]] },
   { id: "military", kind: "develop", title: "AI military integration", text: "Put AI in the army. Your attacks, and lethal autonomous weapons above all, get stronger from now on; your neighbours get nervous.", fx: { ai: 8, cyber: 6, allies: -4 }, bag: { black: 1 }, breaks: true, world: { risk: 3, tension: 10 }, from: [] },
-  { id: "secret", kind: "develop", title: "Build in secret", race: true, text: `Everyone else sees an ordinary investment. Put ${SECRET_AI} AI in your sealed envelope, for 6 economy. It joins your AI at the end of the year, or, during a pause, when the pause ends. Hiding compute during a pause is cheating, and an inspection catches it.`, fx: { econ: -6 }, world: {}, from: [["datacentres", "building-a-data-centre"]] },
+  { id: "secret", kind: "develop", title: "Build in secret", race: true, text: `To everyone else this is Internal investment, with the same numbers. In secret, ${SECRET_AI} AI goes in your sealed envelope, and it costs ${SECRET_COST} economy when the envelope opens: at the start of next year, or, during a pause, when the pause ends. Hiding compute during a pause is cheating, and an inspection that same year catches it.`, fx: { econ: 12, ai: 4 }, world: {}, from: [["datacentres", "building-a-data-centre"]] },
   { id: "regulation", kind: "reinforce", title: "Regulation", text: "Write the rules. Safety up, AI slower, one safe token. Democracies win friends for it.", fx: { safety: 12, ai: -4 }, bag: { white: 1 }, world: { risk: -4 }, from: [["governments", "eu-ai-act"], ["governments", "california-sb-53"]] },
   { id: "killswitch", kind: "reinforce", title: "Use the killswitch", text: "Shut your frontier models down for a year. Safety jumps, AI drops, two safe tokens, the world calms.", fx: { safety: 25, ai: -15 }, bag: { white: 2 }, world: { risk: -10 }, from: [["risks", "a-safety-incident"]] },
   { id: "agency", kind: "reinforce", title: "Create a government agency", text: "Someone whose job is to watch AI. Safety and cybersecurity up, one safe token, a little economy down.", fx: { safety: 8, cyber: 8, econ: -4 }, bag: { white: 1 }, world: {}, from: [["governments", "us-ai-action-plan"]] },
@@ -249,7 +250,7 @@ export function newGame(setup, data = {}) {
   // data: { events: the real breakdowns from world.json }
   const players = [];
   const used = new Set();
-  const fresh = (c) => ({ bars: { ...c.start }, out: null, stunned: false, spies: 0, military: false, bag: { ...START_BAG }, ring: ringOf(c.start.ai), hidden: 0, offer: false });
+  const fresh = (c) => ({ bars: { ...c.start }, out: null, stunned: false, spies: 0, military: false, bag: { ...START_BAG }, ring: ringOf(c.start.ai), hidden: 0, debt: 0, offer: false });
   for (const h of setup.humans) {
     const c = COUNTRIES.find((x) => x.id === h.country);
     used.add(c.id);
@@ -264,7 +265,9 @@ export function newGame(setup, data = {}) {
   for (const p of players) applySystemStart(p);
   const real = (data.events || []).map(({ id, title, date, where, kind, becomes }) => ({ id, title, date, where, kind, becomes }));
   const years = LENGTHS.includes(setup.years) ? setup.years : YEARS;
-  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, world: { risk: 15, tension: 20 }, history: [], wilds: dealWilds(players, real), hands: dealHands(players), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
+  // What each coupling runs through, read from its record by the page (so a corrected record corrects the game).
+  const through = data.couplings || {};
+  return { year: FIRST_YEAR, last: FIRST_YEAR + years - 1, players, real, through, world: { risk: 15, tension: 20 }, history: [], wilds: dealWilds(players, real), hands: dealHands(players), ended: null, pause: null, vote: null, aiAt: [], deck: shuffle(DECK) };
 }
 
 function applySystemStart(p) {
@@ -314,7 +317,7 @@ export function holdVote(game, votes) {
   const passed = result.every((r) => r.yes);
   if (passed) {
     g.pause = { years: 0, since: g.year };
-    for (const p of alive(g)) { if (p.hidden) { p.bars.ai = clamp(p.bars.ai + p.hidden); p.hidden = 0; } }
+    for (const p of alive(g)) openEnvelope(p);
   }
   g.vote = { year: g.year, result, passed, called: g.vote?.called || [] };
   return g;
@@ -413,6 +416,8 @@ export function resolveYear(game, choices) {
   const before = Object.fromEntries(g.players.map((p) => [p.id, { ...p.bars }]));
   const worldBefore = { ...g.world };
   const ranksBefore = ranking(g.players);
+  // Last year's secret builds open now, outside a pause: the AI arrives, and so does the bill.
+  if (!g.pause) for (const p of alive(g)) if (p.hidden || p.debt) { const { ai, econ } = openEnvelope(p); say(`${poss(p.name)} sealed envelope opens: ${ai ? `+${ai} AI it built in secret, ` : ""}and the bill, −${econ} economy.`, "fail", p.id); ev({ type: "opens", who: p.id, ai, econ }); }
   if (g.vote?.result) ev({ type: "vote", passed: g.vote.passed, no: g.vote.result.filter((r) => !r.yes).map((r) => r.who) });
   g.vote = null;
 
@@ -472,11 +477,11 @@ export function resolveYear(game, choices) {
         ev({ type: "break", who: p.id, card: c.id });
         releaseHidden(g, say);
       }
-      if (g.pause && c.id === "invest") delete fx.ai;
+      if (g.pause && (c.id === "invest" || c.id === "secret")) delete fx.ai;
       add(p, fx);
       addWorld(c.world);
       if (c.bag) bag(p, { ...c.bag, white: (c.bag.white || 0) + (g.pause && c.bag.white ? 1 : 0) });
-      if (c.id === "secret") p.hidden += SECRET_AI;
+      if (c.id === "secret") { p.hidden += SECRET_AI; p.debt += SECRET_COST; }
       if (c.id === "pause") pauseCalled = true;
       const tokens = c.bag ? [c.bag.white && `+${c.bag.white + (g.pause ? 1 : 0)} safe`, c.bag.black && `+${c.bag.black} doom`].filter(Boolean).join(", ") : "";
       const title = c.id === "secret" ? card("invest").title : c.title; // a secret build looks like an ordinary investment
@@ -606,7 +611,6 @@ export function resolveYear(game, choices) {
   }
 
   // Hidden compute joins the AI bar at the end of the year, unless a pause is holding it back.
-  if (!g.pause) for (const p of alive(g)) if (p.hidden) { add(p, { ai: p.hidden }); p.hidden = 0; }
 
   // The rings: crossing into agents or automated research adds doom tokens to your own bag.
   for (const p of alive(g)) {
@@ -652,8 +656,19 @@ export function resolveYear(game, choices) {
   return g;
 }
 
+// A sealed envelope opens: the hidden AI joins the AI bar, and the secret build's cost is paid.
+function openEnvelope(p) {
+  const ai = p.hidden || 0;
+  const econ = p.debt || 0;
+  p.bars.ai = clamp(p.bars.ai + ai);
+  p.bars.econ = clamp(p.bars.econ - econ);
+  p.hidden = 0;
+  p.debt = 0;
+  return { ai, econ };
+}
+
 function releaseHidden(g, say) {
-  for (const p of alive(g)) if (p.hidden) { say(`${poss(p.name)} envelope opens: +${p.hidden} AI it had been building in secret.`, "fail", p.id); p.bars.ai = clamp(p.bars.ai + p.hidden); p.hidden = 0; }
+  for (const p of alive(g)) if (p.hidden || p.debt) { const { ai, econ } = openEnvelope(p); say(`${poss(p.name)} envelope opens: +${ai} AI it had been building in secret, and the bill, −${econ} economy.`, "fail", p.id); }
 }
 
 function incidentEffect(g, p, id, add, bag, ring) {

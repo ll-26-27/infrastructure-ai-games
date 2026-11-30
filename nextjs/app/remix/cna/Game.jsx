@@ -230,7 +230,7 @@ function Setup({ onStart, info }) {
           <div className="cx-seg">{Array.from({ length: MAX_PLAYERS }, (_, k) => k + 1).map((n) => <button key={n} className={n === count ? "is-on" : ""} onClick={() => { setCount(n); if (editing >= n) setEditing(null); }}>{n}</button>)}</div>
         </div>
         <div className="cx-field"><span>Length</span>
-          <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· about {Math.round(n * (1 + count * 0.5))} min</small></button>)}</div>
+          <div className="cx-seg">{LENGTHS.map((n) => <button key={n} className={n === years ? "is-on" : ""} onClick={() => setYears(n)}>{n} years <small>· about {Math.round(n * (1 + count * 0.8))} min</small></button>)}</div>
         </div>
       </section>
 
@@ -343,7 +343,7 @@ function Hand({ game, me, onPlay, words = [] }) {
           <h2>Your hand for {game.year}</h2>
           <p className="cx-muted cx-small">{size} cards, dealt for this year; one always helps your weakest bar. Play one.</p>
         </div>
-        <div className="cx-me"><span>Your bag</span><Bag bag={me.bag} />{me.hidden > 0 && <span className="cx-env">✉ {me.hidden} AI hidden</span>}</div>
+        <div className="cx-me"><span>Your bag</span><Bag bag={me.bag} />{me.hidden > 0 && <span className="cx-env">✉ {me.hidden} AI hidden, {me.debt} economy owed</span>}</div>
       </header>
       {game.pause && <p className="cx-alert k-reinforce">A pause is in force ({game.pause.years} of {PAUSE_YEARS} years). Nobody&apos;s AI grows. Cards marked <b>breaks the pause</b> end it, openly, for 10 allies.</p>}
 
@@ -366,6 +366,7 @@ function Hand({ game, me, onPlay, words = [] }) {
               ? <span className="cx-fx"><i className="up">{Math.round(odds(me) * 100)}% white</i><i className="down">{Math.round((1 - odds(me)) * 100)}% black</i></span>
               : (x.fx || x.bag) && x.id !== "pause" ? <Effects fx={cardFx(x, me.system)} world={x.world} bag={x.bag} paused={!!game.pause} /> : <span className="cx-line">{firstSentence(x.text)}</span>}
             {game.pause && x.breaks && <span className="cx-breaks">breaks the pause</span>}
+            {x.id === "secret" && <span className="cx-line">In secret: +8 AI, and −18 economy when it opens.</span>}
             {wordFor(x.id) && <span className="cx-word">your card: {wordFor(x.id).text}</span>}
           </button>
         ))}

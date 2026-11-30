@@ -25,7 +25,10 @@ const shuffle = (list, r) => { const a = [...list]; for (let i = a.length - 1; i
 // =================================================================================================================
 
 export const AP_PER_WEEK = 3;
-export const LAST_WEEK = 10; // the developer finishes at the end of week 10 whatever happens
+export const LAST_WEEK = 8; // the developer's opening date, before anything slows it
+export const LATEST_WEEK = 10; // slowing and stopping the build can push the opening back this far, no further
+// The week the developer opens, whatever is built: every 2 points of slowing and every week stopped push it back a week.
+export const finishWeek = (c) => Math.min(LATEST_WEEK, LAST_WEEK + Math.floor((c.slow || 0) / 3) + (c.stopped || 0));
 export const BUILD_RATE = 12; // build added each week before anything slows it
 export const FATIGUE = 2; // support lost each week: people get tired
 
@@ -92,7 +95,7 @@ export const ACTIONS = [
   { id: "air", place: "permits", record: "xai-memphis-turbines", label: "Challenge the turbines' air permit", cost: 1, build: -10, support: 4, once: true, needs: { flag: "turbines" }, needsText: "Only once the gas turbines have arrived." },
   { id: "grid", place: "permits", record: "ireland-data-centre-grid-rules", label: "Demand the data centre brings its own power", cost: 2, slow: 3, once: true },
   // Courthouse
-  { id: "lawsuit", place: "court", record: "a-lawsuit", label: "Take the county to court", cost: 2, lawsuit: true, once: true, note: "The better your support, the likelier the judge stops the build for two weeks." },
+  { id: "lawsuit", place: "court", record: "prince-william-digital-gateway", label: "Take the county to court", cost: 2, lawsuit: true, once: true, note: "The better your support, the likelier the judge stops the build for two weeks." },
   // Union hall
   { id: "trades", place: "union", record: "tsmc-arizona-construction-unions", label: "Talk to the building trades", cost: 1, slow: 1, ally: "steward", once: true },
   { id: "strike", place: "union", record: "a-strike", label: "Call a strike on the site", cost: 2, freeze: 1, support: -3, once: true, needs: { ally: "steward" }, needsText: "Needs the union steward on your side first." },
@@ -102,11 +105,23 @@ export const ACTIONS = [
   { id: "letter", place: "ledger", record: "local-communities", label: "Write a letter to the editor", cost: 1, support: 4, fades: 1 },
   { id: "reporter", place: "ledger", record: "data-center-watch", label: "Bring the reporter in", cost: 1, support: 3, ally: "reporter", once: true },
   // Investor tower
-  { id: "boardroom", place: "tower", record: "building-a-data-centre", label: "Go up to the boardroom", cost: 3, boardroom: true, needs: { support: 40, fullWeek: true, boardroomReady: true }, needsText: "The board only sees you once the town is behind you (40% support). It takes the whole week, and they won't see you two weeks running." },
+  { id: "boardroom", place: "tower", record: "building-a-data-centre", label: "Go up to the boardroom", cost: 3, boardroom: true, once: true, needs: { support: 50, fullWeek: true }, needsText: "The board sees you once, and only once the town is behind you (50% support). It takes the whole week." },
   // The site
   { id: "look", place: "site", record: "building-a-data-centre", label: "Look through the fence", cost: 0, look: true },
 ];
 export const actionById = (id) => ACTIONS.find((a) => a.id === id);
+
+// The kit a table gets if it skips straight to part two, so the tools and an ally are seen.
+export const DEFAULT_KIT = { tools: ["phones", "vest"], allies: ["electrician"] };
+// Who walks beside Hensen in part two, played by a second player on the arrow keys: the first person recruited in
+// the town, or else a night-shift technician who has had enough.
+export const SIDEKICKS = {
+  electrician: { name: "The electrician", short: "Electrician", icon: "⚡" },
+  steward: { name: "The union steward", short: "Steward", icon: "✊" },
+  reporter: { name: "The reporter", short: "Reporter", icon: "✎" },
+  technician: { name: "A night-shift technician who has had enough", short: "Technician", icon: "☕" },
+};
+export const sidekickOf = (allies) => ["electrician", "steward", "reporter"].find((a) => allies.includes(a)) || "technician";
 
 // What happens in the world at the end of a week, drawn at random. Each is a record.
 export const WEEK_EVENTS = [
@@ -127,8 +142,8 @@ export const VOTE_WEEK = 4;
 export const VOTE = {
   record: "local-communities",
   title: "The developer offers a community benefits agreement",
-  accept: { support: -12, build: -10, slow: 1, text: "The town signs. A new school roof, a park, and closed-loop cooling that gives the water back; the build slows to redo the plans, but some neighbours stop coming to meetings." },
-  refuse: { support: 8, build: 4, text: "The town says no. The room cheers, and the developer pushes ahead without the changes." },
+  accept: { support: -5, build: -10, slow: 2, text: "The town signs. A new school roof, a park, and closed-loop cooling that gives the water back; the build slows to redo the plans, but some neighbours stop coming to meetings." },
+  refuse: { support: 5, build: 6, text: "The town says no. The room cheers, and the developer pushes ahead without the changes." },
 };
 
 // The boardroom: three investors, each with one worry, and arguments made of records.
@@ -139,11 +154,12 @@ export const INVESTORS = [
 ];
 export const ARGUMENTS = [
   { id: "data-center-watch", worry: "returns", text: "Projects like this one are being blocked all over the country. Billions are stuck." },
-  { id: "gas-turbine-backlog", worry: "returns", text: "The turbines you need are years behind. You'll pay for a building that can't run." },
+  { id: "gas-turbine-backlog", worry: "power", text: "New gas turbines take about three years to arrive. Your power plant is stuck in the queue." },
   { id: "prince-william-digital-gateway", worry: "returns", text: "Thirty-seven data centres in Virginia were stopped in court by the neighbours." },
-  { id: "dominion-data-centre-demand", worry: "power", text: "The utility can't keep up with what data centres are asking for." },
+  { id: "tucson-project-blue", worry: "returns", text: "Tucson's council turned down Project Blue unanimously, after weeks of public anger. All that planning, for nothing." },
+  { id: "dominion-data-centre-demand", worry: "power", text: "One utility in Virginia has about 55 gigawatts of data centres asking for power. You're at the back of that line." },
   { id: "ireland-data-centre-grid-rules", worry: "power", text: "Ireland now makes new data centres bring their own power. Others will follow." },
-  { id: "electricity-grid", worry: "power", text: "The queue to connect to the grid is the slowest part of building one." },
+
   { id: "data-centre-water-use", worry: "name", text: "Data centres drink billions of gallons, and this town is rationing water." },
   { id: "xai-memphis-turbines", worry: "name", text: "Remember the turbines running without permits in Memphis? That will be your name in the paper." },
   { id: "local-communities", worry: "name", text: "The people next door hear it, pay for it, and get nothing back." },
@@ -218,6 +234,8 @@ export function act(c, id, extra = {}) {
 }
 
 // The boardroom: picks is one argument id per investor, in order. Spends the whole week.
+// Support needed for the investors to pull out: with all three convinced, or with two.
+export const BOARD_WIN = { open: 50, all: 50, two: 80 };
 export function boardroom(c, picks) {
   const why = blocked(c, actionById("boardroom"));
   if (why) return { ok: false, why };
@@ -228,7 +246,7 @@ export function boardroom(c, picks) {
   const convinced = INVESTORS.map((inv, i) => ARGUMENTS.find((x) => x.id === picks[i])?.worry === inv.worry);
   const n = convinced.filter(Boolean).length;
   let result;
-  if ((n === 3 && c.support >= 50) || (n === 2 && c.support >= 75)) { result = "dismantle"; win(c, "boardroom"); }
+  if ((n === 3 && c.support >= BOARD_WIN.all) || (n === 2 && c.support >= BOARD_WIN.two)) { result = "dismantle"; win(c, "boardroom"); }
   else if (n >= 2) { result = "pause"; addBuild(c, -15); }
   else { result = "hurry"; addBuild(c, 5); }
   const res = { ok: true, id: "boardroom", convinced, n, result };
@@ -259,7 +277,7 @@ export function endWeek(c) {
   const summary = { week: c.week, actions: c.thisWeek.actions, vote: c.thisWeek.vote, buildBefore: c.build, supportBefore: c.support };
   // the build
   let rate = Math.max(3, BUILD_RATE - c.slow);
-  if (c.freeze > 0) { summary.frozen = true; c.freeze -= 1; rate = 0; }
+  if (c.freeze > 0) { summary.frozen = true; c.freeze -= 1; rate = 0; c.stopped = (c.stopped || 0) + 1; }
   addBuild(c, rate);
   summary.rate = rate;
   // people tire, and the paper's boost lands
@@ -277,7 +295,7 @@ export function endWeek(c) {
     summary.event = e.id;
   }
   if (c.build >= 100 && c.outcome !== "support") { c.build = 100; c.outcome = c.outcome || "built"; }
-  if (!c.outcome && c.week >= LAST_WEEK) { c.build = 100; c.outcome = "built"; summary.deadline = true; }
+  if (!c.outcome && c.week >= finishWeek(c)) { summary.builtAt = c.build; c.build = 100; c.outcome = "built"; summary.deadline = true; }
   summary.build = c.build;
   summary.support = c.support;
   summary.outcome = c.outcome;
@@ -355,11 +373,11 @@ export const ROOMS = [
 // The stations. hold is seconds of holding E; tool or ally makes it faster and quieter. case is the real event shown
 // when the station goes down (from world.json events), and record is what the station is.
 export const STATIONS = [
-  { id: "power", ch: "p", name: "Main power feed", record: "electricity-grid", case: "2026-11-19-eyre-peninsula-blackout", verb: "Pull the breakers", hold: 6, fast: { ally: "electrician", hold: 2, text: "the electrician knows which breaker" } },
-  { id: "generators", ch: "g", name: "Backup generators", record: "onsite-gas-for-data-centres", case: "2026-11-19-canberra-triple-zero", verb: "Drain the fuel line", hold: 7, fast: { tool: "cutters", hold: 3, text: "the bolt cutters go through the fuel line" } },
-  { id: "chillers", ch: "c", name: "Chillers", record: "cooling", case: null, verb: "Shut the chillers down by hand", hold: 7, fast: { tool: "laptop", hold: 3, text: "the laptop turns them off from the control panel" } },
-  { id: "water", ch: "w", name: "Cooling tower water", record: "data-centre-water-use", case: null, verb: "Close the water valve", hold: 6, fast: { tool: "wrench", hold: 2.5, text: "the pipe wrench closes the valve" } },
-  { id: "fibre", ch: "f", name: "Fibre to the world", record: "undersea-cables", case: "2026-11-18-smw5-cable-pakistan", verb: "Unplug the fibre trunk", hold: 6, fast: null },
+  { id: "power", ch: "p", name: "Main power feed", record: "electricity-grid", case: "2026-11-19-eyre-peninsula-blackout", verb: "Pull the breakers", hold: 9, fast: { ally: "electrician", hold: 2, text: "the electrician knows which breaker" } },
+  { id: "generators", ch: "g", name: "Backup generators", record: "onsite-gas-for-data-centres", case: "2026-11-19-canberra-triple-zero", verb: "Drain the fuel line", hold: 10, fast: { tool: "cutters", hold: 3, text: "the bolt cutters go through the fuel line" } },
+  { id: "chillers", ch: "c", name: "Chillers", record: "cooling", case: null, verb: "Shut the chillers down by hand", hold: 10, fast: { tool: "laptop", hold: 3, text: "the laptop turns them off from the control panel" } },
+  { id: "water", ch: "w", name: "Cooling tower water", record: "data-centre-water-use", case: null, verb: "Close the water valve", hold: 9, fast: { tool: "wrench", hold: 2.5, text: "the pipe wrench closes the valve" } },
+  { id: "fibre", ch: "f", name: "Fibre to the world", record: "undersea-cables", case: "2026-11-18-smw5-cable-pakistan", verb: "Unplug the fibre trunk", hold: 8, fast: { tool: "laptop", hold: 4, text: "the laptop finds the right patch panel" } },
 ];
 for (const s of STATIONS) Object.assign(s, find(s.ch));
 export const stationById = (id) => STATIONS.find((s) => s.id === id);
@@ -391,6 +409,9 @@ export function newHeist(campaign, seed = (campaign?.seed || 1) + 99) {
     used: { steward: false, reporter: false },
     bag: { ...c.bag },
     p: { x: DOCK.x + 0.5, y: DOCK.y + 0.5, face: -Math.PI / 2, jump: 0, run: false },
+    // the second player, on the arrow keys, when there are two or more at the table
+    a: (c.players || 3) >= 2 ? { x: DOCK.x - 0.5, y: DOCK.y + 0.5, face: -Math.PI / 2, jump: 0, run: false, who: sidekickOf(c.allies) } : null,
+    wary: 0, // goes up each time someone is caught: the night shift gets faster and looks further
     grace: 4, // seconds after coming in when the flashlights can't raise suspicion yet
     suspicion: 0, progress: {}, down: {}, backup: "standby", // standby | running | failed
     temp: 0, dark: false, lights: true, alarm: 0,
@@ -409,15 +430,15 @@ function mkGuard(i) {
 const hr = (h) => { const r = rng(h.rngState); const v = r(); h.rngState = Math.floor(r() * 1e9); return v; };
 
 // Walls for the player: walls, racks, closed doors, and cable trays unless jumping.
-function solidFor(h, x, y, who) {
+function solidFor(h, x, y, body) {
   const t = tileAt(x, y);
   if (t === "#" || t === "r") return true;
-  if (t === "L" && h.doors[`${x},${y}`]?.closed) return who === "player" ? true : false;
-  if (t === "=") return who === "guard" ? true : h.p.jump <= 0;
+  if (t === "L" && h.doors[`${x},${y}`]?.closed) return true;
+  if (t === "=") return body.jump <= 0 && !body.onTray;
   return false;
 }
-function canStand(h, x, y, who) {
-  for (const [dx, dy] of [[-R, -R], [R, -R], [-R, R], [R, R]]) if (solidFor(h, Math.floor(x + dx), Math.floor(y + dy), who)) return false;
+function canStand(h, x, y, body) {
+  for (const [dx, dy] of [[-R, -R], [R, -R], [-R, R], [R, R]]) if (solidFor(h, Math.floor(x + dx), Math.floor(y + dy), body)) return false;
   return true;
 }
 // Can light (or sight) pass between two points? Walls, racks and closed doors stop it; trays don't.
@@ -437,7 +458,7 @@ function path(h, from, to) {
   const key = (x, y) => y * LW + x;
   const start = key(Math.floor(from.x), Math.floor(from.y));
   const goal = key(Math.floor(to.x), Math.floor(to.y));
-  if (start === goal) return [];
+  if (start === goal) return [{ x: Math.floor(to.x) + 0.5, y: Math.floor(to.y) + 0.5 }];
   const prev = new Map([[start, -1]]);
   const q = [start];
   while (q.length) {
@@ -466,14 +487,21 @@ export const clock = (h) => {
 };
 export const holdFor = (h, s) => (s.fast && ((s.fast.tool && h.tools.includes(s.fast.tool)) || (s.fast.ally && h.allies.includes(s.fast.ally))) ? s.fast.hold : s.hold);
 export const quietAt = (h, s) => holdFor(h, s) < s.hold;
-export const nearStation = (h) => STATIONS.find((s) => !h.down[s.id] && Math.hypot(h.p.x - (s.x + 0.5), h.p.y - (s.y + 0.5)) < 1.25) || null;
-export function nearDoor(h) {
+export const STATION_REACH = 1.6; // how close you have to be to work a station
+export const nearStation = (h, b = h.p) => (b ? STATIONS.find((s) => !h.down[s.id] && Math.hypot(b.x - (s.x + 0.5), b.y - (s.y + 0.5)) < STATION_REACH) : null) || null;
+// A station in view and close: the game pulses it and says how far
+export const stationAhead = (h, b = h.p) => (b ? STATIONS.filter((s) => !h.down[s.id]).map((s) => ({ s, d: Math.hypot(b.x - (s.x + 0.5), b.y - (s.y + 0.5)) })).filter((x) => x.d < 4).sort((x, y) => x.d - y.d)[0] : null) || null;
+export function nearDoor(h, b = h.p) {
+  if (!b) return null;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    const x = Math.floor(h.p.x) + dx, y = Math.floor(h.p.y) + dy;
-    if (tileAt(x, y) === "L" && Math.hypot(h.p.x - (x + 0.5), h.p.y - (y + 0.5)) < 1.5) return { x, y, closed: !!h.doors[`${x},${y}`]?.closed };
+    const x = Math.floor(b.x) + dx, y = Math.floor(b.y) + dy;
+    if (tileAt(x, y) === "L" && Math.hypot(b.x - (x + 0.5), b.y - (y + 0.5)) < 1.5) return { x, y, closed: !!h.doors[`${x},${y}`]?.closed };
   }
   return null;
 }
+// At the loading dock you are in the van: nobody can see you there.
+export const inVan = (b) => Math.hypot(b.x - (DOCK.x + 0.5), b.y - (DOCK.y + 0.5)) < 1.6;
+export const reachOf = (h) => REACH + 0.35 * h.alarm + 0.25 * (h.wary || 0);
 // The three things a data centre needs: power (the grid or the backup), cooling, and its connection to the world.
 export function pillars(h) {
   const backupDown = h.down.generators || h.backup === "failed";
@@ -493,37 +521,10 @@ export function stepHeist(h, input, dt) {
   h.night -= dt;
   if (h.night <= 0) { h.night = 0; h.outcome = "dawn"; ev.push({ type: "dawn" }); return ev; }
 
-  // --- the player ---
+  // --- Hensen, and the ally beside him ---
   const p = h.p;
-  p.jump = Math.max(0, p.jump - dt);
-  if (input.jump && p.jump <= 0) { p.jump = 0.5; ev.push({ type: "jump" }); }
-  const mag = Math.hypot(input.dx || 0, input.dy || 0);
-  const holding = input.act && nearStation(h);
-  p.run = !!input.run && mag > 0;
-  if (mag > 0 && !holding) {
-    const sp = (p.run ? RUN : SPEED) * dt;
-    const mx = (input.dx / mag) * sp, my = (input.dy / mag) * sp;
-    p.face = Math.atan2(my, mx);
-    if (canStand(h, p.x + mx, p.y, "player")) p.x += mx;
-    if (canStand(h, p.x, p.y + my, "player")) p.y += my;
-    if (p.run && Math.floor(h.t * 3) !== Math.floor((h.t - dt) * 3)) noise(h, p.x, p.y, 3.2, "running");
-  }
-
-  // --- acting: a station, or a door ---
-  const st = nearStation(h);
-  if (st && input.act) {
-    const hold = holdFor(h, st);
-    h.progress[st.id] = Math.min(1, (h.progress[st.id] || 0) + dt / hold);
-    if (Math.floor(h.t) !== Math.floor(h.t - dt)) noise(h, p.x, p.y, quietAt(h, st) ? 1.2 : 2.6, "sabotage");
-    if (h.progress[st.id] >= 1) stationDown(h, st, ev);
-  } else if (input.actPressed) {
-    const d = nearDoor(h);
-    if (d) {
-      const k = `${d.x},${d.y}`;
-      const occupied = Math.floor(p.x) === d.x && Math.floor(p.y) === d.y;
-      if (!occupied) { h.doors[k] = { closed: !d.closed, opening: 0 }; ev.push({ type: d.closed ? "door-open" : "door-shut" }); }
-    }
-  }
+  moveBody(h, p, input, dt, ev);
+  if (h.a) moveBody(h, h.a, input.ally || {}, dt, ev);
 
   // --- tools and allies ---
   if (input.phone && h.phones > 0) {
@@ -542,7 +543,8 @@ export function stepHeist(h, input, dt) {
     } else if (h.allies.includes("reporter") && !h.used.reporter) {
       h.used.reporter = true;
       const g = [...h.guards].sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-      g.mode = "investigate"; g.target = { x: DOCK.x + 0.5, y: DOCK.y + 0.5 }; g.path = path(h, g, g.target); g.wait = 8;
+      const gate = [{ x: 37, y: 2 }, { x: 2, y: 2 }].sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y))[0];
+      g.mode = "investigate"; g.target = { x: gate.x + 0.5, y: gate.y + 0.5 }; g.path = path(h, g, g.target); g.wait = 8;
       ev.push({ type: "reporter" });
     }
   }
@@ -565,18 +567,21 @@ export function stepHeist(h, input, dt) {
   // --- the guards ---
   const vest = h.tools.includes("vest");
   let seen = false;
+  const reach = reachOf(h);
   for (const g of h.guards) {
     stepGuard(h, g, dt);
-    const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy);
-    const ang = Math.abs(((Math.atan2(dy, dx) - g.face + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-    const reach = REACH + 0.35 * h.alarm;
-    if (g.mode !== "shift" && h.grace <= 0 && d < reach && ang < CONE && clear(h, g.x, g.y, p.x, p.y)) {
-      seen = true;
-      const rate = (vest ? SUSPICION / 2 : SUSPICION) * (1.6 - d / reach) * (h.lights ? 1 : 1.15);
-      h.suspicion = Math.min(100, h.suspicion + rate * dt);
-      if (h.suspicion > 45) { g.mode = "chase"; g.target = { x: p.x, y: p.y }; g.lost = 0; }
+    for (const [who, b] of [["p", p], ["a", h.a]]) {
+      if (!b || inVan(b)) continue;
+      const dx = b.x - g.x, dy = b.y - g.y, d = Math.hypot(dx, dy);
+      const ang = Math.abs(((Math.atan2(dy, dx) - g.face + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      if (g.mode !== "shift" && h.grace <= 0 && d < reach && ang < CONE && clear(h, g.x, g.y, b.x, b.y)) {
+        seen = true;
+        const rate = (vest ? SUSPICION / 2 : SUSPICION) * (1.6 - d / reach) * (h.lights ? 1 : 1.15);
+        h.suspicion = Math.min(100, h.suspicion + rate * dt);
+        if (h.suspicion > 45 && g.mode !== "chase") { g.mode = "chase"; g.who = who; g.target = { x: b.x, y: b.y }; g.lost = 0; }
+      }
+      if (g.mode === "chase" && g.who === who && d < 0.75) h.suspicion = 100;
     }
-    if (g.mode === "chase" && d < 0.75) h.suspicion = 100;
   }
   if (!seen) h.suspicion = Math.max(0, h.suspicion - CALM * dt);
   // the guards hear noise
@@ -593,6 +598,38 @@ export function stepHeist(h, input, dt) {
   // --- out through the dock ---
   if (h.dark && Math.hypot(p.x - (DOCK.x + 0.5), p.y - (DOCK.y + 0.5)) < 0.9) { h.outcome = "escaped"; ev.push({ type: "escaped" }); }
   return ev;
+}
+
+// Walk a body, and let it act: work a station (hold), or shut or open a fire door (press).
+function moveBody(h, b, inp, dt, ev) {
+  b.jump = Math.max(0, b.jump - dt);
+  if (inp.jump && b.jump <= 0) { b.jump = 0.8; ev.push({ type: "jump" }); }
+  b.onTray = [[-R, -R], [R, -R], [-R, R], [R, R]].some(([dx, dy]) => tileAt(Math.floor(b.x + dx), Math.floor(b.y + dy)) === "=");
+  const mag = Math.hypot(inp.dx || 0, inp.dy || 0);
+  const st = nearStation(h, b);
+  const holding = inp.act && st;
+  b.run = !!inp.run && mag > 0;
+  b.working = !!holding;
+  if (mag > 0 && !holding) {
+    const sp = (b.run ? RUN : SPEED) * dt;
+    const mx = ((inp.dx || 0) / mag) * sp, my = ((inp.dy || 0) / mag) * sp;
+    b.face = Math.atan2(my, mx);
+    if (canStand(h, b.x + mx, b.y, b)) b.x += mx;
+    if (canStand(h, b.x, b.y + my, b)) b.y += my;
+    if (b.run && Math.floor(h.t * 3) !== Math.floor((h.t - dt) * 3)) noise(h, b.x, b.y, 3.2, "running");
+  }
+  if (holding && !h.down[st.id]) {
+    h.progress[st.id] = Math.min(1, (h.progress[st.id] || 0) + dt / holdFor(h, st));
+    if (Math.floor(h.t) !== Math.floor(h.t - dt)) noise(h, b.x, b.y, quietAt(h, st) ? 1.2 : 2.6, "sabotage");
+    if (h.progress[st.id] >= 1) stationDown(h, st, ev);
+  } else if (inp.actPressed) {
+    const d = nearDoor(h, b);
+    if (d) {
+      const k = `${d.x},${d.y}`;
+      const occupied = [h.p, h.a].some((o) => o && [[-R, -R], [R, -R], [-R, R], [R, R]].some(([dx, dy]) => Math.floor(o.x + dx) === d.x && Math.floor(o.y + dy) === d.y));
+      if (!occupied) { h.doors[k] = { closed: !d.closed, opening: 0 }; ev.push({ type: d.closed ? "door-open" : "door-shut" }); }
+    }
+  }
 }
 
 function stationDown(h, st, ev) {
@@ -620,7 +657,11 @@ function caught(h, ev) {
   h.night = Math.max(0, h.night - CAUGHT_COST);
   h.grace = 4;
   h.suspicion = 0;
-  h.p.x = DOCK.x + 0.5; h.p.y = DOCK.y + 0.5; h.p.face = -Math.PI / 2;
+  // walked out to the van; once it's dark, held in the security office instead (the van is the way out)
+  const spot = h.dark ? { x: OFFICE.x - 6, y: OFFICE.y } : DOCK;
+  h.p.x = spot.x + 0.5; h.p.y = spot.y + 0.5; h.p.face = -Math.PI / 2; h.p.working = false;
+  if (h.a) { h.a.x = spot.x - 0.5; h.a.y = spot.y + 0.5; h.a.face = -Math.PI / 2; h.a.working = false; }
+  h.wary = (h.wary || 0) + 1;
   for (const g of h.guards) { const fresh = mkGuard(g.id); Object.assign(g, fresh); }
   h.noises = [];
   ev.push({ type: "caught", keyboard: h.keyboard });
@@ -628,7 +669,7 @@ function caught(h, ev) {
 }
 
 function stepGuard(h, g, dt) {
-  const fast = 1 + 0.07 * h.alarm;
+  const fast = 1 + 0.07 * h.alarm + 0.05 * (h.wary || 0);
   // where is it going?
   if (g.mode === "patrol" || g.mode === "return") {
     const wp = ROUNDS[g.round][g.wp];
@@ -637,8 +678,9 @@ function stepGuard(h, g, dt) {
     if (!g.path.length || (g.repath -= dt) <= 0) { g.path = path(h, g, ROUNDS[g.round][g.wp]); g.repath = 2; g.mode = "patrol"; }
   } else if (g.mode === "chase") {
     if ((g.repath -= dt) <= 0) { g.path = path(h, g, g.target); g.repath = 0.35; }
-    const sees = Math.hypot(h.p.x - g.x, h.p.y - g.y) < REACH + 1 && clear(h, g.x, g.y, h.p.x, h.p.y);
-    if (sees) { g.target = { x: h.p.x, y: h.p.y }; g.lost = 0; } else if ((g.lost += dt) > 3) { g.mode = "investigate"; g.path = path(h, g, g.target); g.wait = 3; }
+    const b = g.who === "a" && h.a ? h.a : h.p;
+    const sees = Math.hypot(b.x - g.x, b.y - g.y) < reachOf(h) + 1 && clear(h, g.x, g.y, b.x, b.y);
+    if (sees) { g.target = { x: b.x, y: b.y }; g.lost = 0; } else if ((g.lost += dt) > 3) { g.mode = "investigate"; g.path = path(h, g, g.target); g.wait = 3; }
   } else if (g.mode === "investigate" || g.mode === "shift") {
     if (!g.path.length) {
       if (g.mode === "investigate") { g.wait -= dt; g.sweep += dt * 2.5; g.face += Math.sin(g.sweep) * dt * 2; if (g.wait <= 0) { g.mode = "return"; g.path = []; } }

@@ -12,7 +12,9 @@ export default function NightScreen() {
   const latest = useRef(null);
   const canvas = useRef(null);
   const scratch = useRef(null);
-  const [size, setSize] = useState({ w: 1200, h: 700 });
+  const [size, setSize] = useState({ w: 1200, h: 700, dpr: 1 });
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
 
   useEffect(() => {
     scratch.current = document.createElement("canvas");
@@ -23,7 +25,7 @@ export default function NightScreen() {
   }, []);
 
   useEffect(() => {
-    const fit = () => { const el = canvas.current?.parentElement; if (el) setSize({ w: el.clientWidth, h: el.clientHeight }); };
+    const fit = () => { const el = canvas.current?.parentElement; if (el) setSize({ w: el.clientWidth, h: el.clientHeight, dpr: Math.min(2, window.devicePixelRatio || 1) }); };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
@@ -36,7 +38,9 @@ export default function NightScreen() {
       const s = latest.current;
       const ctx = canvas.current?.getContext("2d");
       if (s && ctx) {
-        const view = { w: canvas.current.width, h: canvas.current.height };
+        const { w, h: ht, dpr = 1 } = sizeRef.current;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const view = { w, h: ht };
         if (s.h) drawHeist(ctx, view, s.h, { fit: true, t: now / 1000, scratch: scratch.current });
         else if (s.c && s.me) drawTown(ctx, view, s.c, s.me, { fit: true, t: now / 1000 });
       }
@@ -63,7 +67,7 @@ export default function NightScreen() {
   const ended = state.phase === "ended";
   return (
     <>
-      <div className="btn-stage"><canvas ref={canvas} width={size.w} height={size.h} className="btn-canvas" /></div>
+      <div className="btn-stage"><canvas ref={canvas} width={size.w * (size.dpr || 1)} height={size.h * (size.dpr || 1)} className="btn-canvas" /></div>
       <aside className="btn-screen-side">
         <p className="eyebrow">{night ? `Inside the ${k.town} data centre · ${clock(h)}` : `${k.town} · week ${c.week}`}</p>
         <h2>{ended ? (h?.outcome === "escaped" ? "It went dark, and Hensen got out" : h?.outcome === "dawn" ? "Dawn: it's still running" : c.outcome === "boardroom" ? "The investors walked away" : `${k.town} said no`) : night ? (h.dark ? "It's dark: get out!" : "Break the data centre") : state.phase === "boardroom" ? "In the boardroom" : state.phase === "vote" ? "A vote: hands up" : "Stop it being built"}</h2>
@@ -77,6 +81,10 @@ export default function NightScreen() {
         ) : (
           <Race c={c} />
         )}
+        {state.phase === "case" && state.shown?.map((t, i) => (
+          <div key={i} className="btn-case-big"><div className="btn-case"><span className="btn-kicker">{t.kicker}</span><h4>{t.title}</h4>{t.line && <p>{t.line}</p>}</div></div>
+        ))}
+        {night && <p className="btd-small">These are the security cameras: they see every guard, even in the dark. Watchers, call them out.</p>}
         {!night && state.paper && <Paper paper={state.paper} />}
       </aside>
     </>

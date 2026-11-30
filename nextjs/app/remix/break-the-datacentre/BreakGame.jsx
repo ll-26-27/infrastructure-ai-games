@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ACTIONS, ALLIES, AP_PER_WEEK, ARGUMENTS, CAUGHT_COST, DARK_AT, INVESTORS, LAST_WEEK, STATIONS, TOOLS, TOWN, VOTE,
-  act, blocked, boardroom, boardroomHands, clock, endWeek, holdFor, nearDoor, nearStation, newCampaign, newHeist,
-  pillars, placeAt, placeById, quietAt, stepHeist, supportOf, townFree, vote, voteDue,
+  ACTIONS, ALLIES, AP_PER_WEEK, ARGUMENTS, BOARD_WIN, CAUGHT_COST, DARK_AT, DEFAULT_KIT, INVESTORS, LAST_WEEK, SIDEKICKS,
+  STATIONS, TOOLS, TOWN, VOTE, act, finishWeek as openingWeek, blocked, boardroom, boardroomHands, clock, endWeek, holdFor, nearDoor, nearStation,
+  newCampaign, newHeist, pillars, placeAt, placeById, quietAt, sidekickOf, stationAhead, stepHeist, supportOf, townFree,
+  vote, voteDue,
 } from "./rules.mjs";
-import { castOf, writeLedger } from "./ledger.mjs";
-import { drawHeist, drawTown } from "./render.mjs";
+import { castOf, writeLedger, writeNight } from "./ledger.mjs";
+import { drawHeist, drawMinimap, drawTown } from "./render.mjs";
 
 // The class screen (/remix/break-the-datacentre/screen) follows the game in this browser through this channel.
 export const CHANNEL = "break-the-datacentre-night";
@@ -16,8 +17,11 @@ function broadcast(message, persist = false) {
   try { const bc = (broadcast.bc ||= new BroadcastChannel(CHANNEL)); bc.postMessage(message); } catch {}
 }
 
-const VIEW = { w: 960, h: 560 };
-const MOVE_KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+// WASD is Hensen. The arrow keys are Hensen too in the town; inside the data centre they are the ally.
+const WASD = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
+const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+const GAME_KEYS = new Set([...Object.keys(WASD), ...Object.keys(ARROWS), "Space", "Enter"]);
+const sum = (k, map) => { let dx = 0, dy = 0; for (const [code, [x, y]] of Object.entries(map)) if (k[code]) { dx += x; dy += y; } return [dx, dy]; };
 
 // --- small pieces, shared with the class screen -------------------------------------------------------------------
 export function Bar({ label, value, tone, note }) {
@@ -33,7 +37,7 @@ export function Bar({ label, value, tone, note }) {
 export function Race({ c }) {
   return (
     <div className="btn-race">
-      <Bar label="Build" value={c.build} tone="build" note={`At 100%, the data centre opens. Week ${c.week} of ${LAST_WEEK}.`} />
+      <Bar label="Build" value={c.build} tone="build" note={`At 100%, or in week ${openingWeek(c)} whatever is built, it opens. Slowing it pushes that week back.`} />
       <Bar label="Public support" value={c.support} tone="support" note="At 100%, the town stops it." />
     </div>
   );
@@ -43,7 +47,7 @@ export function Paper({ paper }) {
   if (!paper) return null;
   return (
     <article className="btn-paper">
-      <header><span>{paper.paper}</span><span>Week {paper.week}</span></header>
+      <header><span>{paper.paper}</span><span>{typeof paper.week === "number" ? `Week ${paper.week}` : paper.week}</span></header>
       <h3>{paper.headline}</h3>
       {paper.dek && <p className="btn-paper-dek">{paper.dek}</p>}
       <p className="btn-paper-figures">Build {Math.round(paper.figures.build)}% · Support {Math.round(paper.figures.support)}%{paper.figures.rate === 0 ? " · No building this week" : ""}</p>
@@ -101,6 +105,9 @@ function CaseCard({ db, item }) {
 // =================================================================================================================
 export default function BreakGame({ db }) {
   const canvas = useRef(null);
+  const stage = useRef(null);
+  const gameEl = useRef(null);
+  const size = useRef({ w: 960, h: 560, dpr: 1 });
   const scratch = useRef(null);
   const keys = useRef({});
   const pressed = useRef({});
@@ -118,15 +125,23 @@ export default function BreakGame({ db }) {
   const [board, setBoard] = useState(null); // { hands, picks, step, res }
   const [toasts, setToasts] = useState([]);
   const [voteRes, setVoteRes] = useState(null);
+  const [caseItems, setCaseItems] = useState([]); // what just broke, shown full-screen while the night waits
+  const caseRef = useRef([]);
+  caseRef.current = caseItems;
   const rerender = useCallback(() => setTick((t) => t + 1), []);
   phaseRef.current = phase;
 
   const send = useCallback((persist = false, extra = {}) => {
     const c = C.current;
-    broadcast({ phase: phaseRef.current, c: c && { seed: c.seed, week: c.week, build: c.build, support: c.support, ap: c.ap, tools: c.tools, allies: c.allies, outcome: c.outcome, voted: c.flags.voted, bag: c.bag }, me: me.current, h: H.current && phaseRef.current !== "town" ? H.current : null, paper, keyboard, ...extra }, persist);
-  }, [paper, keyboard]);
+    const shown = phaseRef.current === "case" ? caseRef.current.map((t) => caseText(db, t)) : null;
+    broadcast({ shown, phase: phaseRef.current, c: c && { seed: c.seed, week: c.week, build: c.build, support: c.support, ap: c.ap, tools: c.tools, allies: c.allies, outcome: c.outcome, voted: c.flags.voted, bag: c.bag }, me: me.current, h: H.current && phaseRef.current !== "town" ? H.current : null, paper, keyboard, ...extra }, persist);
+  }, [paper, keyboard, db]);
 
-  useEffect(() => { send(true); }, [phase, paper, send]);
+  useEffect(() => { send(true); }, [phase, paper, send, caseItems]);
+  // when play starts or comes back from a panel, the game fills the window
+  useEffect(() => {
+    if (phase === "town" || phase === "heist" || phase === "fallen") gameEl.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [phase]);
 
   // --- starting and moving between scenes ---
   function start() {
@@ -141,6 +156,9 @@ export default function BreakGame({ db }) {
     start();
     const c = C.current;
     c.build = 100; c.outcome = "built";
+    // a small kit, so a table that skips the town still sees the tools and an ally
+    c.tools = [...DEFAULT_KIT.tools]; c.allies = [...DEFAULT_KIT.allies];
+    if (c.allies.includes("electrician")) c.bag.black += 1;
     setPhase("fallen");
   }
   function openPlace(p) { setPlace(p.id); setResult(null); setPhase("place"); }
@@ -192,7 +210,7 @@ export default function BreakGame({ db }) {
       if (e.target.closest?.("input, textarea, select")) return;
       const ph = phaseRef.current;
       if (ph !== "town" && ph !== "heist") { if (e.code === "Escape" && ph === "place") leave(); return; }
-      if (MOVE_KEYS[e.code] || e.code === "Space") e.preventDefault();
+      if (GAME_KEYS.has(e.code)) e.preventDefault();
       if (!keys.current[e.code]) pressed.current[e.code] = true;
       keys.current[e.code] = true;
     };
@@ -212,9 +230,13 @@ export default function BreakGame({ db }) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const k = keys.current;
-      let dx = 0, dy = 0;
-      for (const [code, [x, y]] of Object.entries(MOVE_KEYS)) if (k[code]) { dx += x; dy += y; }
+      const [wx, wy] = sum(k, WASD), [ax, ay] = sum(k, ARROWS);
+      const ally = !!H.current?.a && phaseRef.current === "heist";
+      const dx = wx + (ally ? 0 : ax), dy = wy + (ally ? 0 : ay);
       const ctx = canvas.current?.getContext("2d");
+      const { w: vw, h: vh, dpr } = size.current;
+      const VIEW = { w: vw, h: vh };
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const t = now / 1000;
       if (phaseRef.current === "town") {
         const m = me.current;
@@ -228,23 +250,36 @@ export default function BreakGame({ db }) {
           m.face = Math.atan2(dy, dx);
         }
         if (pressed.current.KeyE || pressed.current.Enter) { const p = placeAt(m.x, m.y); if (p) openPlace(p); }
-        if (ctx) drawTown(ctx, VIEW, C.current, m, { t });
+        if (ctx) { drawTown(ctx, VIEW, C.current, m, { t }); drawMinimap(ctx, VIEW, C.current, m); }
         if (now - sent > 150) { sent = now; send(false); }
       } else if (H.current) {
         const h = H.current;
-        const ev = stepHeist(h, { dx, dy, run: k.ShiftLeft || k.ShiftRight, jump: pressed.current.Space, act: k.KeyE, actPressed: pressed.current.KeyE, phone: pressed.current.KeyQ, call: pressed.current.KeyC }, dt);
+        const ev = stepHeist(h, {
+          dx, dy, run: k.ShiftLeft || (!ally && k.ShiftRight), jump: pressed.current.Space, act: k.KeyE, actPressed: pressed.current.KeyE,
+          phone: pressed.current.KeyQ, call: pressed.current.KeyC,
+          ally: ally ? { dx: ax, dy: ay, run: k.ShiftRight, act: k.Enter, actPressed: pressed.current.Enter } : null,
+        }, dt);
+        const broke = [];
         for (const e of ev) {
-          if (e.type === "down") addToast({ kind: "case", item: h.cases[h.cases.length - (h.cases.at(-1)?.station === "backup" ? 2 : 1)] });
-          if (e.type === "bag") addToast({ kind: "bag", black: e.black, bag: e.bag, item: e.black ? h.cases.at(-1) : null });
-          if (e.type === "dark") addToast({ kind: "text", title: "The data centre goes dark", body: "Two of the three things it needs have failed. Get out through the loading dock." });
+          if (e.type === "down") broke.push({ kind: "case", item: h.cases.find((x) => x.station === e.station) });
+          if (e.type === "bag") broke.push({ kind: "bag", black: e.black, bag: e.bag, item: e.black ? h.cases.find((x) => x.station === "backup") : null });
+          if (e.type === "dark") broke.push({ kind: "dark" });
           if (e.type === "supervisor") addToast({ kind: "text", title: "The supervisor wakes up", body: "A fourth guard starts walking the floor." });
           if (e.type === "shift") addToast({ kind: "text", title: "Shift change", body: "Every guard walks back to the security office for 12 seconds." });
           if (e.type === "reporter") addToast({ kind: "text", title: "The reporter rings the front gate", body: "The nearest guard goes to answer her questions." });
-          if (e.type === "caught") { setKeyboard(e.keyboard); setPhase(h.outcome ? "ended" : "caught"); }
-          if (e.type === "escaped" || e.type === "dawn") setPhase("ended");
+          if (e.type === "caught") { setKeyboard(e.keyboard); phaseRef.current = h.outcome ? "ended" : "caught"; setPhase(phaseRef.current); }
+          if (e.type === "escaped" || e.type === "dawn") { phaseRef.current = "ended"; setPhase("ended"); }
+        }
+        // something broke: stop the night, show what it was, and pass the laptop
+        if (broke.length && phaseRef.current === "heist") {
+          h.keyboard = (h.keyboard % h.players) + 1;
+          setKeyboard(h.keyboard);
+          setCaseItems(broke);
+          phaseRef.current = "case";
+          setPhase("case");
         }
         if (ctx) drawHeist(ctx, VIEW, h, { t, scratch: scratch.current, moving: Math.hypot(dx, dy) > 0 });
-        if (now - sent > 100) { sent = now; send(false); }
+        if (now - sent > 100 && phaseRef.current === "heist") { sent = now; send(false); }
       }
       pressed.current = {};
       if (now - hud > 120) { hud = now; rerender(); }
@@ -255,6 +290,22 @@ export default function BreakGame({ db }) {
   }, [phase, rerender, send]);
 
   useEffect(() => { scratch.current = document.createElement("canvas"); }, []);
+
+  // the canvas fills its stage, drawn at the screen's own resolution
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      size.current = { w: Math.max(320, Math.round(r.width)), h: Math.max(240, Math.round(r.height)), dpr };
+      if (canvas.current) { canvas.current.width = size.current.w * dpr; canvas.current.height = size.current.h * dpr; }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [phase === "intro"]);
 
   function addToast(t) {
     const id = Math.random();
@@ -268,11 +319,11 @@ export default function BreakGame({ db }) {
 
   // =================================================================================================================
   return (
-    <div className="btn-game">
+    <div ref={gameEl} className={`btn-game${phase === "intro" ? "" : " is-playing"}`}>
       {phase === "intro" && (
         <div className="btn-panel btn-intro">
           <p className="eyebrow">Two parts · 3 to 5 players, one laptop · 15 to 20 minutes</p>
-          <h2>Hensen Juang has sold the chips for a thousand data centres. This one, he wants to stop.</h2>
+          <h2>How to play</h2>
           <div className="btn-howto">
             <div>
               <h3>Part one: the town</h3>
@@ -281,9 +332,10 @@ export default function BreakGame({ db }) {
             <div>
               <h3>Part two: inside the data centre</h3>
               <p>If it gets built, go in at night. Reach the stations and hold <kbd>E</kbd> to sabotage them. Keep out of the night shift&apos;s flashlights; <kbd>Shift</kbd> to run, <kbd>Space</kbd> to jump the cable trays. Knock out two of its three needs (power, cooling, its connection to the world) and get out before 6 am. The tools and people you gathered in part one come with you.</p>
+              <p><b>Two at the keyboard:</b> a second player takes the arrow keys and plays the ally you brought in (or a night-shift technician who has had enough), and holds <kbd>Enter</kbd> to work a station or shut a door. <b>Everyone else:</b> the class screen is the security cameras. It shows every guard; call them out.</p>
             </div>
           </div>
-          <p className="btd-small">Pass the laptop: one player has the keyboard each week, and each time the night shift catches you. A class screen for the projector is at <a href="/remix/break-the-datacentre/screen" target="_blank" rel="noreferrer">/remix/break-the-datacentre/screen</a>: open it in this browser.</p>
+          <p className="btd-small">Pass the laptop: one player has the keyboard each week, and each time the night shift catches you. The class screen for the projector is at <a href="/remix/break-the-datacentre/screen" target="_blank" rel="noreferrer">/remix/break-the-datacentre/screen</a>: open it in this browser and drag that tab out into its own window, so the game keeps running.</p>
           <div className="btn-start">
             <label>Players
               <select value={players} onChange={(e) => setPlayers(+e.target.value)}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select>
@@ -301,11 +353,11 @@ export default function BreakGame({ db }) {
               <div className="btn-hud-cell"><span className="btd-label">The night</span><strong>{clock(h)}</strong><small>Dawn at 6:00</small></div>
               <div className="btn-hud-cell wide"><Bar label="Suspicion" value={h.suspicion} tone="suspicion" note={h.tools.includes("vest") ? "The hi-vis vest slows it down." : "Being in a flashlight raises it."} /></div>
               <div className="btn-hud-cell wide"><Pillars h={h} /><small>{DARK_AT} of 3 and it goes dark.</small></div>
-              <div className="btn-hud-cell"><span className="btd-label">Keyboard</span><strong>Player {keyboard}</strong><small>Try {h.tries}</small></div>
+              <div className="btn-hud-cell"><span className="btd-label">Keyboard</span><strong>Player {keyboard}</strong><small>{h.a ? `+ player ${(keyboard % h.players) + 1} on the arrows · ` : ""}Try {h.tries}</small></div>
             </>
           ) : (
             <>
-              <div className="btn-hud-cell"><span className="btd-label">Week</span><strong>{c.week}<small> of {LAST_WEEK}</small></strong></div>
+              <div className="btn-hud-cell"><span className="btd-label">Week</span><strong>{c.week}<small> · opens in week {openingWeek(c)}</small></strong></div>
               <div className="btn-hud-cell"><span className="btd-label">Action points</span><strong className="btn-ap">{Array.from({ length: AP_PER_WEEK }, (_, i) => <i key={i} className={i < c.ap ? "on" : ""} />)}</strong></div>
               <div className="btn-hud-cell wide"><Race c={c} /></div>
               <div className="btn-hud-cell"><span className="btd-label">Keyboard</span><strong>Player {keyboard}</strong><button className="btn-link" onClick={finishWeek} disabled={phase !== "town"}>End the week →</button></div>
@@ -315,8 +367,8 @@ export default function BreakGame({ db }) {
       )}
 
       {phase !== "intro" && (
-        <div className={`btn-stage${["place", "boardroom", "vote", "paper", "fallen", "ended"].includes(phase) ? " is-covered" : ""}`}>
-          <canvas ref={canvas} width={VIEW.w} height={VIEW.h} tabIndex={0} className="btn-canvas" aria-label="The game. Move with WASD or the arrow keys, act with E." />
+        <div ref={stage} className={`btn-stage${["place", "boardroom", "vote", "paper", "fallen", "ended"].includes(phase) ? " is-covered" : ""}`}>
+          <canvas ref={canvas} width={960} height={560} tabIndex={0} className="btn-canvas" aria-label="The game. Move with WASD or the arrow keys, act with E." />
 
           {phase === "town" && c && (
             <div className="btn-hint">{placeAt(me.current.x, me.current.y) ? `Press E to go into ${placeAt(me.current.x, me.current.y).name}` : c.ap === 0 ? "No action points left: end the week." : "Walk to a door (the purple dots) and press E."}</div>
@@ -330,7 +382,8 @@ export default function BreakGame({ db }) {
           {phase === "boardroom" && board && (
             <div className="btn-overlay">
               <div className="btn-panel btn-board">
-                <p className="eyebrow">Investor tower · the boardroom</p>
+                <p className="eyebrow">Investor tower · the boardroom · one meeting only</p>
+                <BoardTable step={board.step} res={board.res} />
                 {board.step < 3 ? (
                   <>
                     <h2>{INVESTORS[board.step].name}</h2>
@@ -354,7 +407,7 @@ export default function BreakGame({ db }) {
                     <ul className="btn-verdicts">
                       {INVESTORS.map((inv, i) => <li key={inv.id} className={board.res.convinced[i] ? "yes" : "no"}><b>{inv.name}:</b> {board.res.convinced[i] ? "convinced" : "not convinced"}, by “{ARGUMENTS.find((a) => a.id === board.picks[i]).text}”</li>)}
                     </ul>
-                    <p>{board.res.result === "dismantle" ? "They vote to dismantle the plan. The man who sells the chips said it won't pay, and they believed him." : board.res.result === "pause" ? `Two of three: the build goes back 15%. With ${c.support >= 75 ? "" : "75% "}support behind you, two would have been enough.` : "They laugh him out of the room, and the build speeds up 5%."} Winning all three needs 50% support.</p>
+                    <p>{board.res.result === "dismantle" ? "They vote to dismantle the plan. The man who sells the chips said it won't pay, and they believed him." : board.res.result === "pause" ? `The build goes back 15%, but they don't pull out.` : "They laugh him out of the room, and the build speeds up 5%."} They pull out if all three are convinced with {BOARD_WIN.all}% support behind you, or two with {BOARD_WIN.two}%.</p>
                     <button className="btd-btn" onClick={() => { setBoard(null); finishWeek(); }}>The week is over →</button>
                   </>
                 )}
@@ -405,8 +458,8 @@ export default function BreakGame({ db }) {
             <div className="btn-overlay">
               <div className="btn-panel">
                 <p className="eyebrow">Part two · Inside the data centre</p>
-                <h2>It&apos;s built. Tonight, Hensen goes in.</h2>
-                <p>The {k.town} data centre is switched on. At 1 am, Hensen comes in through the loading dock. A data centre needs three things: <b>power</b> (from the grid, or its backup generators), <b>cooling</b> (chillers and water) and its <b>connection to the world</b> (the fibre). Knock out {DARK_AT} of the 3, and it goes dark. Then get out through the dock before the day shift comes at 6 am.</p>
+                <h2>{c.outcome === "built" ? "It's built. Tonight, Hensen goes in." : "The town won. Tonight, Hensen goes into another one."}</h2>
+                <p>{c.outcome === "built" ? `The ${k.town} data centre is switched on.` : `${k.town} stopped its data centre, but the next county over switched one on last month.`} At 1 am, Hensen comes in through the loading dock. A data centre needs three things: <b>power</b> (from the grid, or its backup generators), <b>cooling</b> (chillers and water) and its <b>connection to the world</b> (the fibre). Knock out {DARK_AT} of the 3, and it goes dark. Then get out through the dock before the day shift comes at 6 am.</p>
                 <div className="btn-howto">
                   <div>
                     <h3>Keys</h3>
@@ -415,6 +468,8 @@ export default function BreakGame({ db }) {
                       <li>Hold <kbd>E</kbd> at a station to sabotage it · <kbd>E</kbd> at an orange fire door to shut it (a guard needs 4 seconds to open it)</li>
                       {h?.phones || c.tools.includes("phones") ? <li><kbd>Q</kbd> throw a ringing phone: the guards go to look</li> : null}
                       {(c.allies.includes("steward") || c.allies.includes("reporter")) && <li><kbd>C</kbd> call in your ally</li>}
+                      {c.players >= 2 && <li><b>Second player:</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move {SIDEKICKS[sidekickOf(c.allies)].name.toLowerCase()} · hold <kbd>Enter</kbd> at a station (two at one station work twice as fast) · <kbd>Enter</kbd> at a fire door · right <kbd>Shift</kbd> run. The ally can&apos;t jump the trays.</li>}
+                      <li>At the loading dock you&apos;re in the van: nobody can see you there.</li>
                     </ul>
                     <p className="btd-small">In a flashlight, suspicion rises. At 100% you&apos;re caught: you lose {CAUGHT_COST} minutes of the night and the next player takes the keyboard. Everything you broke stays broken.</p>
                   </div>
@@ -439,14 +494,45 @@ export default function BreakGame({ db }) {
               <div className="btn-panel">
                 <p className="eyebrow">{clock(h)}</p>
                 <h2>Caught by the night shift</h2>
-                <p>Hensen is walked out to the car park, and sneaks back in through the loading dock half an hour later. Everything already broken stays broken; the guards go back to their rounds.</p>
+                <p>{h.dark ? "In the dark, the guards hold Hensen in the security office. Half an hour later he slips out of it: get to the van." : "Hensen is walked out to the car park, and sneaks back in through the loading dock half an hour later."} Everything already broken stays broken. The night shift is warier now: a little faster, and their flashlights reach a little further.</p>
                 <p>Pass the laptop to <b>player {keyboard}</b>.</p>
                 <button className="btd-btn" onClick={() => { setPhase("heist"); setTimeout(() => canvas.current?.focus(), 30); }}>Back in →</button>
               </div>
             </div>
           )}
 
-          {phase === "ended" && c && <Ending db={db} c={c} h={h} k={k} onAgain={() => setPhase("intro")} />}
+          {phase === "case" && h && (
+            <div className="btn-overlay btn-case-overlay">
+              <div className="btn-panel">
+                <p className="eyebrow">{clock(h)} · the night waits</p>
+                {caseItems.map((t, i) => (
+                  <div key={i} className="btn-case-big">
+                    {t.kind === "case" && t.item && <CaseCard db={db} item={t.item} />}
+                    {t.kind === "bag" && (
+                      <div className="btn-case">
+                        <span className="btn-kicker">The main power is cut. Do the backup generators start?</span>
+                        <p className="btn-bag">{Array.from({ length: t.bag.white }, (_, j) => <i key={`w${j}`} className="w" />)}{Array.from({ length: t.bag.black }, (_, j) => <i key={`b${j}`} className="b" />)} <span>→</span> <i className={t.black ? "b" : "w"} /></p>
+                        <h4>{t.black ? "Black: the generators never start." : "White: the generators start. Sabotage them too."}</h4>
+                        {t.black && t.item && db.events[t.item.case] && <p>It happened: {db.events[t.item.case].title}, {db.events[t.item.case].date}. <a href={db.events[t.item.case].href} target="_blank" rel="noreferrer">On the Timeline</a>.</p>}
+                      </div>
+                    )}
+                    {t.kind === "dark" && (
+                      <div className="btn-case">
+                        <span className="btn-kicker">The data centre goes dark</span>
+                        <h4>Two of the three things it needs have failed. Now get Hensen out to the van at the loading dock.</h4>
+                        {db.course["visible-upon-breakdown"] && <p><a href={db.course["visible-upon-breakdown"].href} target="_blank" rel="noreferrer">{db.course["visible-upon-breakdown"].title}</a> (Star): {db.course["visible-upon-breakdown"].description}</p>}
+                        {db.course["larkin-p-336"] && <p><a href={db.course["larkin-p-336"].href} target="_blank" rel="noreferrer">Larkin</a> asks how, and for whom, infrastructure is visible or invisible: {db.course["larkin-p-336"].title.replace(/^Larkin, p\. 336: /, "")}.</p>}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <p className="btn-pass-line">Pass the laptop to <b>player {keyboard}</b>{h.a ? <> (and the arrow keys to <b>player {(keyboard % h.players) + 1}</b>)</> : null}.</p>
+                <button className="btd-btn" onClick={() => { setCaseItems([]); setPhase("heist"); setTimeout(() => canvas.current?.focus(), 30); }}>Back to the night →</button>
+              </div>
+            </div>
+          )}
+
+          {phase === "ended" && c && <Ending db={db} c={c} h={h} k={k} onAgain={() => setPhase("intro")} onAnyway={() => setPhase("fallen")} />}
 
           {toasts.length > 0 && phase === "heist" && (
             <div className="btn-toasts">
@@ -462,6 +548,13 @@ export default function BreakGame({ db }) {
                     </div>
                   )}
                   {t.kind === "text" && <div className="btn-case"><h4>{t.title}</h4><p>{t.body}</p></div>}
+                  {t.kind === "dark" && (
+                    <div className="btn-case">
+                      <span className="btn-kicker">The data centre goes dark</span>
+                      <h4>Two of the three things it needs have failed. Get out through the loading dock.</h4>
+                      {db.course["visible-upon-breakdown"] && <p>Star: <a href={db.course["visible-upon-breakdown"].href} target="_blank" rel="noreferrer">{db.course["visible-upon-breakdown"].title}</a>. {db.course["visible-upon-breakdown"].description}</p>}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -481,17 +574,65 @@ export default function BreakGame({ db }) {
   );
 }
 
+// What broke, as plain text for the class screen.
+function caseText(db, t) {
+  if (t.kind === "bag") return { kicker: "Do the backup generators start?", title: t.black ? "Black: they never start." : "White: they start." };
+  if (t.kind === "dark") return { kicker: "The data centre goes dark", title: "Now get Hensen out to the van.", line: db.course["visible-upon-breakdown"] ? `Star: ${db.course["visible-upon-breakdown"].description}` : "" };
+  const e = t.item?.case ? db.events[t.item.case] : null;
+  const r = t.item ? db.records[t.item.record] : null;
+  const st = STATIONS.find((x) => x.id === t.item?.station);
+  return { kicker: t.item?.station === "backup" ? "The backup generators don't start" : `${st?.name || ""} down`, title: e ? e.title : r?.title || "", line: e ? `It happened: ${e.where}, ${e.date}.` : r?.description || "" };
+}
+
 function HeistHint({ h }) {
-  const st = nearStation(h);
-  const door = nearDoor(h);
-  let text;
-  if (h.dark) text = "It's dark. Get out through the loading dock!";
-  else if (st) {
-    const hold = holdFor(h, st);
-    text = `Hold E: ${st.fast && hold < st.hold ? st.fast.text : st.verb.toLowerCase()} (${hold} s${quietAt(h, st) ? ", quiet" : ", loud"})`;
-  } else if (door) text = `Press E to ${door.closed ? "open" : "shut"} the fire door`;
-  else text = `Stations left: ${STATIONS.filter((s) => !h.down[s.id]).map((s) => s.name).join(", ")}`;
-  return <div className="btn-hint">{text}</div>;
+  const line = (b, key) => {
+    const st = nearStation(h, b);
+    if (st) {
+      const hold = holdFor(h, st);
+      return `Hold ${key}: ${st.fast && hold < st.hold ? st.fast.text : st.verb.toLowerCase()} (${hold} s${quietAt(h, st) ? ", quiet" : ", loud"})`;
+    }
+    const door = nearDoor(h, b);
+    if (door) return `${key} to ${door.closed ? "open" : "shut"} the fire door`;
+    const ahead = stationAhead(h, b);
+    if (ahead) return `Closer to the ${ahead.s.name.toLowerCase()}: step into the dotted ring`;
+    return null;
+  };
+  if (h.dark) return <div className="btn-hint">It&apos;s dark. Get Hensen out through the loading dock!</div>;
+  const mine = line(h.p, "E");
+  const theirs = h.a ? line(h.a, "Enter") : null;
+  return (
+    <div className="btn-hint">
+      <span>{mine ? `Hensen: ${mine}` : `Stations left: ${STATIONS.filter((s) => !h.down[s.id]).map((s) => s.name).join(", ")}`}</span>
+      {theirs && <span className="btn-hint-ally">{SIDEKICKS[h.a.who].short}: {theirs}</span>}
+    </div>
+  );
+}
+
+// The boardroom, drawn: a long table, three investors, and Hensen at the end.
+function BoardTable({ step, res }) {
+  return (
+    <svg className="btn-boardroom" viewBox="0 0 600 150" role="img" aria-label="The boardroom: three investors at a long table, Hensen at the end">
+      <rect x="0" y="0" width="600" height="150" rx="12" fill="#151a20" />
+      <rect x="60" y="55" width="460" height="44" rx="22" fill="#4a3426" stroke="#6b4a35" />
+      {[0, 1, 2].map((i) => {
+        const x = 170 + i * 130;
+        const state = res ? (res.convinced[i] ? "yes" : "no") : i === step ? "now" : i < step ? "done" : "wait";
+        const fill = state === "yes" ? "#7fc787" : state === "no" ? "#ff9a3d" : state === "now" ? "#c58cff" : "#3d4654";
+        return (
+          <g key={i}>
+            <circle cx={x} cy="34" r="17" fill={fill} />
+            <circle cx={x} cy="30" r="8" fill="#d9b48f" />
+            <rect x={x - 34} y="104" width="68" height="18" rx="4" fill="#e9e4d6" />
+            <text x={x} y="117" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d1b16">{["Returns", "Power", "Our name"][i]}</text>
+          </g>
+        );
+      })}
+      <circle cx="560" cy="77" r="20" fill="#151515" stroke="#5c5c5c" strokeWidth="2" />
+      <circle cx="556" cy="77" r="9" fill="#d9b48f" />
+      <path d="M556 68 a9 9 0 0 0 0 18" fill="#c9cdd2" />
+      <text x="560" y="118" textAnchor="middle" fontSize="11" fontWeight="800" fill="#ecece6">HENSEN</text>
+    </svg>
+  );
 }
 
 function PlacePanel({ db, c, place, result, onAct, onLeave, onEnd }) {
@@ -558,7 +699,7 @@ function PlacePanel({ db, c, place, result, onAct, onLeave, onEnd }) {
   );
 }
 
-function Ending({ db, c, h, k, onAgain }) {
+function Ending({ db, c, h, k, onAgain, onAnyway }) {
   const how = h?.outcome || c.outcome;
   const title = {
     support: `${k.town} said no`,
@@ -569,7 +710,7 @@ function Ending({ db, c, h, k, onAgain }) {
   const text = {
     support: `Public support reached 100% in week ${c.week}, with the build at ${Math.round(c.build)}%. Like Tucson's council with Project Blue, the town refused it.`,
     boardroom: `In week ${c.week} Hensen convinced the board to dismantle the plan, with the build at ${Math.round(c.build)}%.`,
-    escaped: `The town couldn't stop it being built, so Hensen broke it: ${Object.keys(h?.down || {}).length} stations down, caught ${Math.max(0, (h?.tries || 1) - 1)} time${(h?.tries || 1) === 2 ? "" : "s"}, out at ${h ? clock(h) : ""}.`,
+    escaped: `${c.outcome === "built" ? "The town couldn't stop it being built, so Hensen broke it" : "The town stopped one data centre, and Hensen broke another"}: ${Object.keys(h?.down || {}).length} stations down, caught ${Math.max(0, (h?.tries || 1) - 1)} time${(h?.tries || 1) === 2 ? "" : "s"}, out at ${h ? clock(h) : ""}.`,
     dawn: `The day shift arrived at 6 am. ${Object.keys(h?.down || {}).length} stations were down, but it kept running.`,
   }[how];
   const ideas = ["visible-upon-breakdown", "invisible-work", "slow-violence", "poetics-of-infrastructure"];
@@ -579,13 +720,18 @@ function Ending({ db, c, h, k, onAgain }) {
         <p className="eyebrow">Break the data centre · the end</p>
         <h2>{title}</h2>
         <p>{text}</p>
+        {h && <Paper paper={writeNight(c, h)} />}
         {how === "escaped" && db.events["2026-11-15-aws-us-east-1"] && <p className="btd-small">Would anyone notice? When Amazon&apos;s biggest cloud region went down for three hours this November, almost nobody did: <a href={db.events["2026-11-15-aws-us-east-1"].href} target="_blank" rel="noreferrer">{db.events["2026-11-15-aws-us-east-1"].title}</a>.</p>}
         <h3>Talk about it</h3>
         <ul className="btn-ideas">
           {ideas.map((id) => db.course[id] && <li key={id}><a href={db.course[id].href} target="_blank" rel="noreferrer">{db.course[id].title}</a>: {db.course[id].description}</li>)}
         </ul>
         <p className="btd-small">Which was easier to stop: the building, or the running data centre? Who in the town did the invisible work of the campaign? What did you only see once it broke?</p>
-        <button className="btd-btn" onClick={onAgain}>Play again</button>
+        <div className="btd-actions">
+          {!h && (c.outcome === "support" || c.outcome === "boardroom") && <button className="btd-btn" onClick={onAnyway}>Go in anyway →</button>}
+          <button className={`btd-btn${!h && c.outcome !== "built" ? " btn-alt" : ""}`} onClick={onAgain}>Play again</button>
+        </div>
+        {!h && (c.outcome === "support" || c.outcome === "boardroom") && <p className="btd-small">The town won this one. There are a thousand more data centres, and Hensen knows where they are: go into one tonight, with everything you gathered.</p>}
       </div>
     </div>
   );

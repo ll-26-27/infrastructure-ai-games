@@ -1,19 +1,21 @@
 // Drawing both levels on a canvas, as a site plan seen from above. Used by the game and by the class screen.
-import { DOCK, LEVEL, LH, LW, PLACES, ROOMS, STATIONS, TOWN, holdFor, placeAt, tileAt } from "./rules.mjs";
+import { DOCK, LEVEL, LH, LW, PLACES, ROOMS, SIDEKICKS, STATIONS, STATION_REACH, TOWN, holdFor, placeAt, reachOf, tileAt } from "./rules.mjs";
 
 const INK = "#ecece6", MUTED = "#a0a49a";
 const FONT = "Inter Variable, Inter, system-ui, sans-serif";
 
 // The camera: follow the player, or fit the whole map (the class screen).
-function camera(view, mapW, mapH, tile, focus, fit) {
+// Not fitting, the camera zooms so about `rows` tiles fill the height: big enough to see Hensen's jacket.
+function camera(view, mapW, mapH, tile, focus, fit, rows) {
   if (fit) {
     const s = Math.min(view.w / (mapW * tile), view.h / (mapH * tile));
     return { s, ox: (view.w - mapW * tile * s) / 2, oy: (view.h - mapH * tile * s) / 2 };
   }
-  const s = 1;
-  const cx = focus.x * tile, cy = focus.y * tile;
-  const ox = mapW * tile <= view.w ? (view.w - mapW * tile) / 2 : Math.min(0, Math.max(view.w - mapW * tile, view.w / 2 - cx));
-  const oy = mapH * tile <= view.h ? (view.h - mapH * tile) / 2 : Math.min(0, Math.max(view.h - mapH * tile, view.h / 2 - cy));
+  const s = Math.max(1, Math.min(3, view.h / (rows * tile)));
+  const W = mapW * tile * s, H = mapH * tile * s;
+  const cx = focus.x * tile * s, cy = focus.y * tile * s;
+  const ox = W <= view.w ? (view.w - W) / 2 : Math.min(0, Math.max(view.w - W, view.w / 2 - cx));
+  const oy = H <= view.h ? (view.h - H) / 2 : Math.min(0, Math.max(view.h - H, view.h / 2 - cy));
   return { s, ox, oy };
 }
 
@@ -56,7 +58,7 @@ const PLACE_COLOURS = { homes: "#2a3a2c", civic: "#30323f", tower: "#2b2f3a", sh
 
 export function drawTown(ctx, view, c, me, { fit = false, t = 0, highlight = null } = {}) {
   const tile = 28;
-  const cam = camera(view, TOWN.w, TOWN.h, tile, me, fit);
+  const cam = camera(view, TOWN.w, TOWN.h, tile, me, fit, 12);
   ctx.save();
   ctx.fillStyle = "#0d0f0d"; ctx.fillRect(0, 0, view.w, view.h);
   ctx.translate(cam.ox, cam.oy); ctx.scale(cam.s, cam.s);
@@ -67,7 +69,7 @@ export function drawTown(ctx, view, c, me, { fit = false, t = 0, highlight = nul
   ctx.fillRect(0, T(11.2), T(TOWN.w), T(4.6)); // Main Street
   ctx.fillRect(T(21.2), 0, T(4.6), T(TOWN.h)); // Mill Road
   ctx.fillRect(0, T(16.3), T(26), T(1.5)); // the lane by the courthouse
-  ctx.fillRect(T(10.2), T(16.3), T(1.6), T(TOWN.h)); // Union Lane
+  ctx.fillRect(T(10.2), T(16.3), T(1.6), T(TOWN.h - 16.3)); // Union Lane
   ctx.strokeStyle = "rgba(255,216,74,.35)"; ctx.setLineDash([T(0.6), T(0.6)]); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, T(13.5)); ctx.lineTo(T(TOWN.w), T(13.5)); ctx.moveTo(T(23.5), 0); ctx.lineTo(T(23.5), T(TOWN.h)); ctx.stroke();
   ctx.setLineDash([]);
@@ -100,6 +102,12 @@ export function drawTown(ctx, view, c, me, { fit = false, t = 0, highlight = nul
       ctx.strokeRect(T(p.x) + 3, T(p.y) + 3, T(p.w) - 6, T(p.h) - 6);
       if (p.kind === "tower") for (let gy = 0; gy < 6; gy++) for (let gx = 0; gx < 4; gx++) { ctx.fillStyle = (gx + gy + Math.floor(t / 3)) % 5 ? "rgba(95,225,230,.14)" : "rgba(255,216,74,.45)"; ctx.fillRect(T(p.x + 1 + gx * 1.6), T(p.y + 1.2 + gy * 1.2), T(0.9), T(0.6)); }
       if (p.id === "hall" || p.id === "court") { ctx.fillStyle = "rgba(236,236,230,.12)"; for (let k = 0; k < 4; k++) ctx.fillRect(T(p.x + 1.4 + k * (p.w - 2.8) / 3.3), T(p.y + p.h - 1.6), T(0.4), T(1.2)); }
+    }
+    if (p.id === "tower" && (c?.support ?? 0) >= 50 && !c?.done?.boardroom && !fit) {
+      const k = (t * 1.4) % 1;
+      ctx.strokeStyle = `rgba(197,140,255,${1 - k})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(T(p.door.x + 0.5), T(p.door.y + 0.5), T(0.5 + k * 1.2), 0, Math.PI * 2); ctx.stroke();
+      label(ctx, "THE BOARD WILL SEE YOU", T(p.x + p.w / 2), T(p.y + p.h / 2 + 0.9), 9, "#c58cff", "center", 900);
     }
     // the door
     ctx.fillStyle = on ? "#c58cff" : "rgba(197,140,255,.45)";
@@ -174,7 +182,7 @@ function cone(h, g, reach) {
 }
 
 export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, moving = false } = {}) {
-  const cam = camera(view, LW, LH, HT, h.p, fit);
+  const cam = camera(view, LW, LH, HT, h.p, fit, 11);
   const T = (v) => v * HT;
   ctx.save();
   ctx.fillStyle = "#07090c"; ctx.fillRect(0, 0, view.w, view.h);
@@ -184,7 +192,7 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
   ctx.strokeStyle = "rgba(95,225,230,.05)"; ctx.lineWidth = 1;
   for (let x = 0; x <= LW; x++) { ctx.beginPath(); ctx.moveTo(T(x), 0); ctx.lineTo(T(x), T(LH)); ctx.stroke(); }
   for (let y = 0; y <= LH; y++) { ctx.beginPath(); ctx.moveTo(0, T(y)); ctx.lineTo(T(LW), T(y)); ctx.stroke(); }
-  for (const r of ROOMS) label(ctx, r.name.toUpperCase(), T(r.x + r.w / 2), T(r.y) + 12, 10, "rgba(95,225,230,.42)", "center", 800);
+  for (const r of ROOMS) if (r.name !== "Loading dock") label(ctx, r.name.toUpperCase(), T(r.x + r.w / 2), T(r.y) + 13, fit ? 13 : 11, "rgba(95,225,230,.5)", "center", 800);
   const powered = h.lights;
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
     const c = LEVEL[y][x];
@@ -204,21 +212,37 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
     }
   }
   // the dock
-  ctx.strokeStyle = h.dark ? "#7fc787" : "rgba(127,199,135,.4)"; ctx.lineWidth = 2;
-  ctx.strokeRect(T(DOCK.x - 1) + 2, T(DOCK.y) + 2, T(3) - 4, HT - 4);
-  label(ctx, h.dark ? "GET OUT HERE" : "DOCK", T(DOCK.x + 0.5), T(DOCK.y + 1.35), 10, "#7fc787", "center", 800);
+  // the van at the loading dock: nobody can see you here
+  ctx.fillStyle = "rgba(127,199,135,.08)"; ctx.fillRect(T(DOCK.x - 1.1), T(DOCK.y - 0.6), T(3.2), T(1.9));
+  ctx.strokeStyle = h.dark ? "#7fc787" : "rgba(127,199,135,.5)"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.strokeRect(T(DOCK.x - 1.1), T(DOCK.y - 0.6), T(3.2), T(1.9)); ctx.setLineDash([]);
+  label(ctx, h.dark ? "GET OUT HERE" : "THE VAN", T(DOCK.x + 0.5), T(DOCK.y + 1.05), 10, "#7fc787", "center", 800);
   // stations
+  const bodies = [h.p, h.a].filter(Boolean);
   for (const s of STATIONS) {
     const cx = T(s.x + 0.5), cy = T(s.y + 0.5);
     const down = h.down[s.id];
     const prog = h.progress[s.id] || 0;
+    const near = !down && Math.min(...bodies.map((b) => Math.hypot(b.x - (s.x + 0.5), b.y - (s.y + 0.5))));
+    if (near !== false && near < 4) {
+      const reachable = near < STATION_REACH;
+      const k = (t * 1.6) % 1;
+      ctx.strokeStyle = reachable ? `rgba(255,216,74,${1 - k})` : `rgba(95,225,230,${0.8 - k * 0.8})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, HT * (0.6 + k * 0.9), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(95,225,230,.25)"; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.arc(cx, cy, HT * STATION_REACH, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      if (reachable && !fit) {
+        ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.roundRect(cx - 34, cy - HT * 1.45 - 11, 68, 22, 11); ctx.fill();
+        label(ctx, "HOLD E", cx, cy - HT * 1.45, 11, "#1d1b16", "center", 900);
+      }
+    }
     ctx.fillStyle = down ? "rgba(255,90,79,.18)" : "rgba(95,225,230,.12)";
     ctx.beginPath(); ctx.arc(cx, cy, HT * 0.62, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = down ? "#ff5a4f" : "#5fe1e6"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cx, cy, HT * 0.42, 0, Math.PI * 2); ctx.stroke();
     if (prog > 0 && !down) { ctx.strokeStyle = "#ffd84a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, HT * 0.62, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke(); }
     if (down) { ctx.strokeStyle = "#ff5a4f"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 7, cy - 7); ctx.lineTo(cx + 7, cy + 7); ctx.moveTo(cx + 7, cy - 7); ctx.lineTo(cx - 7, cy + 7); ctx.stroke(); }
-    label(ctx, s.name, cx, cy + HT * 0.95, 11, down ? "#ff5a4f" : INK, "center", 700);
+    label(ctx, s.name, cx, cy + HT * 0.98, fit ? 14 : 12, down ? "#ff5a4f" : INK, "center", 750);
   }
   // phones ringing, and noise
   for (const ph of h.phonesOut) {
@@ -228,7 +252,7 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
   }
   for (const n of h.noises) { ctx.strokeStyle = `rgba(255,111,181,${n.t})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(T(n.x), T(n.y), T(n.radius) * (1 - n.t / 0.6 * 0.5), 0, Math.PI * 2); ctx.stroke(); }
   // flashlights
-  const reach = 4.6 + 0.35 * h.alarm;
+  const reach = reachOf(h);
   const cones = h.guards.map((g) => (g.mode === "shift" && false ? null : cone(h, g, reach)));
   for (const pts of cones) {
     if (!pts) continue;
@@ -239,7 +263,8 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
     ctx.beginPath(); ctx.moveTo(T(gx), T(gy)); for (const [x, y] of pts.slice(1)) ctx.lineTo(T(x), T(y)); ctx.closePath(); ctx.fill();
   }
   // darkness, once the power is out: only the flashlights and a little around Hensen
-  if (!h.lights && scratch) {
+  // the class screen is the security cameras: infrared, so it sees in the dark
+  if (!h.lights && scratch && !fit) {
     const W = T(LW), H = T(LH);
     if (scratch.width !== W) { scratch.width = W; scratch.height = H; }
     const s = scratch.getContext("2d");
@@ -251,9 +276,14 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
     const g = s.createRadialGradient(T(h.p.x), T(h.p.y), 4, T(h.p.x), T(h.p.y), T(2.6));
     g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
     s.fillStyle = g; s.beginPath(); s.arc(T(h.p.x), T(h.p.y), T(2.6), 0, Math.PI * 2); s.fill();
+    if (h.a) { const g2 = s.createRadialGradient(T(h.a.x), T(h.a.y), 4, T(h.a.x), T(h.a.y), T(2)); g2.addColorStop(0, "rgba(0,0,0,1)"); g2.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = g2; s.beginPath(); s.arc(T(h.a.x), T(h.a.y), T(2), 0, Math.PI * 2); s.fill(); }
     for (const st of STATIONS) { s.fillStyle = "rgba(0,0,0,.5)"; s.beginPath(); s.arc(T(st.x + 0.5), T(st.y + 0.5), T(0.8), 0, Math.PI * 2); s.fill(); }
     s.fillStyle = "rgba(0,0,0,.6)"; s.fillRect(T(DOCK.x - 1), T(DOCK.y), T(3), T(1.6));
     ctx.drawImage(scratch, 0, 0);
+  }
+  if (fit) {
+    label(ctx, h.lights ? "● SECURITY CAMERAS" : "● SECURITY CAMERAS · INFRARED", T(1), T(0.5), 13, "#ff5a4f", "left", 900);
+    if (!h.lights) { ctx.fillStyle = "rgba(40,0,0,.25)"; ctx.fillRect(0, 0, T(LW), T(LH)); }
   }
   // guards
   for (const g of h.guards) {
@@ -268,8 +298,55 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
   }
   // Hensen
   const jump = h.p.jump > 0 ? Math.sin((h.p.jump / 0.5) * Math.PI) : 0;
+  if (h.a) drawAlly(ctx, T(h.a.x), T(h.a.y), h.a, t);
   drawHensen(ctx, T(h.p.x), T(h.p.y) - jump * 10, h.p.face, 13 + jump * 3, t, moving);
+  if (h.p.working) sparks(ctx, T(h.p.x), T(h.p.y), t);
+  if (h.a) {
+    label(ctx, "HENSEN · WASD", T(h.p.x), T(h.p.y) - 24, 9, "rgba(236,236,230,.75)", "center", 800);
+    label(ctx, `${SIDEKICKS[h.a.who].short.toUpperCase()} · ARROWS`, T(h.a.x), T(h.a.y) + 24, 9, "rgba(255,154,61,.95)", "center", 800);
+  }
   ctx.restore();
 }
 
+// The ally, from above: a hi-vis jacket, so you can tell who is who.
+function drawAlly(ctx, x, y, b, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(2, 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.rotate(b.face + Math.PI / 2);
+  ctx.fillStyle = "#ff9a3d"; ctx.beginPath(); ctx.ellipse(0, 0, 11.5, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#f2f2ee"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(10, 2); ctx.stroke();
+  ctx.fillStyle = "#8a5a3c"; ctx.beginPath(); ctx.arc(0, -1, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#3b2a20"; ctx.beginPath(); ctx.arc(0, 0, 5, Math.PI * 0.05, Math.PI * 0.95); ctx.fill();
+  ctx.restore();
+  if (b.working) sparks(ctx, x, y, t);
+}
+function sparks(ctx, x, y, t) {
+  for (let i = 0; i < 4; i++) {
+    const a = t * 9 + i * 1.7, r = 14 + ((t * 30 + i * 7) % 8);
+    ctx.fillStyle = "#ffd84a"; ctx.fillRect(x + Math.cos(a) * r - 1.5, y + Math.sin(a) * r - 1.5, 3, 3);
+  }
+}
+
 export { holdFor };
+
+// A small map of the town in the corner, so a new player can find the places. The investor tower is marked once
+// the board will see Hensen.
+export function drawMinimap(ctx, view, c, me) {
+  const s = Math.min(170, view.w * 0.16) / TOWN.w;
+  const w = TOWN.w * s, h = TOWN.h * s, x0 = view.w - w - 12, y0 = view.h - h - 12;
+  ctx.save();
+  ctx.fillStyle = "rgba(13,15,13,.86)"; ctx.strokeStyle = "rgba(236,236,230,.25)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 18, w + 12, h + 24, 8); ctx.fill(); ctx.stroke();
+  label(ctx, "THE TOWN", x0, y0 - 9, 9, MUTED, "left", 800);
+  ctx.fillStyle = "#24282a"; ctx.fillRect(x0, y0 + 11.2 * s, w, 4.6 * s); ctx.fillRect(x0 + 21.2 * s, y0, 4.6 * s, h);
+  const open = (c?.support ?? 0) >= 50 && !c?.done?.boardroom;
+  for (const p of PLACES) {
+    const tower = p.id === "tower";
+    ctx.fillStyle = p.kind === "site" ? "rgba(255,154,61,.35)" : tower && open ? "#c58cff" : "rgba(236,236,230,.22)";
+    ctx.fillRect(x0 + p.x * s, y0 + p.y * s, p.w * s, p.h * s);
+  }
+  if (open) { const t = PLACES.find((p) => p.id === "tower"); label(ctx, "BOARD", x0 + (t.x + t.w / 2) * s, y0 + (t.y + t.h / 2) * s, 8, "#1d0b2e", "center", 900); }
+  ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.arc(x0 + me.x * s, y0 + me.y * s, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}

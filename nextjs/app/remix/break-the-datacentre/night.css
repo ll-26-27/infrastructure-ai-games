@@ -148,3 +148,23 @@
 .btn-stage.is-covered .btn-overlay { position: static; padding: 0; background: none; display: block; overflow: visible; }
 .btn-stage.is-covered .btn-overlay > .btn-panel { width: 100%; max-height: none; box-shadow: none; }
 .btn-paper-dek { margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
+
+/* --- while playing, the game is the page --- */
+.btd-shell:has(.btn-game.is-playing) > .breadcrumbs,
+.btd-shell:has(.btn-game.is-playing) > .home-heading,
+.btd-shell:has(.btn-game.is-playing) > .btd-intro { display: none; }
+.btn-game.is-playing { width: calc(100vw - 32px); margin-left: calc(50% - 50vw + 16px); margin-top: 12px; gap: 10px; }
+.btn-game.is-playing .btn-stage:not(.is-covered) { width: 100%; min-width: 0; height: calc(100vh - 130px); min-height: 440px; aspect-ratio: auto; }
+.btn-game.is-playing .btn-stage.is-covered { max-width: 1100px; margin: 0 auto; }
+.btn-game.is-playing .btn-hud { padding: 10px 16px; }
+.btn-hint { display: grid; gap: 3px; white-space: normal; max-width: 46%; font-size: 15px; line-height: 1.35; border-radius: 14px; }
+.btn-hint-ally { color: var(--orange); }
+.btn-case-overlay .btn-panel { width: min(920px, 100%); }
+.btn-case-big { margin: 6px 0 14px; border-left: 3px solid #ff5a4f; }
+.btn-case-big .btn-case { padding: 4px 0 4px 16px; }
+.btn-case-big .btn-case h4 { font-size: clamp(20px, 2.4vw, 28px); line-height: 1.2; margin: 6px 0 8px; }
+.btn-case-big .btn-case p { font-size: 16px; line-height: 1.5; margin: 0 0 6px; }
+.btn-case-big .btn-kicker { font-size: 12px; }
+.btn-case-big .btn-bag i { width: 22px; height: 22px; }
+.btn-pass-line { font-size: 18px; }
+.btn-boardroom { display: block; width: 100%; max-width: 640px; height: auto; margin: 6px 0 14px; }

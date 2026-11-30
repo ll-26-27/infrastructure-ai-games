@@ -17,7 +17,7 @@ const STORIES = {
   knock: (k) => ["Elm Street", "Chip boss knocks on doors", `Hensen Juang, the man who sells the chips, spent the week on doorsteps in ${k.town}. "I came to listen," he said, in the jacket.`],
   watch: (k) => ["The numbers", "Leaflets count the data centres blocked by neighbours", `Copies of a national count of stopped projects are taped up in the laundromat.`],
   electrician: () => ["Elm Street", "A retired electrician joins the campaign", `She wired the old mill. "I know where the main feed goes," she says, and won't say more.`],
-  byright: (k) => ["Town hall", "Council asked to end automatic approval", `Every new data centre would need a public vote, as one Virginia county decided in 2025.`],
+  byright: (k) => ["Town hall", "Council asked to end automatic approval", `Every new data centre would need a public hearing and a vote of the board, as one Virginia county decided in 2025.`],
   taxbreak: () => ["Town hall", "Campaigners take on the tax break", `"Why are we paying them to come?" asked a speaker to applause.`],
   packed: (k) => ["Town hall", "Standing room only at the council meeting", `The fire marshal counted the room twice. ${k.mayor} promised to "take every concern seriously".`],
   water: (k) => ["Permits", "Water permit challenged", `${k.developer}'s plan to draw from the town supply is sent back for review.`],
@@ -54,7 +54,8 @@ export function writeLedger(c, summary) {
   let headline;
   if (summary.outcome === "support") headline = `${k.town} says no: the data centre will not be built`;
   else if (summary.outcome === "boardroom") headline = "The money walks away: investors dismantle the data centre";
-  else if (summary.outcome === "built") headline = summary.deadline ? `Finished on time: the ${k.town} data centre opens` : `The ${k.town} data centre is finished, and switched on`;
+  else if (summary.outcome === "built") headline = summary.deadline ? `Opening day: the ${k.town} data centre switches on its first hall, ${Math.round(summary.builtAt ?? 0)}% built` : `The ${k.town} data centre is finished, and switched on`;
+  if (summary.deadline) stories.unshift(["The site", "The developer keeps its opening date", "The rest of the building will go up around the servers. Slowing the build pushed opening day back a week for every two points of slowing and every week the site stood still, but only so far."]);
   else headline = stories[0]?.[1] || `A quiet week in ${k.town}`;
   return {
     paper: k.paper, week: summary.week, headline, dek: summary.outcome ? "" : stories[0]?.[2] || "",
@@ -64,3 +65,26 @@ export function writeLedger(c, summary) {
 }
 
 export { ALLIES, INVESTORS, actionById };
+
+// The paper the morning after the night in the data centre.
+const NIGHT_LINES = {
+  power: "The main power feed was cut in the night",
+  generators: "The backup generators were disabled",
+  chillers: "The chillers were switched off",
+  water: "The cooling towers' water valve was closed",
+  fibre: "The fibre trunk to the outside world was unplugged",
+};
+export function writeNight(c, h) {
+  const k = castOf(c);
+  const down = Object.keys(h.down || {});
+  const escaped = h.outcome === "escaped";
+  return {
+    paper: k.paper, week: "the morning after",
+    headline: escaped ? `The ${k.town} data centre goes dark overnight` : `Break-in at the ${k.town} data centre; it keeps running`,
+    dek: escaped
+      ? `Night staff say an intruder in a leather jacket was seen near the loading dock. ${k.developer} says service will be restored "as soon as possible".`
+      : `${down.length} systems were damaged, but the day shift arrived at six and the servers stayed up.`,
+    figures: { build: 100, support: c.support, rate: 1 },
+    stories: down.map((id) => ({ kicker: "Overnight", title: NIGHT_LINES[id], body: "" })).slice(0, 4),
+  };
+}

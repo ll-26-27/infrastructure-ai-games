@@ -17,7 +17,7 @@ export const sections = [
   { slug: "cna-game", title: "CNA game", short: "CNA game", copy: "Our game about AI and infrastructure, piece by piece.", route: true },
   { slug: "break-the-datacentre", title: "Break the data centre", short: "Break the data centre", copy: "Stop a data centre being built; if you can't, take a job inside and break it as the impostor on the night shift.", route: true },
   { slug: "essay", title: "Essay: The winning line", short: "Essay", copy: "What games argue through their rules, what they teach instead, and what the seven games this class has say about infrastructure and the AI race." },
-  { slug: "manifesto", title: "Manifesto: Who gets a turn?", short: "Manifesto", copy: "Seven demands for students playing and making games about infrastructure, from the landlord who collects the rent to the worker who inherits the night shift." },
+  { slug: "manifesto", title: "Manifesto: Who gets a turn?", short: "Manifesto", copy: "Twelve declarations for anyone who has played by a rule long enough to want a vote on it." },
   { slug: "student-games", title: "Student games", short: "Student games", copy: "Seven games: yours as you made them, three combined versions, and one game made from all of them.", route: true },
 ];
 

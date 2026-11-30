@@ -4,8 +4,8 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## How a game goes
 
-1. **Set up**, right under the one-minute how-to. Choose how many people are playing (one to five, on one laptop) and how long the game runs: 4, 6, 8 or 10 years from 2027 (4 for four or five people, 6 for fewer, unless you choose). Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules fold away, and open any time during play.
-2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. The hand fits on one screen: pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what.
+1. **Set up.** Choose how many people are playing (one to five, on one laptop) and how long the game runs: 4, 6, 8 or 10 years from 2027 (4 for four or five people, 6 for fewer, unless you choose). Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules open any time from "Rules".
+2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. Pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what.
 3. **Night falls.** When the last leader has chosen, the cards are turned over in the dark, and the AI moves. Nothing on the board changes until everyone wakes up.
 4. **Morning.** Everyone wakes up and a narrator tells what happened: the biggest story first, then the next few.
 5. **The paper.** The Daily Compute: one headline and everyone's card. The rest of the paper (the AI's stops, the other stories, the numbers) opens for whoever wants it.
@@ -17,7 +17,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 - **A simpler reveal.** The year's report had too many boxes. Now there is one headline and the cards; everything else is folded away.
 - **A cut scene like Mafia**, the party game Dmitry Davidoff made at Moscow State University in 1986 ([Wikipedia](https://en.wikipedia.org/wiki/Mafia_(party_game))). Night falls while everyone chooses; in the morning everyone wakes up and a narrator tells the story of the night. It stands in for the generated video you imagined.
 - **More countries.** Brazil, Kenya and Nigeria join the race, so there is a country in Latin America and two in Africa. Kenya is linked to the database's record of the data labellers there; Brazil and Nigeria to real breakdowns that happened in them in November 2026.
-- **Make your own leader.** A face put together from skin, hair, hair colour, eyes, mouth and one extra (glasses, shades, a crown, a cap, a headset). It means nothing in the game; it is just you, on the cover screen, the map and the ranking.
+- **Make your own leader.** A face put together from skin, hair, hair colour, eyes, mouth and one extra. It changes nothing in the game; it is just you, on the cover screen, the map and the ranking.
 
 ## From The Race (the BMFAFM game, `/race`)
 
@@ -30,7 +30,7 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## From Break the data centre
 
-- **Public support against a build.** That game is a campaign where public support races the building of a data centre. Here it is a new attack card, **Back the protest at their data-centre site**. If the country you target builds that year (data centres, a space data centre, or a rush to AGI), the protest wins: they pay for the build and get no AI. If they weren't building, the campaign still costs them 5 allies. Protests resolve first, before anything is built. The card comes from the database's records of communities near data centres and Data Center Watch.
+- **Public support against a build.** That game is a campaign where public support races the building of a data centre. Here it is a new attack card, **Back the protest at their data-centre site**. If the country you target builds this year or next (data centres, a space data centre, or a rush to AGI), the protest wins: they pay for the build and get no AI. If they aren't building yet, the campaign costs them 3 allies now and waits for their next build. Protests resolve first, before anything is built. The card comes from the database's records of communities near data centres and Data Center Watch.
 
 ## From Normal Accidents (`/normal-accidents`)
 
@@ -38,17 +38,18 @@ This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`)
 
 ## New mechanic: a hand each year
 
-- **Hand Management**, from the mechanics list. Choosing among every card in the game took too long, so each leader now gets a fresh hand of seven each year. Every hand has two attacks, two cards to develop AI, two to reinforce and a wildcard, and one card always helps your weakest bar, but which ones you get changes every year. The countries the game runs still choose from every card.
+- **Hand Management**, from the mechanics list. Each leader gets a fresh hand of seven every year, so every year offers different choices; one card always helps your weakest bar. The countries the game runs choose from every card.
 
 ## From the class database
 
 - **The real breakdowns are the bad half of the wildcard deck.** Choose a wildcard and you pick one of three face-down cards: good news (a chips subsidy, a peace summit, a breakthrough, a defector, a new fab, a shortage that hits your rivals) or one of the 43 real breakdowns from October 20 to November 22, 2026, read from the database when the page loads. The paper says what happens to your country first, then cites the real event, with its date and a link to the timeline. What it does depends on what the breakdown became in the database: a hack hits cybersecurity, a grid failure the economy, a cut cable your networks and allies, a leak of model weights your AI and the world's risk, a safety incident your safety and your bag.
-- **Countries, couplings, cards and incidents** each name the records they come from, and the page lists them all under "Built from".
+- **Countries, couplings, cards and incidents** each name the records they come from, listed under "Built from" on the game's page.
+- **The course** comes into play: once a game each, when a mechanic acts out an idea (Perrow's coupling, Star's infrastructure that becomes visible when it breaks, Winner's artifacts that have politics, the human in the loop), the morning and the paper say so, with the reading.
 - **Political systems** are Langdon Winner's idea, from his idea card: the same card does different things in a democracy and an authoritarian state.
 
 ## The game's length
 
-A full decade ran too long for a class. The game now offers 4, 6, 8 or 10 years. It starts at 4 for four or five people and 6 for one to three, and you can change it. A year takes about 45 seconds for each person to choose, plus about a minute for the morning and the paper: about 4 minutes a year for four people, so about 16 minutes for four years. In a shorter game AI grows faster by itself each year, so the centre, and the draw from the bag, is in reach whichever length you choose.
+4, 6, 8 or 10 years: 4 for four or five people and 6 for one to three, unless you choose. A year takes about 45 seconds for each person to choose, plus about a minute for the morning and the paper: about 4 minutes a year for four people, so about 16 minutes for four years. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
 
 ## How it ends, in numbers
 
@@ -58,10 +59,6 @@ A full decade ran too long for a class. The game now offers 4, 6, 8 or 10 years.
 - **Countries the game runs** switch on superintelligence only when their bag gives them at least a 35% chance of white.
 - **Protests wait:** a protest at a country that isn't building yet stops its next build if it comes the following year.
 - **A secret build** looks exactly like Internal investment to everyone else, numbers and all, so an inspection is a real guess. The hidden 8 AI and its cost (18 economy) arrive together when the envelope opens: at the start of the next year, or when a pause ends.
-
-## What stays as it was in the CNA game
-
-The map, the five bars and what knocks you out, the four kinds of cards and their colours, the order cards resolve in (now with protests first), every attack card, lethal autonomous weapons, the power ranking, The Daily Compute with its made-up cast, the class screen, and every ending except the hidden roll at AGI.
 
 ## Not in yet
 

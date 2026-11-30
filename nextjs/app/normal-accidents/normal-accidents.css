@@ -248,4 +248,4 @@
 .na-link-button { background: none; border: 0; padding: 0; color: var(--cyan); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 /* The class screen's last-draw card: the bag, every marble in it. */
 .na-final-bag { margin: 8px 0 0; line-height: 0; }
-.na-final-bag .na-marble { animation: none; }
+.na-final-bag .na-marble { animation: none; width: 18px; height: 18px; margin: 2px; } /* small enough for a full bag (up to about 29) on one row */

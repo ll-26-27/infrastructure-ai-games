@@ -11,8 +11,9 @@ const WHAT = "Class screen. The game is played on the laptop, at /normal-acciden
 const GOAL = "The table is trying to keep the system that runs AI running, from the gas plants to the users, through real accidents, to today, and then draw a white marble. It loses if four parts go down at once, if the users go down, or if public support runs out.";
 
 // What is happening now, in one sentence.
-function nowLine(game, drawn, total) {
+function nowLine(game, drawn, total, summit = false) {
   const r = `Round ${game.round + 1} of ${total}`;
+  if (game.phase === "plan" && summit) return `${r}: the summit. Every seat answers, sign a pause treaty or hold out; one holdout and there is no treaty.`;
   if (game.phase === "plan") {
     const summit = has(game, "summit") && isSummit(game.round) && !game.vote;
     return `${r}: four alerts are in, and the table is repairing the system before the accidents happen${summit ? ". The round ends with a vote on a pause treaty" : ""}.`;
@@ -84,7 +85,7 @@ export default function Screen({ parts, lenses, links = {} }) {
       <header className="na-screen-head">
         <h1>Normal Accidents</h1>
         <p className="na-screen-what">{WHAT}</p>
-        <p className="na-screen-now"><strong>{nowLine(game, drawn, total)}</strong> {GOAL}</p>
+        <p className="na-screen-now"><strong>{nowLine(game, drawn, total, !!state.summit)}</strong> {GOAL}</p>
         <span className="na-meta">Round {game.round + 1} of {total} · {dateRange(game.phase === "plan" ? evs : report?.cards.map((c) => c.event) || evs)}</span>
         <Status game={game} total={total} />
         <BuildSupport game={game} big />

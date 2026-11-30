@@ -220,12 +220,12 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   }, []);
   useEffect(() => {
     if (!game) { broadcast({ phase: "setup" }); return; }
-    broadcast({ phase: game.phase, drawn, game: { ...game, report } });
+    broadcast({ phase: game.phase, drawn, summit: summitOpen && game.phase === "plan" && !game.vote, game: { ...game, report } });
     try {
       if (game.over) localStorage.removeItem(SAVED);
       else localStorage.setItem(SAVED, JSON.stringify({ game, drawn }));
     } catch {}
-  }, [game, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game, drawn, summitOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // When the game ends, the ending goes in at the top of the side column, which may still be scrolled down to the last
   // round's accidents: bring it into view.
   // The same when the last marble of a round comes out: the front page goes in at the top.

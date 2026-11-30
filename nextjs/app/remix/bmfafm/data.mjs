@@ -58,14 +58,14 @@ export const STATES = {
     name: "United States", short: "US", color: "#2f6db5", record: "united-states", system: "democratic",
     compute: 3, capital: 9, white: 2, black: 6, power: "export",
     powerText: "Export controls: once a turn, close the chip market to one player until your next turn.",
-    brief: "You have the money, the chip designers and the allies. Your labs are ahead of everyone, and you mean to keep it that way: your export controls keep the newest chips out of China. But your labs are not yours to command. They answer to investors, and a lab that reaches the center wins against you too. You can regulate one of them once, and only once.",
+    brief: "You have the money and the allies, and the power to decide which chips may be sold to whom. In this game your labs start ahead, and you mean to keep it that way: your export controls keep the most advanced chips out of China. But your labs are not yours to command. They answer to investors, and a lab that reaches the center wins against you too. You can regulate one of them once, and only once.",
     powerRecords: ["export-controls", "chips-act"],
   },
   cn: {
     name: "China", short: "CN", color: "#c0392b", record: "china", system: "authoritarian",
     compute: 2, capital: 7, white: 2, black: 6, power: "espionage",
     powerText: "Espionage: once a turn, take 1 compute from any player.",
-    brief: "You start behind: less capital than the United States and far less compute than its labs, with the newest chips kept from you by export controls. You control the minerals chips are made of and your labs do more with less. You have to catch up through data centres, espionage and nerve. If you sign a treaty, the cap holds the leaders back more than you, but you will never be sure they are keeping it.",
+    brief: "You start behind: less capital than the United States and far less compute than its labs, with the most advanced chips kept from you by export controls. You control the export of minerals chips depend on, such as gallium and germanium, you have invested in making your own chips, and your labs do more with less. You have to catch up through data centres, espionage and nerve. If you sign a treaty, the cap holds the leaders back more than you, but you will never be sure they are keeping it.",
     powerRecords: ["china-gallium-germanium-controls", "china-rare-earth-controls"],
   },
 };
@@ -76,13 +76,13 @@ export const LABS = {
   openai: {
     name: "OpenAI", short: "OAI", state: "us", color: "#10a37f", compute: 7, capital: 4, white: 2, black: 6, power: "deals",
     powerText: "Chip deals: buying compute costs you 1 capital, not 2.",
-    brief: "You made the chatbot everyone uses. You have signed for more chips than anyone (Nvidia, AMD, Broadcom, CoreWeave) and for the Stargate data centres in Texas, so you start with the most compute at the table. That is also what you stand to lose: a treaty cap hits you harder than anyone.",
+    brief: "You released ChatGPT, the product that made chatbots a mass habit. You have chip deals with AMD and Broadcom, a $30 billion investment from Nvidia, contracts with CoreWeave, and the Stargate data centres being built for you in Texas, so you start with a lot of compute. That is also what you stand to lose: a treaty cap hits you harder than almost anyone.",
     records: ["openai", "stargate-project", "openai-nvidia-deal", "openai-amd-deal", "openai-broadcom-deal", "coreweave"],
   },
   anthropic: {
     name: "Anthropic", short: "ANT", state: "us", color: "#c96442", compute: 5, capital: 4, white: 3, black: 5, power: "chips",
     powerText: "Three kinds of chips (Google TPUs, Amazon Trainium, Nvidia): chip shortages and export controls never close the market to you.",
-    brief: "You were founded by people who left OpenAI over safety, and you start with a safer bag than anyone. You run on Google's chips, Amazon's chips and Nvidia's at once, so no single supplier can shut you down. But you are behind on compute, and the investors who rent you chips want you in the race.",
+    brief: "You were founded in 2021 by former OpenAI staff, and you present yourself as safety-focused, so you start with a safer bag than anyone. You run on Google's chips, Amazon's and Nvidia's at once, so no single chipmaker can shut you down. But you are behind on compute, and the companies that invest in you are the same ones that rent you computing power.",
     records: ["anthropic", "anthropic-google-tpu-deal", "amazon-anthropic-partnership", "anthropic-microsoft-nvidia-deal"],
   },
   "google-deepmind": {
@@ -99,20 +99,20 @@ export const LABS = {
   },
   xai: {
     name: "xAI", short: "xAI", state: "us", color: "#6b6b6b", compute: 7, capital: 6, white: 2, black: 6, power: "colossus",
-    powerText: "Built in 122 days: your data centres are finished the moment you buy them, so no town can stop them, and each one gives you 1 compute at once.",
-    brief: "You built Colossus in Memphis in 122 days, with gas turbines running before anyone could object. You build faster than anyone, and nobody gets the chance to stop you. The question is whether speed is all it takes.",
+    powerText: "Built fast (in 122 days, its founder said): your data centres are finished the moment you buy them, so no town can stop them, and each one gives you 1 compute at once.",
+    brief: "You built Colossus, the supercomputer in Memphis that its founder said was built in 122 days, and its gas turbines ran without air permits, which started a local fight. Since February 2026 you have been owned by SpaceX. You build faster than anyone at this table, and nobody gets the chance to stop you. The question is whether speed is all it takes.",
     records: ["xai", "xai-colossus", "colossus-1", "xai-memphis-turbines"],
   },
   deepseek: {
     name: "DeepSeek", short: "DS", state: "cn", color: "#e08a2e", compute: 2, capital: 4, white: 2, black: 6, power: "efficient",
     powerText: "More with less: every gate costs you 1 less compute.",
-    brief: "You trained under export controls on the chips you were allowed, and matched the leading models at a reported fraction of the cost. You start with less compute than anyone. You need less of it.",
+    brief: "You trained under export controls that limited which Nvidia chips you could buy, and your R1 model matched leading models at a reported fraction of the cost. You start with less compute than anyone. You need less of it.",
     records: ["deepseek", "deepseek-r1", "export-controls"],
   },
   "alibaba-cloud": {
     name: "Alibaba Cloud", short: "ALI", state: "cn", color: "#ff6a00", compute: 3, capital: 5, white: 2, black: 6, power: "cloud",
-    powerText: "380 billion yuan for cloud and AI: +2 capital every time you collect income.",
-    brief: "You are the cloud arm of one of China's biggest companies, and you have promised more than 380 billion yuan to cloud and AI infrastructure. You have money to build with. Your models are open, and your data centres are your own.",
+    powerText: "At least 380 billion yuan for cloud and AI: +2 capital every time you collect income.",
+    brief: "You are the cloud and AI arm of Alibaba, which in 2025 promised at least 380 billion yuan for cloud and AI infrastructure over three years. You have money to build with. Many of your Qwen models are open-weight, and you run your own data centres.",
     records: ["alibaba-cloud", "qwen3"],
   },
 };
@@ -201,7 +201,7 @@ export const SITES = [
 
 // The treaty's three clauses, each after a real rule.
 export const TREATY_CLAUSES = [
-  { text: `Nobody holds more than ${TREATY_CAP} compute in the open, and nobody steps inward.`, record: ["governments", "ai-diffusion-rule"], after: "the AI Diffusion Rule's caps on chips" },
+  { text: `Nobody holds more than ${TREATY_CAP} compute in the open, and nobody steps inward.`, record: ["governments", "ai-diffusion-rule"], after: "the AI Diffusion Rule's caps on chip exports" },
   { text: `Safety costs ${TREATY_SAFETY} compute a white token, not ${SAFETY_COST}.`, record: ["governments", "eu-ai-act"], after: "the EU AI Act's duties for risky AI" },
   { text: `Anyone may send inspectors (${INSPECT_COST} capital) to see if a player is building in secret.`, record: ["governments", "california-sb-53"], after: "California SB 53's transparency rules for frontier labs" },
 ];
@@ -224,7 +224,7 @@ export const COURSE = {
   incident: { text: "Infrastructure becomes visible upon breakdown: you notice the grid, the cable, the cloud when it fails.", href: "/database/course/passages#star-p-382", label: "Star, p. 382" },
   coupling: { text: "Tightly coupled systems leave no slack between one step and the next, so a small failure spreads before anyone can stop it.", href: "/database/course/ideas#complexity-and-coupling", label: "Complexity and coupling (Perrow)" },
   export: { text: "Export controls build a politics into a chip: who may compute, and who may not.", href: "/database/course/ideas#artifacts-have-politics", label: "Artifacts have politics (Winner, as Star takes it up)" },
-  espionage: { text: "How China's AI is talked about, at home and abroad, is part of the race.", href: "/database/course/texts#cai-the-cultural-politics-of-artificial-intelligence-in-chin", label: "Cai, \"The Cultural Politics of Artificial Intelligence in China\"" },
+  espionage: { text: "A course reading on the cultural politics of AI in China.", href: "/database/course/texts#cai-the-cultural-politics-of-artificial-intelligence-in-chin", label: "Cai, \"The Cultural Politics of Artificial Intelligence in China\"" },
   center: { text: "Whoever gets here builds something that may no longer answer to them: technics out of control.", href: "/database/course/ideas#autonomous-technology", label: "Autonomous technology (Winner)" },
 };
 

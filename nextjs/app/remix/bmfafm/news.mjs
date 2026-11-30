@@ -68,7 +68,7 @@ export function writeNews(g, events, round) {
     if (e.type === "step") add(5 + e.ring, "The race", `${n} enters the ${ringName(e.ring)}`, `${cap(n)} pays the gate and steps inward, one ring closer to superintelligence. Its bag now holds ${e.black} black tokens.`, "bad");
     if (e.type === "ai") add(8, "The AI", `The AI moves to the ${ringName(e.ring)}`, `With the doom track at ${e.doom}, the AI moves inward. Nobody is quite sure who let it.`, "bad");
     if (e.type === "night") add(7, "Mystery", "The doom track rises in the night", `It went up ${e.n} while everyone was keeping the treaty. Every capital denies everything.`, "bad");
-    if (e.type === "treaty") add(9, "Summit", "Pause treaty signed", `Every player signs. Compute is capped, safety is cheap, and nobody may step inward. If it holds ${TREATY_ROUNDS} rounds, everyone shares the win.`, "good");
+    if (e.type === "treaty") add(9, "Summit", "Pause treaty signed", `Every player signs. Compute is capped, safety is cheap, and nobody may step inward. If it holds ${g.rules?.treatyRounds ?? TREATY_ROUNDS} rounds, everyone shares the win.`, "good");
     if (e.type === "novote") add(4, "Summit", "Summit ends without a treaty", `The vote fails, ${e.no} to ${e.of - e.no}. The race goes on.`, "");
     if (e.type === "broke") add(10, "Treaty", `${cap(n)} breaks the treaty`, `${cap(c.lead)} says the treaty "no longer reflects reality". ${e.found.length ? `Then the stockpiles come out: ${e.found.join(", ")}.` : "Nobody else had anything hidden."}`, "bad");
     if (e.type === "inspect") {
@@ -109,7 +109,7 @@ export function writeNews(g, events, round) {
   }
   if (g.tension >= 7 && !over) add(6, "World", "The world on edge", `World tension stands at ${g.tension}. At 10, it is war.`, "bad");
   if (g.doom >= 9 && !over) add(6, "World", "Scientists sound the alarm", `The doom track stands at ${g.doom}. At ${TAKEOVER}, the AI takes over.`, "bad");
-  if (g.treaty && !over) brief.unshift(`The treaty has held ${g.treaty.rounds} of ${TREATY_ROUNDS} rounds.`);
+  if (g.treaty && !over) brief.unshift(`The treaty has held ${g.treaty.rounds} of ${g.rules?.treatyRounds ?? TREATY_ROUNDS} rounds.`);
 
   stories.sort((a, b) => b.weight - a.weight);
   const quiet = { kicker: "A quiet round", title: "Everyone builds, nobody shoots", body: "Players spent the round on data centres, compute and safety. Analysts expect it not to last.", tone: "" };

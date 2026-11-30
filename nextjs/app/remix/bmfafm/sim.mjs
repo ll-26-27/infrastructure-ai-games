@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { CN_LABS, GATE_COST, US_LABS } from "./data.mjs";
+import { CN_LABS, GATE_COST, TABLE_RULES, US_LABS } from "./data.mjs";
 import { canStep, gateCost, isLegal, legal, newGame, odds, ownedKeys, play } from "./engine.mjs";
 import { buildWorld } from "./world.mjs";
 
@@ -14,6 +14,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const world = buildWorld(JSON.parse(readFileSync(path.join(here, "../../../public/database/world.json"), "utf8")));
 const GAMES = Number(process.argv[2] || 400);
 const ONLY = process.argv[3] || ""; // run only the lines whose label contains this
+// Try other table rules without editing data.mjs: RULES='{"5":{"treatyRounds":3}}' node sim.mjs
+if (process.env.RULES) Object.entries(JSON.parse(process.env.RULES)).forEach(([n, r]) => Object.assign(TABLE_RULES[n], r));
 
 // A small seeded random number generator, so a broken game can be replayed.
 function mulberry(seed) {
@@ -37,7 +39,7 @@ function decide(kind, g, acts, rng) {
   // coop: signs, never builds in secret, inspects after an unexplained rise. naive: the same, but never inspects.
   // builder: signs, builds in secret every turn, never breaks the treaty. traitor: signs, builds, and breaks it to sprint.
   // racer: never signs.
-  const honest = kind === "coop" || kind === "naive", builder = kind === "builder", traitor = kind === "traitor", racer = kind === "racer";
+  const honest = kind === "coop" || kind === "naive", late = kind === "late", builder = kind === "builder" || late, traitor = kind === "traitor", racer = kind === "racer";
   const signs = !racer;
   if (g.vote && !g.vote.done && !g.vote.covered) return find(acts, "vote", { yes: signs });
   if (g.queue.length) return find(acts, "card", { accept: racer && g.doom < 5 }) || acts[0];
@@ -50,8 +52,9 @@ function decide(kind, g, acts, rng) {
     return find(acts, go ? "step" : "stay") || find(acts, "stay");
   }
   if (g.phase !== "act") return acts[0];
-  if ((builder || traitor) && find(acts, "secret")) return find(acts, "secret");
-  if (kind === "coop" && g.treaty && g.lastNight > 0 && pl.capital >= 5 && !g.usedInspect && rng() < 0.5) {
+  if ((builder || traitor) && find(acts, "secret") && (!late || g.treaty.rounds === g.rules.treatyRounds - 1)) return find(acts, "secret");
+  const wantsToInspect = g.seats[p].goal === "inspector" && !pl.inspected; // a player who holds that goal pursues it
+  if (honest && g.treaty && !g.usedInspect && (wantsToInspect || (kind === "coop" && g.lastNight > 0 && pl.capital >= 5 && rng() < 0.5))) {
     const t = acts.filter((a) => a.type === "inspect");
     if (t.length) return t[Math.floor(rng() * t.length)];
   }
@@ -98,7 +101,7 @@ function run(label, kinds, count = kinds.length) {
       out[g.ended.kind]++; rounds += g.round; turnList.push(t); maxRounds = Math.max(maxRounds, g.round);
       g.ended.scores.forEach(({ p, total, met }) => {
         const k = seatKinds[p]; score[k] = (score[k] || 0) + total; n[k] = (n[k] || 0) + 1;
-        const goal = g.seats[p].goal, gs = (goalStats[goal] ||= { dealt: 0, met: 0 }); gs.dealt++; if (met) gs.met++;
+        const goal = g.seats[p].goal, gs = (goalStats[goal] ||= { dealt: 0, met: 0, hd: 0, hm: 0 }); gs.dealt++; if (met) gs.met++; if (kinds.every((x) => x === "coop")) { gs.hd++; if (met) gs.hm++; }
         const ss = (seatStats[g.seats[p].key] ||= { n: 0, points: 0, safe: 0 }); ss.n++; ss.points += total;
         if (g.ended.kind === "win" && g.ended.winner === p) ss.safe++;
       });
@@ -132,14 +135,18 @@ const lines = [
   ["1 cooperator, 4 builders", [B, B, B, C, B]],
   ["5 builders", [B, B, B, B, B]],
   ["4 cooperators, 1 traitor (breaks to sprint)", [T, C, C, C, C]],
+  ["4 cooperators, 1 last-round builder", ["late", C, C, C, C]],
+  ["5 last-round builders", ["late", "late", "late", "late", "late"]],
   ["3p: 2 cooperators, 1 builder", [B, C, C]],
   ["3p: 3 builders", [B, B, B]],
   ["4p: 3 cooperators, 1 builder", [B, C, C, C]],
+  ["4p: 4 cooperators", [C, C, C, C]],
+  ["4p: 4 builders", [B, B, B, B]],
   ["5 random", [X, X, X, X, X]],
   ["3 random", [X, X, X]],
 ];
 for (const [label, kinds] of lines.filter(([l]) => l.includes(ONLY))) errors += run(label, kinds).errors;
-console.log("\nPrivate goals, met / dealt:", Object.entries(goalStats).map(([k, v]) => `${k} ${Math.round((100 * v.met) / v.dealt)}%`).join(", "));
+console.log("\nPrivate goals, met / dealt (all tables; honest tables):", Object.entries(goalStats).map(([k, v]) => `${k} ${Math.round((100 * v.met) / v.dealt)}%; ${v.hd ? Math.round((100 * v.hm) / v.hd) : "-"}%`).join(" · "));
 console.log("Seats, average points and safe-win rate:", Object.entries(seatStats).map(([k, v]) => `${k} ${(v.points / v.n).toFixed(2)} (${Math.round((100 * v.safe) / v.n)}%)`).join(", "));
 if (errors) { console.log(`\n${errors} games broke.`); process.exit(1); }
 console.log("\nNo game broke.");

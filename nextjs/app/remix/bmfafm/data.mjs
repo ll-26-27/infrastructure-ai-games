@@ -27,12 +27,23 @@ export const OUTSIDE = 5; // while a treaty holds, the clock stops, except that 
 export const TREATY_CAP = 6; // most compute anyone may hold in the open while a treaty is in force
 export const TREATY_ROUNDS = 3; // full rounds a treaty must hold for the shared win
 export const TREATY_FROM = 3; // summits call no vote before this round: nobody has anything to lose or hide yet
+
+// What changes with the size of the table, so a game takes about the same time with three, four or five players.
+// treatyFrom and treatyRounds as above; clockFast: the round from which the doom clock rises 2 a round; secretDoom:
+// how far each secret build pushes the doom track in the night (more at bigger tables, where the treaty is shorter).
+// turns: the average number of turns a game takes (from sim.mjs), for the setup screen.
+export const TABLE_RULES = {
+  3: { treatyFrom: 3, treatyRounds: 3, clockFast: 5, secretDoom: 1, turns: 20 },
+  4: { treatyFrom: 2, treatyRounds: 2, clockFast: 4, secretDoom: 2, turns: 19 },
+  5: { treatyFrom: 2, treatyRounds: 2, clockFast: 3, secretDoom: 2, turns: 22 },
+};
 export const TREATY_CALM = 2; // world tension falls this much when a treaty is signed
 export const SECRET_GAIN = 3; // hidden compute a secret build gives you (and the doom track rises 1 at the end of the round, with no name on it)
 export const INSPECT_COST = 3; // capital to send inspectors
 export const INSPECT_FINE = 2; // capital a player caught building in secret pays the inspector
 export const FALSE_ALARM = 2; // capital an inspector pays a player who was clean
 export const CLOSED_DOORS = 4; // inspectors get into an autocracy only on this roll or more
+export const FINAL_CHECK = 2; // at a shared win, every stockpile still hidden is found on a roll of this or less
 
 // World tension, from the CNA game.
 export const WAR = 10; // tension track: world war, and everyone loses
@@ -45,7 +56,7 @@ export const WILD_HAND = 3; // face-down wildcards you hold, dealt at the start 
 export const CAMPAIGN_COST = 1; // capital to back a town's campaign against a rival's building site (free where the town is already fighting)
 
 // The score, so a table can see who did best, and so that several games can be added up.
-export const SCORE = { solo: 6, shared: 2, sharedCheat: 1, stash: 1, stashMax: 2, goal: 1 }; // stash: a shared win pays an uncaught secret builder 1 more per build still hidden, up to 2
+export const SCORE = { solo: 6, shared: 2, sharedCheat: 1, stash: 1, stashMax: 2, goal: 1, catch: 1 }; // catch: a point for each cheat your inspectors found, if the world survives // stash: a shared win pays an uncaught secret builder 1 more per build still hidden, up to 2
 
 // Political systems, from the CNA game: the same move does different things in a democracy and an autocracy.
 export const SYSTEMS = {
@@ -131,13 +142,13 @@ export const SEATS_FOR = {
 // Private goals: each player is dealt one, read it before the first turn, and keeps it to themselves. A goal scores
 // only if the world survives (someone wins safely, or the treaty holds).
 export const GOALS = {
-  lead: { title: "Keep the lead", text: "At the end, the United States and its labs hold more compute between them than China and its lab, counted per player.", for: ["us"] },
+  lead: { title: "Keep the lead", text: "At the end, the United States and its labs hold more compute and capital per player than China and its lab.", for: ["us"] },
   catchup: { title: "Catch up", text: "At the end, a Chinese player is ahead of at least one US player: further in, or as far in with more compute.", for: ["cn"] },
-  front: { title: "Out in front", text: "At the end, you are ahead of everyone: further in, or as far in with the most compute. No ties.", for: ["lab"] },
+  front: { title: "Out in front", text: "At the end, you are on the middle ring or further in.", for: ["lab"] },
   landlord: { title: "Landlord", text: "At the end, you own at least 2 finished data centres (not building sites).", for: ["lab"] },
   safest: { title: "Safest bag", text: "At the end, your bag gives you better odds than anyone else's. No ties.", for: ["lab"] },
-  richest: { title: "Deep pockets", text: "At the end, you hold more capital than anyone else. No ties.", for: ["lab"] },
-  inspector: { title: "Trust, but verify", text: "Catch someone building in secret.", for: ["lab"] },
+  richest: { title: "Deep pockets", text: "At the end, you hold at least 3 capital.", for: ["lab"] },
+  inspector: { title: "Trust, but verify", text: "Send inspectors at least once.", for: ["lab"] },
   peacemaker: { title: "Peacemaker", text: "A treaty is signed at a summit you called.", for: ["lab"] },
 };
 

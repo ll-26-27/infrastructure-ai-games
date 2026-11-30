@@ -3,10 +3,10 @@
 // state. Nothing here touches the screen, so a game can be played to the end with no browser at all.
 
 import {
-  AI_INNER, AI_MIDDLE, BASE_COMPUTE, CAMPAIGN_COST, CLOCK, CLOCK_FAST, DICE, OUTSIDE, CLOSED_DOORS, DC_PRICE, EVENTS_PER_DECK, FALSE_ALARM, GATE_BLACK, GATE_COST,
+  AI_INNER, AI_MIDDLE, BASE_COMPUTE, CAMPAIGN_COST, CLOCK, CLOCK_FAST, DICE, OUTSIDE, CLOSED_DOORS, FINAL_CHECK, DC_PRICE, EVENTS_PER_DECK, FALSE_ALARM, GATE_BLACK, GATE_COST,
   GOALS, INSPECT_COST, INSPECT_FINE, LABS, MARKET_PRICE, OPS, OP_SUCCESS, RACE_CARDS, RACE_DECK, RENT, RING_NAMES,
   ROUND_CALM, SAFETY_COST, SCORE, SEATS_FOR, SECRET_GAIN, SIZES, SPY_BONUS, STATES, TAKEOVER, TREATY_CALM, TREATY_CAP,
-  TREATY_FROM, TREATY_ROUNDS, TREATY_SAFETY, WAR, WILDS, WILD_HAND, spaceType,
+  TABLE_RULES, TREATY_FROM, TREATY_ROUNDS, TREATY_SAFETY, WAR, WILDS, WILD_HAND, spaceType,
 } from "./data.mjs";
 import { writeNews } from "./news.mjs";
 
@@ -24,6 +24,8 @@ const say = (g, text) => { g.log.unshift(text); if (g.log.length > 80) g.log.len
 const ev = (g, e) => { g.events.push(e); };
 const name = (g, p) => g.seats[p].name;
 
+// The rules that depend on the size of the table.
+export const rulesOf = (g) => g.rules || TABLE_RULES[g.seats.length] || { treatyFrom: TREATY_FROM, treatyRounds: TREATY_ROUNDS, clockFast: CLOCK_FAST };
 export const odds = (pl) => pl.white / (pl.white + pl.black);
 export const isLab = (g, p) => g.seats[p].role === "lab";
 export const isState = (g, p) => g.seats[p].role !== "lab";
@@ -80,7 +82,7 @@ export function newGame(setup, world, rng = Math.random, { briefs = true } = {})
   });
 
   const g = {
-    seats, players, world, owners: {}, building: {}, dark: {},
+    seats, players, world, rules: { ...TABLE_RULES[count] }, owners: {}, building: {}, dark: {},
     ai: { ring: 0, pos: SIZES[0] / 2 }, doom: 0, tension: 0, turn: 0, round: 1,
     phase: briefs ? "brief" : "roll", brief: { i: 0, covered: true },
     remaining: 0, roll: null, treaty: null, vote: null, queue: [], deck: [], campaign: null,
@@ -99,6 +101,12 @@ export function newGame(setup, world, rng = Math.random, { briefs = true } = {})
 function finish(g, kind, winner = null) {
   if (g.ended) return;
   g.phase = "over";
+  // At a shared win, a last inspection: every stockpile still hidden is found on a roll of FINAL_CHECK or less.
+  if (kind === "shared") {
+    const found = [];
+    g.players.forEach((pl, p) => { if (pl.hidden && !pl.caught && die(g.rng || Math.random) <= FINAL_CHECK) { pl.caught = true; found.push(name(g, p)); } });
+    if (found.length) say(g, `The last inspection, as the treaty ends, finds ${found.join(" and ")} building in secret.`);
+  }
   // At the end, every secret comes out. At a shared win, a stockpile the inspectors never found leaves its owner ahead.
   const stashOf = g.players.map((pl) => (kind === "shared" && !pl.caught ? Math.min(SCORE.stashMax, SCORE.stash * Math.ceil(pl.hidden / SECRET_GAIN)) : 0));
   g.players.forEach((pl) => { pl.compute += pl.hidden; pl.hidden = 0; });
@@ -109,7 +117,8 @@ function finish(g, kind, winner = null) {
     if (kind === "win") base = p === winner ? SCORE.solo : 0;
     if (kind === "shared") base = (pl.caught ? SCORE.sharedCheat : SCORE.shared) + stashOf[p]; // only a cheat the inspectors caught costs you
     const goal = survives && goalMet(g, p);
-    return { p, base, stash: stashOf[p], goal, met: goalMet(g, p), total: base + (goal ? SCORE.goal : 0), cheated: pl.cheated, caught: pl.caught, builds: pl.secretBuilds || 0 };
+    const catches = survives ? (pl.catches || 0) * SCORE.catch : 0;
+    return { p, base, stash: stashOf[p], goal, catches, met: goalMet(g, p), total: base + catches + (goal ? SCORE.goal : 0), cheated: pl.cheated, caught: pl.caught, builds: pl.secretBuilds || 0 };
   });
   // Who was closest to the center, and what it would have taken.
   const toCenter = (p) => [0, 1, 2].filter((r) => r >= g.players[p].ring).reduce((sum, r) => sum + Math.max(1, GATE_COST[r] - (power(g, p) === "efficient" ? 1 : 0)), 0);
@@ -122,7 +131,7 @@ function finish(g, kind, winner = null) {
     doom: [true, `${W} reaches superintelligence, and it goes wrong`, "It drew black from its bag. The machine does not do what anyone wanted. Everyone loses."],
     takeover: [true, "The AI takes over", `The doom track reached ${TAKEOVER}. Nobody reached the center in time.`],
     war: [true, "World war", `World tension reached ${WAR}. Nobody wins a world war.`],
-    shared: [false, "The pause holds", `The treaty held for ${TREATY_ROUNDS} rounds. Everyone shares the win.`],
+    shared: [false, "The pause holds", `The treaty held for ${rulesOf(g).treatyRounds} rounds. Everyone shares the win.`],
   }[kind];
   say(g, `${end[1]}. ${end[2]}`);
   g.paper = writeNews(g, [...g.events, { type: "end", lose: end[0], title: end[1], text: end[2] }], g.round);
@@ -133,15 +142,15 @@ export function goalMet(g, p) {
   const pl = g.players[p], all = g.players, others = all.map((x, i) => i).filter((i) => i !== p);
   const side = (state) => g.seats.map((s, i) => i).filter((i) => g.seats[i].key === state || g.seats[i].homeState === state);
   const ahead = (a, b) => all[a].ring > all[b].ring || (all[a].ring === all[b].ring && all[a].compute > all[b].compute);
-  const mean = (ids) => ids.reduce((sum, i) => sum + all[i].compute, 0) / ids.length;
+  const worth = (ids) => ids.reduce((sum, i) => sum + all[i].compute + all[i].capital, 0) / ids.length;
   switch (g.seats[p].goal) {
-    case "lead": return mean(side("us")) > mean(side("cn"));
+    case "lead": return worth(side("us")) > worth(side("cn"));
     case "catchup": return side("cn").some((c) => side("us").some((u) => ahead(c, u)));
-    case "front": return others.every((i) => ahead(p, i));
+    case "front": return pl.ring >= 1;
     case "landlord": return finishedKeys(g, p).length >= 2;
     case "safest": return others.every((i) => odds(all[i]) < odds(pl) - 1e-9);
-    case "richest": return others.every((i) => all[i].capital < pl.capital);
-    case "inspector": return pl.caughtSomeone;
+    case "richest": return pl.capital >= 3;
+    case "inspector": return !!pl.inspected;
     case "peacemaker": return g.treatyCallers.includes(p);
     default: return false;
   }
@@ -241,8 +250,8 @@ function land(g) {
   }
   if (type === "incident") draw(g, p);
   if (type === "summit" && !g.treaty) {
-    if (g.round >= TREATY_FROM) { startVote(g, p); say(g, `${name(g, p)} calls a summit. Everyone votes on a pause treaty.`); }
-    else say(g, `${name(g, p)} reaches a summit, but it is too early for a treaty: summits call votes from round ${TREATY_FROM}.`);
+    if (g.round >= rulesOf(g).treatyFrom) { startVote(g, p); say(g, `${name(g, p)} calls a summit. Everyone votes on a pause treaty.`); }
+    else say(g, `${name(g, p)} reaches a summit, but it is too early for a treaty: summits call votes from round ${rulesOf(g).treatyFrom}.`);
   }
   if (g.ai.ring === pl.ring && g.ai.pos === pl.pos) { say(g, `${name(g, p)} stops on the AI's space.`); draw(g, p); }
 }
@@ -253,7 +262,7 @@ function move(g, steps) {
     pl.pos = (pl.pos + 1) % SIZES[pl.ring];
     if (pl.pos === 0) {
       income(g, p);
-      if (canStep(g, p)) { g.phase = "gate"; g.remaining = steps - s; return; }
+      if (canStep(g, p) || (g.treaty && pl.ring < 3 && pl.regulatedBy === null)) { g.phase = "gate"; g.remaining = steps - s; return; }
     }
   }
   land(g);
@@ -418,7 +427,7 @@ function playWild(g, index) {
   say(g, `${n} turns over a wildcard, ${w.good ? "good news" : "bad news"}: ${w.title}.`);
   const lose = (x, k) => { x.compute = Math.max(0, x.compute - k); };
   if (id === "subsidy") { pl.capital += 3; pl.compute += 1; }
-  if (id === "summit") { addTension(g, -3); if (!g.treaty && !g.vote && g.round >= TREATY_FROM) startVote(g, p); }
+  if (id === "summit") { addTension(g, -3); if (!g.treaty && !g.vote && g.round >= rulesOf(g).treatyFrom) startVote(g, p); }
   if (id === "breakthrough") pl.compute += 2;
   if (id === "defector") { pl.compute += 1; pl.white += 1; }
   if (id === "fab") { pl.capital += 2; pl.compute += 1; }
@@ -436,6 +445,7 @@ function inspect(g, t) {
   const p = g.turn, pl = g.players[p], tg = g.players[t];
   pl.capital -= INSPECT_COST;
   g.usedInspect = true;
+  pl.inspected = true;
   const me = name(g, p), them = name(g, t);
   let result;
   const roll = g.seats[t].system === "authoritarian" ? die(g.rng) : null;
@@ -447,7 +457,7 @@ function inspect(g, t) {
     const fine = Math.min(INSPECT_FINE, tg.capital);
     tg.capital -= fine; pl.capital += fine;
     say(g, `${me}'s inspectors find ${them} building in secret: ${tg.hidden} hidden compute is seized${fine ? `, and ${them} pays ${me} ${fine} capital` : ""}. The treaty holds, for now.`);
-    tg.hidden = 0; tg.caught = true; pl.caughtSomeone = true; g.stats.caught += 1;
+    tg.hidden = 0; tg.caught = true; pl.caughtSomeone = true; pl.catches = (pl.catches || 0) + 1; g.stats.caught += 1;
   } else {
     result = "clean";
     const pay = Math.min(FALSE_ALARM, pl.capital);
@@ -470,7 +480,8 @@ function roundEnd(g) {
   if (owner !== undefined) { say(g, `The AI stops on ${siteName(g, k)}, ${name(g, owner)}'s data centre.`); draw(g, owner); }
   // The clock: the AI grows on its own. A treaty stops it, all but the labs outside the treaty. Secret builds and the
   // labs outside come out as one rise in the night, with no name on it.
-  const outside = g.treaty && die(g.rng) >= OUTSIDE ? 1 : 0;
+  const roll = g.treaty ? die(g.rng) : 0;
+  const outside = roll >= OUTSIDE ? (roll - OUTSIDE + 1) * (rulesOf(g).secretDoom || 1) : 0; // as much as one or two secret builds
   const night = g.secretThisRound + outside;
   g.lastNight = night;
   g.secretThisRound = 0;
@@ -480,12 +491,12 @@ function roundEnd(g) {
     addDoom(g, night, "in the night, and nobody owns up to it");
     if (g.ended) return;
   }
-  if (!g.treaty) { const tick = CLOCK + (g.round >= CLOCK_FAST ? 1 : 0); say(g, `The AI grows on its own${tick > CLOCK ? ", faster now" : ""}: the doom track rises ${tick}.`); addDoom(g, tick, tick > CLOCK ? "the AI grew on its own, faster now" : "the AI grew on its own"); }
+  if (!g.treaty) { const tick = CLOCK + (g.round >= rulesOf(g).clockFast ? 1 : 0); say(g, `The AI grows on its own${tick > CLOCK ? ", faster now" : ""}: the doom track rises ${tick}.`); addDoom(g, tick, tick > CLOCK ? "the AI grew on its own, faster now" : "the AI grew on its own"); }
   if (g.ended) return;
   g.round += 1;
   if (g.treaty) {
     g.treaty.rounds += 1;
-    if (g.treaty.rounds >= TREATY_ROUNDS) { finish(g, "shared"); return; }
+    if (g.treaty.rounds >= rulesOf(g).treatyRounds) { finish(g, "shared"); return; }
   }
   g.paper = writeNews(g, g.events, g.round - 1);
   g.events = [];
@@ -656,7 +667,7 @@ export function play(g0, a, rng = Math.random) {
     case "op": runOp(g, a.id, a.t); break;
     case "wild": playWild(g, a.i); break;
     case "secret":
-      g.usedSecret = true; pl.hidden += SECRET_GAIN; pl.cheated = true; pl.secretBuilds = (pl.secretBuilds || 0) + 1; g.secretThisRound += 1;
+      g.usedSecret = true; pl.hidden += SECRET_GAIN; pl.cheated = true; pl.secretBuilds = (pl.secretBuilds || 0) + 1; g.secretThisRound += rulesOf(g).secretDoom || 1;
       break; // nothing goes in the log: that is the point
     case "inspect": inspect(g, a.t); break;
     case "end": endTurn(g); break;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { GOALS, TAKEOVER, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE } from "../data.mjs";
-import { cardOf } from "../engine.mjs";
+import { cardOf, rulesOf } from "../engine.mjs";
 import { Board, CHANNEL, DoomTrail, Paper, PlayerScreen, Track } from "../Table.jsx";
 
 // The class screen follows the game on the players' laptop, in another window of the same browser. It shows only what
@@ -38,7 +38,7 @@ export default function Screen() {
         <div className="rx-side">
           <p className="rx-label">Round {g.round}</p>
           <h2 className="rx-screen-status" style={{ "--pc": g.ended ? "#3b2a1a" : s.color }}>{status}</h2>
-          {g.treaty && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {TREATY_ROUNDS} rounds held</p>}
+          {g.treaty && !g.ended && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {rulesOf(g).treatyRounds} rounds held</p>}
           {g.vote && !g.vote.done && <p className="rx-treaty">Summit: {g.vote.i} of {g.seats.length} have voted</p>}
           {card && <div className="rx-card"><p className="rx-label">Incident for {g.seats[g.queue[0].p].name}{card.date ? ` · ${card.date}` : ""}</p><h3>{card.title}</h3>{card.where && <p>{card.where}</p>}</div>}
           <div className="rx-tracks">

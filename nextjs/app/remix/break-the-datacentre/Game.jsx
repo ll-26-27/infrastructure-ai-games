@@ -11,7 +11,7 @@ export default function BreakGame() {
   // intro, build, built, stopped, inside, caught, broken, boardroom, dismantled, boardlost
   const [phase, setPhase] = useState("intro");
   const [s, setS] = useState(START);
-  const [, setLog] = useState([]);
+  const [log, setLog] = useState([]);
   const [run, setRun] = useState(0);
   const [tuts, setTuts] = useState({ town: true, hall: true, board: true }); // each tutorial runs until you finish or skip it once
   const [resolved, setResolved] = useState(false); // resisted the deals in the private lounge
@@ -48,7 +48,7 @@ export default function BreakGame() {
           <button className="bdx-btn" onClick={begin}>Start</button>
         </Screen>
       )}
-      {phase === "build" && <Town3D key={run} s={s} setS={setS} setLog={setLog} setPhase={end} tutorial={tuts.town} onTutorialDone={doneTown} />}
+      {phase === "build" && <Town3D key={run} s={s} setS={setS} log={log} setLog={setLog} setPhase={end} tutorial={tuts.town} onTutorialDone={doneTown} />}
       {phase === "stopped" && (
         <Screen eyebrow="You won part one" title="The site stays a field" tone="ok">
           <p>Eight turns and the building never finished. The backers move their money to another county, where the fight starts again. Most real projects that are stopped are stopped like this: by delay, at the local level (see <a href="/database/world/people#data-center-watch">Data Center Watch</a>).</p>

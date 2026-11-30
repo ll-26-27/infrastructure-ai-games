@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { createStage, holdKey, label, listenKeys, makePerson, mat, moveBody, part, slab, startLoop, steer, turnToward, walk } from "./kit3d.js";
 import { ACTIONS, AP_PER_TURN, BASE_ADVANCE, FLYERS_PER_TURN, STAGES, TURNS, act, canDo, chance, endTurn, pickFlyer } from "./town.mjs";
 import { Meter } from "./ui.jsx";
+import { writePaper } from "./paper.mjs";
 
 const recHref = (rec) => `/database/world/${rec[0]}#${rec[1]}`;
 
@@ -72,7 +73,7 @@ function makeSign(text, w = 0.9) {
   return g;
 }
 
-export default function Town3D({ s, setS, setLog, setPhase, tutorial, onTutorialDone }) {
+export default function Town3D({ s, setS, log = [], setLog, setPhase, tutorial, onTutorialDone }) {
   const mount = useRef(null);
   const keys = useRef({});
   const sRef = useRef(s);
@@ -328,7 +329,7 @@ export default function Town3D({ s, setS, setLog, setPhase, tutorial, onTutorial
     }
 
     const stop = startLoop(stage, step, draw, hudTick);
-    stage.renderer.domElement.focus();
+    stage.renderer.domElement.focus({ preventScroll: true });
     return () => { stop(); stopKeys(); stage.dispose(); };
   }, []);
 
@@ -356,7 +357,7 @@ export default function Town3D({ s, setS, setLog, setPhase, tutorial, onTutorial
           </div>
         )}
         {(hud.prompt || hud.toast) && !popup && <div className="bdx-prompt">{hud.prompt && <p>{hud.prompt}</p>}{hud.toast && <p className="is-msg">{hud.toast}</p>}</div>}
-        {popup && <TownPopup pop={popup} s={s} cb={cb} />}
+        {popup && <TownPopup pop={popup} s={s} cb={cb} log={log} />}
       </div>
       <div className="bdx-pad" aria-label="Touch controls">
         <div className="bdx-dpad">
@@ -371,7 +372,7 @@ export default function Town3D({ s, setS, setLog, setPhase, tutorial, onTutorial
   );
 }
 
-function TownPopup({ pop, s, cb }) {
+function TownPopup({ pop, s, cb, log }) {
   if (pop.kind === "action") {
     const a = ACTIONS.find((x) => x.id === pop.id);
     const ok = canDo(a, s);
@@ -419,13 +420,22 @@ function TownPopup({ pop, s, cb }) {
     );
   }
   if (pop.kind === "event") {
+    // the end of the turn is the town paper's front page (from the CNA game): what you did, the builders' card, the figures
+    const paper = writePaper({ turn: pop.turn, lines: log.filter((l) => l.turn === pop.turn), ev: pop.ev, advance: pop.advance, s, outcome: pop.outcome });
     return (
-      <div className="bdx-pop is-event" role="dialog">
-        <p className="eyebrow">Event card · end of turn {pop.turn}</p>
-        <h3>{pop.ev.name}</h3>
-        <p>{pop.ev.msg}</p>
-        <p className="bdx-pop-odds">Then the site grows {pop.advance} points.</p>
-        {pop.ev.rec && <p className="bdx-pop-rec">The real case: <a href={recHref(pop.ev.rec)} target="_blank" rel="noreferrer">{pop.ev.rec[2]}</a></p>}
+      <div className="bdx-pop is-event is-paper" role="dialog" aria-label={`${paper.masthead}, ${paper.week}`}>
+        <div className="bdx-paper">
+          <div className="bdx-paper-mast"><span>{paper.masthead}</span><span>{paper.week}</span></div>
+          <h3>{paper.headline}</h3>
+          {paper.dek && <p className="bdx-paper-dek">{paper.dek}</p>}
+          <p className="bdx-paper-figures">{paper.figures}</p>
+          {paper.rec && <p className="bdx-paper-rec">The real case: <a href={recHref(paper.rec)} target="_blank" rel="noreferrer">{paper.rec[2]}</a></p>}
+          {paper.stories.length > 0 && (
+            <div className="bdx-paper-stories">
+              {paper.stories.map((st, i) => <div key={i}><span className="bdx-paper-kicker">{st.kicker}</span><h4>{st.title}</h4>{st.body && <p>{st.body}</p>}{st.rec && <p className="bdx-paper-rec">The real case: <a href={recHref(st.rec)} target="_blank" rel="noreferrer">{st.rec[2]}</a></p>}</div>)}
+            </div>
+          )}
+        </div>
         <div className="bdx-row"><button className="bdx-btn" onClick={() => cb.current.confirm()}>{pop.outcome === "built" ? "The data centre opens… (E)" : pop.outcome === "stopped" ? "See what happens (E)" : "Next turn (E)"}</button></div>
       </div>
     );

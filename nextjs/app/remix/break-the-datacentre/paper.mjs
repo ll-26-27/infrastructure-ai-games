@@ -16,14 +16,24 @@ const HEADLINES = {
 
 const headlineOf = (line) => {
   const h = HEADLINES[line.name];
-  if (!h) return line.name;
-  return line.ok === false ? h[1] || h[0] : h[0];
+  const t = !h ? line.name : line.ok === false ? h[1] || h[0] : h[0];
+  return line.times ? `${t} (${line.times} this turn)` : t;
 };
 
 // lines: the log lines for this turn (each { name, text, ok }, ok null for actions that always work); ev: the event card;
 // advance: how far the site grew; s: the state after the turn; outcome: "built", "stopped" or null.
-export function writePaper({ turn, lines = [], ev, advance, s, outcome }) {
-  const moves = lines.filter((l) => !l.event);
+const COUNT = ["", "", "twice", "three times", "four times", "five times"];
+const change = (now, was) => { const d = Math.round((now ?? 0) - (was ?? now ?? 0)); return d > 0 ? `up ${d}` : d < 0 ? `down ${-d}` : "no change"; };
+
+// before: the build and support at the start of the turn, so the figures give the real change (moves, card and growth).
+export function writePaper({ turn, lines = [], ev, advance, s, before, outcome }) {
+  // the same move made more than once this turn is one story, with how many times (lines are newest first)
+  const merged = [];
+  for (const l of lines.filter((x) => !x.event).reverse()) {
+    const same = merged.find((m) => m.name === l.name && m.ok === l.ok);
+    if (same) same.times += 1; else merged.push({ ...l, times: 1 });
+  }
+  const moves = merged.map((m) => ({ ...m, times: m.times > 1 ? COUNT[m.times] || `${m.times} times` : "" }));
   // the lead: a gamble that worked, else any move, else the builders' card
   const lead = moves.find((l) => l.ok === true) || moves.find((l) => l.ok === null) || moves[0] || null;
   let headline;
@@ -42,7 +52,7 @@ export function writePaper({ turn, lines = [], ev, advance, s, outcome }) {
     dek: leads ? lead.text : evLeads ? `${ev.msg} The neighbours took no action this turn.` : outcome ? "" : moves.length === 0 ? "The neighbours took no action this turn." : "",
     rec: evLeads ? ev.rec : null,
     stories: stories.slice(0, 4),
-    figures: `Build ${Math.round(s?.build ?? 0)}% (it grew ${advance ?? 0} points this turn) · Support ${Math.round(s?.support ?? 0)}%`,
+    figures: `Build ${Math.round(s?.build ?? 0)}% (${change(s?.build, before ? before.build : (s?.build ?? 0) - (advance ?? 0))} this turn) · Support ${Math.round(s?.support ?? 0)}%${before ? ` (${change(s?.support, before.support)})` : ""}`,
   };
 }
 

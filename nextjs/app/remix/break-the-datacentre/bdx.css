@@ -153,3 +153,7 @@
 
 .bdx-screen > .bdx-paper { margin: 4px 0 16px; }
 .bdx-screen .bdx-paper h3 { margin: 10px 0 6px; color: #1d1a14; font-size: 24px; line-height: 1.15; }
+
+/* At 1280x720 a long front page scrolls inside its pop-up: its button stays at the bottom, in view. */
+.bdx-pop.is-paper > .bdx-row { position: sticky; bottom: -14px; margin: 10px -14px -14px; padding: 10px 14px 14px; background: var(--wash, #1a1c19); border-top: 1px solid var(--line); }
+.bdx-pop.is-paper .bdx-paper h3 { font-size: 23px; }

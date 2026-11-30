@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Boardroom3D from "./Boardroom3D.jsx";
 import Inside3D from "./Inside3D.jsx";
 import Town3D from "./Town3D.jsx";
@@ -15,6 +15,14 @@ export default function BreakGame() {
   const [run, setRun] = useState(0);
   const [tuts, setTuts] = useState({ town: true, hall: true, board: true }); // each tutorial runs until you finish or skip it once
   const [resolved, setResolved] = useState(false); // resisted the deals in the private lounge
+  // Each new scene starts with its top in view: the turn, the bars and the map, not the map alone scrolled up to the
+  // top of the window (focusing the 3D view scrolls it there).
+  const gameRef = useRef(null);
+  useEffect(() => {
+    if (phase === "intro") return;
+    const id = requestAnimationFrame(() => gameRef.current?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(id);
+  }, [phase, run]);
 
   const begin = () => { setS(START); setLog([]); setRun((r) => r + 1); setPhase("build"); };
   const go = (p) => { setRun((r) => r + 1); setPhase(p); };
@@ -24,7 +32,7 @@ export default function BreakGame() {
   const doneBoard = useCallback(() => setTuts((x) => ({ ...x, board: false })), []);
 
   return (
-    <div className="bd-game">
+    <div className="bd-game" ref={gameRef}>
       {phase === "intro" && (
         <Screen eyebrow="Part one" title="Stop the build" tone="cyan">
           <p>A company has bought land at the south edge of town for a hyperscale data centre. You live here, you are on the neighbours&apos; side, and you have a sign. Here is how part one works:</p>

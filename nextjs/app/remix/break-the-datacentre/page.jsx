@@ -6,7 +6,7 @@ import { ACTIONS, ARGUMENTS, BOARD_WIN, LAST_WEEK, LATEST_WEEK, PLACES, STATIONS
 import "./night.css";
 
 export const metadata = {
-  title: "Break the data centre",
+  title: "Break the data centre, combined",
   description: "Stop a data centre being built, walking Hensen Juang round the town; if it goes up anyway, break into it at night. Built from the break-the-datacentre group's game, with ideas from the CNA game, The Race and Normal Accidents.",
 };
 
@@ -77,10 +77,10 @@ export default async function BreakTheDataCentre() {
     <>
       <SiteHeader current="remix" />
       <main id="main" className="home-shell btd-shell">
-        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>Break the data centre</span></nav>
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/student-games">Student games</Link><span>/</span><span>Break the data centre, combined</span></nav>
         <header className="home-heading">
-          <p className="eyebrow">A student game · built from what the break-the-datacentre group showed the class</p>
-          <h1>Break the data centre</h1>
+          <p className="eyebrow">A combined game · Break the data centre at its core</p>
+          <h1>Break the data centre, combined</h1>
         </header>
         <div className="btd-intro">
           <p>You are Hensen Juang, the chip boss in the leather jacket, out to stop a data centre: first in the town, then, if it gets built, inside it at night.</p>

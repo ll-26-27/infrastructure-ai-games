@@ -759,7 +759,7 @@ function Ending({ db, c, h, k, onAgain, onAnyway }) {
   return (
     <div className="btn-overlay">
       <div className="btn-panel btn-ending">
-        <p className="eyebrow">Break the data centre · the end</p>
+        <p className="eyebrow">Break the data centre, combined · the end</p>
         <EndingBody e={e} />
         {h && <Paper paper={writeNight(c, h)} />}
         <div className="btd-actions">

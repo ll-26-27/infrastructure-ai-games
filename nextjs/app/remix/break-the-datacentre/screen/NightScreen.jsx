@@ -55,7 +55,7 @@ export default function NightScreen() {
   if (!c || state.phase === "intro") {
     return (
       <div className="btn-screen-wait">
-        <p className="eyebrow">Break the data centre · class screen</p>
+        <p className="eyebrow">Break the data centre, combined · class screen</p>
         <h1>Waiting for the players</h1>
         <p className="btd-small">Class screen: the game is played on the laptop, at <a href="/remix/break-the-datacentre">/remix/break-the-datacentre</a>, in this browser, and this screen follows it. Put this window on the projector.</p>
         <canvas ref={canvas} width={10} height={10} hidden />

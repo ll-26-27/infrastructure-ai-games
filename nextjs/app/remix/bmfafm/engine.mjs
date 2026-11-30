@@ -1,4 +1,4 @@
-// The Race on the world stage: the rules, as plain functions on a game state. The page and the test runner both use
+// The Race, combined: the rules, as plain functions on a game state. The page and the test runner both use
 // them. `newGame` sets a table up; `legal` lists every move open right now; `play` makes one move and returns the new
 // state. Nothing here touches the screen, so a game can be played to the end with no browser at all.
 

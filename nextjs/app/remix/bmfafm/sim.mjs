@@ -1,4 +1,4 @@
-// Play The Race on the world stage with no screen, many times over, to check that it never breaks and to see how the
+// Play The Race, combined with no screen, many times over, to check that it never breaks and to see how the
 // treaty plays. Run it from this folder: `node sim.mjs` (or `node sim.mjs 2000` for more games).
 // Each seat is played by a simple strategy: a cooperator keeps every treaty, a racer never signs one, a traitor signs
 // and then builds in secret, and a random player does anything legal.

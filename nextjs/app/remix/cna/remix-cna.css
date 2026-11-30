@@ -302,6 +302,10 @@
 @media (max-width: 1000px) { .cx-screen .cx-board { grid-template-columns: 1fr; } }
 .cx-screen .cx-players { max-height: none; }
 .cx-screen-wait { display: grid; place-content: center; min-height: 80vh; text-align: center; }
+/* On a projector the class screen is read from the back of the room: at 1920 wide it lays out as at 1280, one and a half times the size. */
+@media (min-width: 1500px) { .cx-screen { zoom: 1.25; } .cx-screen-wait { min-height: calc(80vh / 1.25); } }
+@media (min-width: 1800px) { .cx-screen { zoom: 1.5; } .cx-screen-wait { min-height: calc(80vh / 1.5); } }
+.cx-screen > .cx-game > p.cx-small:first-child { font-size: 15px; line-height: 1.45; }
 .cx-screen-wait h1 { margin: 8px 0; font-size: clamp(36px, 6vw, 72px); letter-spacing: -.04em; }
 .cx-choosing { padding: 28px; border: 1px dashed var(--accent); border-radius: 14px; background: var(--wash); text-align: center; }
 .cx-choosing h2 { margin: 6px 0 8px; font-size: clamp(28px, 4vw, 46px); letter-spacing: -.04em; }
@@ -473,3 +477,9 @@ details.cx-rivals > summary small { letter-spacing: 0; text-transform: none; fon
 /* On the cream morning card the narrator line takes the card's dark ink, not the page's light one. */
 .cx-morning .cx-narrator { color: rgba(42, 33, 17, .78); }
 .cx-morning .cx-narrator b { color: inherit; }
+.cx-morning .cx-narrator { justify-content: center; text-align: center; }
+.cx-card .cx-word { border-radius: 6px; }
+.cx-playbar .cx-playbar-next { margin-left: auto; padding: 6px 16px; font-size: 14px; }
+/* The class screen's morning keeps every line of the narrator's story in view: no sun, a tighter heading. */
+.cx-screen .cx-sun { display: none; }
+.cx-screen .cx-morning h2 { margin: 2px auto 10px; }

@@ -69,7 +69,7 @@ export default function Screen({ course }) {
         <div className="cx-choosing">
           <p className="eyebrow">{game.year}</p>
           <h2>The leaders are choosing their cards</h2>
-          <p>{w.total ? `${w.locked} of ${w.total} locked in.` : "The countries run by the game are deciding."} {next ? `Now choosing: ${next.leader ? `${next.leader} (${next.country})` : next.country}. Everyone else, eyes up here.` : ""} The countries run by the game have already decided. All cards are revealed at once, in the morning.</p>
+          <p>{w.total ? `${w.locked} of ${w.total} locked in.` : "The countries run by the game are deciding."} {next ? `Now choosing: ${who(next)}. Everyone else, eyes up here.` : ""} The countries run by the game have already decided. All cards are revealed at once, in the morning.</p>
           <div className="cx-locks">{game.players.filter((p) => !p.out).map((p) => {
             const humans = game.players.filter((q) => q.human && !q.out && !q.stunned);
             const done = p.stunned || !p.human || (w.total && humans.indexOf(p) < w.locked);

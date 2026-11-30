@@ -150,6 +150,7 @@ export default function Game({ data = {} }) {
           ? <span className="cx-small cx-confirm">Make {game.year} the last year? The game ends after its morning, with the world as it stands. <button className="cx-linkbtn" onClick={() => { setGame(callTime(game)); setConfirmLast(false); }}>Yes, {game.year} is the last year</button> <button className="cx-linkbtn" onClick={() => setConfirmLast(false)}>Keep going</button></span>
           : <button className="cx-linkbtn cx-small" onClick={() => setConfirmLast(true)} title="Out of time? End the game after this year">Last year</button>)}
         {rules && <details className="cx-rules-fold is-inline"><summary>Rules</summary>{rules}</details>}
+        {phase === "reveal" && <button className="cx-btn cx-playbar-next" onClick={nextYear}>On to {game.year} →</button>}
       </div>
       <Topline game={view} year={showing ? last.year : view.year} />
 
@@ -163,7 +164,7 @@ export default function Game({ data = {} }) {
 
       {phase === "choose" && !mustVote && seats[turn] && (
         covered
-          ? <div className="cx-cover"><p>Pass the laptop to</p><div className="cx-cover-face"><Avatar p={seats[turn]} size={96} /></div><h2>{who(seats[turn])}</h2><p className="cx-muted">Everyone else looks away, or at the class screen if there is one. Cards are chosen in secret, and all are revealed at once, in the morning.</p><button className="cx-btn" onClick={() => setCovered(false)}>I&apos;m {seats[turn].leader || seats[turn].country}: {seats[turn].stunned ? "show my year" : "show my hand"}</button></div>
+          ? <div className="cx-cover"><p>Pass the laptop to</p><div className="cx-cover-face"><Avatar p={seats[turn]} size={96} /></div><h2>{who(seats[turn])}</h2><p className="cx-muted">Everyone else looks away, or at the class screen if there is one. Cards are chosen in secret, and all are revealed at once, in the morning.</p><button className="cx-btn" onClick={() => setCovered(false)}>I&apos;m {seats[turn].leader || (/^(United|European)|^UAE$/.test(seats[turn].country) ? `the ${seats[turn].country}` : seats[turn].country)}: {seats[turn].stunned ? "show my year" : "show my hand"}</button></div>
           : seats[turn].stunned
             ? <LostTurn key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onDone={submit} />
             : <Hand key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onPlay={submit} words={data.words || []} course={data.course || {}} />

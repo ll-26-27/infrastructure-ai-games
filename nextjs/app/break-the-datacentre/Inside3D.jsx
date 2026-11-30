@@ -281,6 +281,7 @@ export default function Inside3D({ onEnd, tutorial, onTutorialDone }) {
       if (p.y < -6) {
         Object.assign(p, { x: check.x, y: 0, z: check.z, vx: 0, vy: 0, vz: 0 });
         sus = Math.min(100, sus + 10);
+        if (sus >= 100) finish("caught"); // checked here too: it falls a little again later in this same step
         msg = "You fell into a cable trench. Someone heard the crash. Suspicion +10."; msgT = 3.5;
       }
 

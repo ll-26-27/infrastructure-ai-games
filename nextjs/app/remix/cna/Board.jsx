@@ -482,6 +482,13 @@ export function Ending({ game, onAgain, onNew, course }) {
   const everyone = game.ended.kind === "some-win" && game.ended.winners.length === standing.length;
   // The bags and the envelopes, opened: what each country would have drawn, and what it was hiding.
   const pct = (p) => Math.round((100 * p.bag.black) / (p.bag.white + p.bag.black));
+  // A country that switched on in the last year is shown with the bag it drew from, before the year's end changed it.
+  const drew = Object.fromEntries((game.history.at(-1)?.events || []).filter((e) => e.type === "draw").map((e) => [e.who, e]));
+  const bagLine = (p) => {
+    const d = drew[p.id];
+    if (d) return `drew ${d.safe ? "white" : "black"} from ${d.white} safe and ${d.black} doom, so black ${Math.round((100 * d.black) / (d.white + d.black))} times in 100`;
+    return `${p.bag.white} safe, ${p.bag.black} doom, so black ${pct(p)} times in 100`;
+  };
   return (
     <div className={`cx-ending is-${game.ended.kind}`}>
       <p className="eyebrow">{everyone ? "Everyone still standing wins" : { "one-wins": "One country wins", "some-win": "Some countries win", "all-lose": "Everyone loses" }[game.ended.kind]}</p>
@@ -496,7 +503,7 @@ export function Ending({ game, onAgain, onNew, course }) {
       {game.ended.winners.length > 0 && <p className="cx-winners">{game.ended.winners.map((id) => { const p = game.players.find((q) => q.id === id); return <span key={id}><Avatar p={p} size={28} /> {p.name}</span>; })}</p>}
       <div className="cx-bags-open">
         <p className="cx-kicker">The bags, opened: had each country switched on superintelligence now</p>
-        <ul>{standing.map((p) => <li key={p.id}><Avatar p={p} size={18} /> <b>{p.name}</b>: {p.bag.white} safe, {p.bag.black} doom, so black {pct(p)} times in 100{p.hidden ? `, and ${p.hidden} AI hidden in a sealed envelope` : ""}.</li>)}</ul>
+        <ul>{standing.map((p) => <li key={p.id}><Avatar p={p} size={18} /> <b>{p.name}</b>: {bagLine(p)}{p.hidden ? `, and ${p.hidden} AI hidden in a sealed envelope` : ""}.</li>)}</ul>
       </div>
       <Replay game={game} />
       <div className="cx-next">

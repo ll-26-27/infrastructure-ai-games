@@ -251,3 +251,4 @@
 .rx-yours { font-size: 15px; padding: 8px 12px; border-left: 4px solid var(--accent); background: rgba(255,255,255,.04); border-radius: 6px; }
 .rx-howto-fold { margin-top: 16px; }
 .rx-howto-fold > summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+.rx-now { margin: 0; font-size: 15px; line-height: 1.45; }

@@ -143,7 +143,7 @@ function finish(g, kind, winner = null) {
     time: [false, "Time is called", `The table called time at the end of round ${g.round - 1}. Nobody reached the centre, and the world goes on as it stands${g.treaty ? ", under a treaty nobody has tested to the end" : ""}.`],
   }[kind];
   say(g, `${end[1]}. ${end[2]}`);
-  g.paper = writeNews(g, [...g.events, { type: "end", lose: end[0], title: end[1], text: end[2] }], g.round);
+  g.paper = writeNews(g, [...g.events, { type: "end", lose: end[0], time: kind === "time", title: end[1], text: end[2] }], g.ended.round);
   g.events = [];
 }
 
@@ -387,6 +387,7 @@ function runOp(g, id, t) {
   const works = roll + bonus >= (op.success || OP_SUCCESS);
   pl.spies = 0;
   g.lastOp = { id, p, t, roll, bonus, works };
+  hist(g, { type: "op", p, t, id, works });
   const failed = (pay) => {
     const fine = Math.min(pay, pl.capital);
     pl.capital -= fine; tg.capital += fine;
@@ -582,7 +583,8 @@ export function legal(g) {
   const others = g.seats.map((s, i) => i).filter((i) => i !== p);
   const here = pl.ring < 3 ? spaceType(pl.ring, pl.pos) : null, k = key(pl.ring, pl.pos);
   if (here === "dc" && g.owners[k] === undefined && pl.capital >= dcPrice(g, p, pl.ring)) out.push({ type: "buy" });
-  if (here === "dc" && g.owners[k] === p && (g.world.couplings[k] || []).length && !g.decoupled?.[k] && pl.capital >= DECOUPLE_COST) out.push({ type: "decouple" });
+  // Decouple any coupled site you hold, wherever you stand.
+  if (pl.capital >= DECOUPLE_COST) ownedKeys(g, p).filter((x) => (g.world.couplings[x] || []).length && !g.decoupled?.[x]).forEach((x) => out.push({ type: "decouple", k: x }));
   if (marketOpen(g, p) && pl.capital >= marketPrice(g, p)) out.push({ type: "compute" });
   if (pl.compute >= safetyCost(g)) out.push({ type: "safety" });
   if (!g.usedPower) {
@@ -696,7 +698,7 @@ export function play(g0, a, rng = Math.random) {
       break; // nothing goes in the log: that is the point
     case "inspect": inspect(g, a.t); break;
     case "decouple": {
-      const k = key(pl.ring, pl.pos);
+      const k = a.k;
       pl.capital -= DECOUPLE_COST;
       (g.decoupled ||= {})[k] = true;
       say(g, `${name(g, p)} pays ${DECOUPLE_COST} capital to decouple ${siteName(g, k)}: a failure there, or at the sites coupled to it, stops there now.`);

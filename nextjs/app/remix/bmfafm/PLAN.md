@@ -1,6 +1,6 @@
 # The Race on the world stage
 
-This game keeps The Race at its centre (the BMFAFM group's game, at `/race` and `/race/rules`) and builds on it with real labs and places from the world database, a treaty you can cheat on, and ideas from the other games. It lives at `/remix/bmfafm`. Three to five players share one laptop; a game takes about twenty minutes.
+This game keeps The Race at its centre (the BMFAFM group's game, at `/race` and `/race/rules`) and builds on it with real labs and places from the world database, a treaty you can cheat on, and ideas from the other games. It lives at `/remix/bmfafm`. Three to five players share one laptop; a game takes about 25 to 35 minutes; longer if the table talks.
 
 ## What stays from The Race
 
@@ -23,7 +23,7 @@ The board of three rings around Superintelligence, the gates and the sprint inwa
 
 - **The CNA game:** world tension and world war; covert ops (hack, spies, a military strike, lethal autonomous weapons); political systems (democracies have a free press and public votes; autocracies roll higher, vote in secret and can turn inspectors away); face-down wildcards; the secret summit vote; and The Daily Compute, the front page after every round.
 - **Break the data centre:** the land pushes back. A data centre whose compute you contract is a building site until your next turn, and a rival who stops there can back the town's campaign and stop it. Where the database already records a fight (Colossus 1, Meta Hyperion, Data Center Alley), backing the campaign is free.
-- **Normal Accidents:** failures run along couplings. When a site goes dark (an outage, a grid failure, a power failure, a strike), the sites coupled to it go dark too, whoever owns them. Sites are coupled only where the database connects them: sister campuses, or sites on the same grid queue. **Perrow, as a move:** on your own coupled site you can pay 1 capital to decouple it, and a failure there, or at the sites coupled to it, stops there.
+- **Normal Accidents:** failures run along couplings. When a site goes dark (an outage, a grid failure, a power failure, a strike), the sites coupled to it go dark too, whoever owns them. Sites are coupled only where the database connects them: sister campuses, or sites on the same grid queue. **Perrow, as a move:** you can pay 1 capital to decouple any coupled site you hold, wherever you stand, and a failure there, or at the sites coupled to it, stops there.
 
 ## The course, the class's cards, and the class screen
 

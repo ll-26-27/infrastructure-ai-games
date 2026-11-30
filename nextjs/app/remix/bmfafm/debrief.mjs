@@ -28,7 +28,10 @@ export function whatHappened(g) {
   const lines = [];
   if (kind === "win") lines.push(`${Nm(g, winner)} reached the centre in round ${round} and drew white: it wins the race, and everything else.`);
   if (kind === "doom") lines.push(`${Nm(g, winner)} reached the centre in round ${round} and drew black. Nobody controls what it built, and everyone loses.`);
-  if (kind === "takeover") lines.push(`The doom track reached ${TAKEOVER} in round ${round} before anyone reached the centre. Most of it came from ${andList(top)}.`);
+  const night = (g.doomTrail || []).filter((d) => /in the night/.test(d.why)).reduce((n, d) => n + d.n, 0);
+  const last = (g.doomTrail || [])[0];
+  if (kind === "takeover" && g.treaty) lines.push(`Everyone had signed, and the pause was still in force when the doom track reached ${TAKEOVER} in round ${round}. The last rise was ${last ? `+${last.n}, ${/in the night/.test(last.why) ? "in the night" : last.why}` : "in the night"}${night ? `; over the game the night added ${night} in all, from the labs outside the treaty or someone at this table who never owned up` : ""}.`);
+  else if (kind === "takeover") lines.push(`The doom track reached ${TAKEOVER} in round ${round} before anyone reached the centre. Most of it came from ${andList(top)}.`);
   if (kind === "war") lines.push(`World tension reached ${WAR} in round ${round}: the covert ops tipped into world war.`);
   if (kind === "shared") lines.push(`The pause treaty signed in round ${signed.at(-1)?.round} held to the end of round ${round}, and everyone shares the win.`);
   if (kind === "time") lines.push(`The table called time, and the game ended with round ${round}. Nobody reached the centre; the doom track stood at ${g.doom} of ${TAKEOVER}, world tension at ${g.tension} of ${WAR}.`);
@@ -60,7 +63,12 @@ export function questions(g) {
   const h = g.history || [], course = g.world.course || {}, qs = [];
   const c = (id) => course[id];
   const secret = h.filter((x) => x.type === "secret"), signed = h.filter((x) => x.type === "signed");
-  if (signed.length && c("treaty")) {
+  const ops = h.filter((x) => x.type === "op" || x.type === "inspect");
+  const night = (g.doomTrail || []).filter((d) => /in the night/.test(d.why)).reduce((n, d) => n + d.n, 0);
+  if (signed.length && c("treaty") && g.ended.kind === "takeover" && g.treaty) {
+    const cheats = [...new Set(secret.filter((x) => x.round >= signed.at(-1).round).map((x) => x.p))];
+    qs.push({ q: `Everyone signed in round ${signed.at(-1).round}, and the AI took over anyway${night ? `, ${night} of it in the night` : ""}${cheats.length ? ` (and ${andList(cheats.map((p) => nm(g, p)))} built in secret)` : ""}. ${c("treaty").title}: a treaty is words, and the machines kept doing what they were built to do. What would have had to be in the treaty to stop it?`, ...c("treaty") });
+  } else if (signed.length && c("treaty")) {
     const s = signed[0].round, cheats = [...new Set(secret.filter((x) => x.round >= s).map((x) => x.p))];
     qs.push({ q: cheats.length
       ? `You signed in round ${s}, and ${andList(cheats.map((p) => nm(g, p)))} built in secret after. ${c("treaty").title}: if the data centres kept doing what they were built to do, what was the treaty for? What would a treaty need that this one lacked?`
@@ -69,13 +77,15 @@ export function questions(g) {
     qs.push({ q: `Nobody signed a treaty this game. ${c("treaty").title}: what would have had to be true for you to sign, and what would have made you keep it?`, ...c("treaty") });
   }
   const dec = h.filter((x) => x.type === "decouple");
-  if ((g.stats.cascades || dec.length) && c("coupling")) {
+  if (g.stats.cascades && c("coupling")) {
     qs.push({ q: `${g.stats.cascades ? `A failure ran along the couplings ${g.stats.cascades} time${g.stats.cascades > 1 ? "s" : ""}` : "No failure ran along the couplings"}${dec.length ? `, and ${andList([...new Set(dec.map((x) => nm(g, x.p)))])} paid to decouple a site` : ", and nobody paid to decouple a site"}. ${c("coupling").title}: who should pay to loosen a coupling, the owner or everyone it would have hit?`, ...c("coupling") });
   }
   const k = g.ended.kind;
-  if ((k === "takeover" || k === "doom" || k === "win") && c("center")) {
+  if (k === "takeover" && g.treaty && c("center")) {
+    qs.push({ q: `The AI took over while everyone had signed. ${c("center").title}: was anyone at this table still in control of the doom track, and when did that stop?`, ...c("center") });
+  } else if ((k === "takeover" || k === "doom" || k === "win") && c("center")) {
     qs.push({ q: k === "takeover" ? `The AI took over while you were still racing. ${c("center").title}: at what point in this game did the race stop being anyone's choice?` : `${Nm(g, g.ended.winner)} reached the centre. ${c("center").title}: once it was there, who at this table could have changed what it did?`, ...c("center") });
-  } else if (c("export") && g.seats.some((s) => s.key === "us")) {
+  } else if (c("export") && ops.length) {
     qs.push({ q: `A democracy pays when a covert op fails and an autocracy can turn inspectors away. ${c("export").title}: did the same move mean something different in this game depending on who made it? Give an example from your table.`, ...c("export") });
   }
   return qs.slice(0, 3);

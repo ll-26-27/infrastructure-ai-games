@@ -96,7 +96,7 @@ export function writeNews(g, events, round) {
       if (e.ok) add(9, "Killer robots", `Machines fight ${poss(n)} war`, `${cap(n)} sends ${bots} against ${tn}. No human pulls the trigger.`, "attack");
       else add(7, "Killer robots", `${poss(n)} killer robots misfire`, `${cap(bots)}, sent by ${n} against ${tn}, go the wrong way. Nobody is sure who they were aiming at, which is the problem.`, "fail");
     }
-    if (e.type === "end") add(20, e.lose ? "The end" : "Victory", e.title, e.text, e.lose ? "out" : "good");
+    if (e.type === "end") add(20, e.lose ? "The end" : e.time ? "The end of the game" : "Victory", e.title, e.text, e.lose ? "out" : e.time ? "" : "good");
   }
 
   const over = events.some((e) => e.type === "end");

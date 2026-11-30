@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GOALS, TAKEOVER, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE, longDate, possessive, capFirst } from "../data.mjs";
+import { GOALS, TAKEOVER, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE, longDate, possessive, capFirst, theName } from "../data.mjs";
 import { cardOf, rulesOf } from "../engine.mjs";
 import { Board, CHANNEL, Debrief, DoomTrail, HEADS, Paper, PlayerScreen, Track } from "../Table.jsx";
 
@@ -22,7 +22,7 @@ export default function Screen() {
     return (
       <div className="rx rx-screenview rx-waiting">
         <h1>The Race on the world stage</h1>
-        <p>Waiting for a game. Open <b>/remix/bmfafm</b> in another window of this browser and deal the briefs; this screen follows it.</p>
+        <p>Class screen for the projector. The game is played on the laptop, at <b>/remix/bmfafm</b> in another window of this browser: deal the briefs there, and this screen follows the board, the doom track and the news, but never a private goal or a secret move.</p>
       </div>
     );
   }
@@ -30,12 +30,30 @@ export default function Screen() {
   const card = g.queue[0] && cardOf(g, g.queue[0]);
   const status = g.ended
     ? HEADS[g.ended.kind](g)
-    : g.phase === "brief" ? `Briefs: ${g.seats[g.brief.i]?.name ?? ""} is reading` : `${capFirst(possessive(s))} turn`;
+    : g.phase === "brief" ? `Briefs: ${theName(g.seats[g.brief.i]) ?? ""} is reading` : `${capFirst(possessive(s))} turn`;
+  // What is happening now, in one sentence, and what the rest of the table does meanwhile.
+  const who = theName(s);
+  const now = g.ended ? "The game is over. Read what happened together, then argue about the questions."
+    : g.phase === "brief" ? `${capFirst(theName(g.seats[g.brief.i]) ?? "")} is reading their brief and private goal on the laptop.`
+    : g.vote && !g.vote.done ? `A summit: the players vote, one by one, on a pause treaty. A democracy's vote shows at once; an autocracy's stays secret until all are in.`
+    : g.vote ? "The votes on the pause treaty are in."
+    : card ? `An incident for ${theName(g.seats[g.queue[0].p])}: a real breakdown, or one of The Race's own cards.`
+    : g.campaign ? `${capFirst(who)} is deciding whether to back the town's campaign against a rival's building site.`
+    : g.phase === "roll" ? `${capFirst(who)} is about to roll the dice and move round the ring.`
+    : g.phase === "gate" ? `${capFirst(who)} is at a gate, deciding whether to pay compute and step inward, closer to superintelligence.`
+    : `${capFirst(who)} is spending: compute, safety, data centres, covert ops, wildcards${g.treaty ? ", inspectors, or a secret build that nobody sees" : ""}. Then they end the turn.`;
+  const meanwhile = g.ended ? null
+    : g.phase === "brief" || (g.vote && !g.vote.done) ? "Everyone else looks away from the laptop, and at this screen."
+    : g.treaty ? "Everyone else: watch the doom track. If it rises in the night, someone may be building in secret. Who would you inspect?"
+    : "Everyone else: watch the board and the two tracks, and plan your turn. Who is racing, and should you call a summit?";
   return (
     <div className="rx rx-screenview">
       <div className="rx-top">
         <div className="rx-boardwrap"><Board g={g} /></div>
         <div className="rx-side">
+          <p className="rx-label">Class screen · the game is played on the laptop, at /remix/bmfafm</p>
+          <p className="rx-now"><b>Now:</b> {now}</p>
+          {meanwhile && <p className="rx-now">{meanwhile}</p>}
           <p className="rx-label">Round {g.ended?.round ?? g.round}</p>
           <h2 className="rx-screen-status" style={{ "--pc": g.ended ? "#3b2a1a" : s.color }}>{status}</h2>
           {g.treaty && !g.ended && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {rulesOf(g).treatyRounds} rounds held</p>}

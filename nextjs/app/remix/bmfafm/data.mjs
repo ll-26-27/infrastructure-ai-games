@@ -235,6 +235,10 @@ export const DECOUPLE_COST = 1;
 
 // A seat's possessive: "the United States' turn", "China's turn" (start a sentence with cap()).
 export const possessive = (seat) => (seat?.key === "us" ? "the United States'" : `${seat?.name}'s`);
+// A seat's name inside a sentence: "Pass the laptop to the United States".
+export const theName = (seat) => (seat?.key === "us" ? "the United States" : seat?.name);
+// What a seat is: a state's political system, or a lab's country.
+export const seatKind = (seat, systems) => (seat?.role === "lab" ? (seat.homeState === "us" ? "US lab" : "Chinese lab") : systems[seat?.system]?.label);
 export const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const recordHref = ([category, id]) => `/database/world/${category}${id ? `#${id}` : ""}`;

@@ -49,6 +49,10 @@
 .na-button { width: 100%; padding: 12px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
 .na-button:hover { background: var(--pink); }
 .na-button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.na-part:focus { outline: none; }
+.na-part:focus-visible .na-disc { stroke: var(--ink); stroke-width: 7; stroke-dasharray: 10 6; }
+.na-coupling:focus { outline: none; }
+.na-coupling:focus-visible .na-line { stroke: var(--ink); stroke-width: 5; }
 
 .na-log h3 { font-size: 0.95rem; margin: 0 0 8px; }
 .na-log ol { list-style: none; padding: 0; margin: 0; max-height: 360px; overflow-y: auto; display: grid; gap: 12px; }
@@ -138,6 +142,9 @@
 .na-screen-head .na-status { font-size: 1.05rem; }
 .na-screen-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 24px; align-items: start; margin-top: 12px; }
 .na-screen .na-accs { margin-top: 20px; }
+.na-screen-grid.is-over { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* The class screen is read from the back of a room: on a projector-sized window, everything is larger. */
+@media (min-width: 1600px) { .na-screen-shell { zoom: 1.4; min-height: calc(100vh / 1.4); } }
 .na-screen .na-front h2 { font-size: 1.8rem; }
 .na-summit { border-top-color: var(--ok); }
 .na-final { border-top-color: var(--yellow); margin-top: 12px; }
@@ -157,7 +164,7 @@
   .na-play { height: calc(100vh - 70px); min-height: 520px; }
   /* The board's box is the diagram's own size, at the top of the column; it never stretches to the report column. */
   .na-play > .na-board-wrap { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; min-height: 0; }
-  .na-play .na-board { flex: 0 0 auto; aspect-ratio: 880 / 420; height: auto; width: min(100%, calc((100vh - 190px) * 880 / 420)); }
+  .na-play .na-board { flex: 0 0 auto; aspect-ratio: 880 / 436; height: auto; width: min(100%, calc((100vh - 190px) * 880 / 436)); }
   .na-play > .na-side { height: 100%; overflow-y: auto; padding-right: 6px; align-content: start; }
 }
 @media (max-width: 900px) { .na-play { grid-template-columns: 1fr; } }

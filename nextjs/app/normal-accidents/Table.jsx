@@ -204,6 +204,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   const [confirmNew, setConfirmNew] = useState(false);
   const [confirmCall, setConfirmCall] = useState(false); // "Last round": make the round in play the last one
   const [summitOpen, setSummitOpen] = useState(false); // the summit opens when the table is ready to end the round
+  const [lastOpen, setLastOpen] = useState(false); // the last draw opens once the table has read the last front page
   const top = useRef(null);
 
   const byId = Object.fromEntries(parts.map((p) => [p.id, p]));
@@ -229,7 +230,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   const carryOn = () => { setGame(saved.game); setDrawn(saved.drawn || 0); setSaved(null); setMode("repair"); setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 50); };
   const startOver = () => {
     try { localStorage.removeItem(SAVED); } catch {}
-    setConfirmNew(false); setGame(null); setDrawn(0); setMode("repair"); setRules(false); setSummitOpen(false);
+    setConfirmNew(false); setGame(null); setDrawn(0); setMode("repair"); setRules(false); setSummitOpen(false); setLastOpen(false);
     setSeed(Math.floor(Math.random() * 2 ** 31));
   };
 
@@ -237,6 +238,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   const start = (short = false) => {
     setSaved(null);
     setDrawn(0);
+    setLastOpen(false);
     setGame(newGame(short ? events.slice(-SHORT_ROUNDS * 4) : events, { lenses: lenses.map((l) => l.id), seed }));
     setRules(false);
     setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 50);
@@ -468,11 +470,17 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
                 {allDrawn && report.growth.map((l, i) => <Line key={i} l={l} label={label} />)}
               </div>
               {allDrawn && <FrontPage report={report} total={total} lensName={lensName} />}
+              {game.phase === "final" && allDrawn && (
+                <div className="na-card na-end">
+                  <p className="na-meta">The front page is up. Read it, then the last marble decides it.</p>
+                  <button type="button" className="na-button" onClick={() => setLastOpen(true)}>To the last draw</button>
+                </div>
+              )}
               {(!allDrawn || game.phase === "report") && (
                 <div className="na-card na-end">
                   {drawn > 0 && !allDrawn && <div className="na-meta">Marble {drawn} of {marbles.length}: <MarbleEffect u={marbles[drawn - 1]} label={label} /></div>}
                   {!allDrawn ? (
-                    <button type="button" className="na-button" onClick={() => setDrawn((d) => d + 1)}>Draw a marble ({marbles.length - drawn} to come)</button>
+                    <button type="button" className="na-button" onClick={(e) => { if (e.detail > 1) return; setDrawn((d) => d + 1); }}>Draw a marble ({marbles.length - drawn} to come)</button>
                   ) : (
                     <>
                       <p className="na-meta">The front page is up{report.growth.some((l) => l.grew || l.grewBag) ? ", and the system grew" : ""}. Read it, then:</p>
@@ -487,7 +495,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
       </div>
 
       {summitNow && !rules && <Summit key={game.round} game={game} lensName={lensName} onDone={(signed) => { setSummitOpen(false); act((g) => vote(g, signed)); }} onLater={() => setSummitOpen(false)} />}
-      {game.phase === "final" && allDrawn && !rules && <LastDraw game={game} onDraw={() => act((g) => finalDraw(g))} />}
+      {game.phase === "final" && allDrawn && lastOpen && !rules && <LastDraw game={game} onDraw={() => act((g) => finalDraw(g))} />}
     </section>
   );
 }

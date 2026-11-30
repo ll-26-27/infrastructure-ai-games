@@ -64,7 +64,7 @@ export default function Screen({ parts, lenses, links = {} }) {
     return (
       <div className="na-screen">
         <header className="na-screen-head"><h1>Normal Accidents</h1><span className="na-screen-what">{WHAT} The game is over: here is how it ended.</span><Status game={game} total={total} /></header>
-        <div className="na-screen-grid">
+        <div className="na-screen-grid is-over">
           <Board game={game} parts={parts} justHit={justHit} />
           <Debrief game={game} lensName={lensName} label={label} links={links} big />
         </div>
@@ -85,6 +85,7 @@ export default function Screen({ parts, lenses, links = {} }) {
       <div className="na-screen-grid">
         <Board game={game} parts={parts} justHit={justHit} />
         <div className="na-side">
+          {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">{game.called ? `Time called in round ${game.called.round + 1} of ${game.called.of}` : "Today"} · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
           {game.phase === "plan" && (
             <>
               {newPieces(game).length > 0 && (
@@ -117,7 +118,6 @@ export default function Screen({ parts, lenses, links = {} }) {
               {allDrawn && <FrontPage report={{ ...report, dates: dateRange(report.cards.map((c) => c.event)) }} total={total} lensName={lensName} big />}
             </>
           )}
-          {game.phase === "final" && allDrawn && <div className="na-card na-final"><p className="eyebrow">{game.called ? `Time called in round ${game.called.round + 1} of ${game.called.of}` : "Today"} · the last draw</p><h2>One marble from the bag</h2><p>{game.bag.clear} white, {game.bag.fault} black. White, the system is still running. Black, the normal accident.</p></div>}
         </div>
       </div>
       {report && allDrawn && <ol className="na-accs">{report.cards.map((c) => <AccidentCard key={c.event.id} card={c} label={label} />)}</ol>}

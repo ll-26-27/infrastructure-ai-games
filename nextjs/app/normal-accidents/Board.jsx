@@ -8,12 +8,16 @@ const PIP = (n) => (n > 4 ? { w: 9, gap: 3 } : { w: 12, gap: 4 });
 const PIP_Y = 12; // top of the row; the row ends 10 below, about 30 above the rim
 
 // A coupling is drawn as a slight curve, so two couplings between the same parts in opposite directions don't overlap.
-function curve(a, b) {
+// Some couplings the system grows would cross another part drawn straight, so they bend further, round it.
+const BEND = { "an-ai-agent>security-teams": -55, "an-ai-agent>hyperscale-data-centre": 125 };
+function curve(a, b, bend = 22) {
+  // The cables to the users would cross the data centre or the model being served: it runs under the board instead.
+  if (a.id === "undersea-cables" && b.id === "users") return `M${a.x + R * 0.7},${a.y + R * 0.7} C330,440 700,440 ${b.x - (R + 6) * 0.6},${b.y + (R + 6) * 0.8}`;
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
   const ux = dx / len, uy = dy / len;
   const sx = a.x + ux * R, sy = a.y + uy * R;
   const ex = b.x - ux * (R + 6), ey = b.y - uy * (R + 6);
-  const mx = (sx + ex) / 2 - uy * 22, my = (sy + ey) / 2 + ux * 22;
+  const mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
   return `M${sx},${sy} Q${mx},${my} ${ex},${ey}`;
 }
 
@@ -28,7 +32,7 @@ export function Status({ game, total }) {
   return (
     <div className="na-status">
       {game.phase === "plan" && <span>Actions <strong>{game.actions}</strong></span>}
-      <span className={down ? "na-warn" : ""}>Down <strong>{down}</strong> of {DOWN_TO_LOSE}</span>
+      <span className={down ? "na-warn" : ""}>Down <strong>{down}</strong> <span className="na-meta">({DOWN_TO_LOSE} at once loses)</span></span>
       {has(game, "speed") && <span className={speed < demand ? "na-warn" : ""} title="Fall short of the speed asked for and the system grows a new tight coupling.">Speed <strong>{speed}</strong> / {demand} asked</span>}
       {has(game, "slack") && <span title="Each loose coupling costs 1 speed.">Slack <strong>{looseCount(game)}</strong></span>}
       {has(game, "inspect") && <span title="The bag (from The Race): a black marble is a hidden fault.">Bag <strong className="na-clear">{game.bag.clear}</strong> white · <strong className="na-fault">{game.bag.fault}</strong> black</span>}
@@ -57,21 +61,24 @@ export function BuildSupport({ game, big = false }) {
 
 // The system: parts and the couplings between them. `onPart` and `onCoupling` are given only where the board can be
 // clicked (not on the class screen).
+// A part or an arrow that can be pressed is a button for the keyboard too: Tab to it, Enter or Space to press it.
+const keys = (press, name) => (press ? { tabIndex: 0, role: "button", "aria-label": name, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); press(); } } } : {});
+
 export default function Board({ game, parts, onPart, onCoupling, justHit = new Set(), clickablePart = () => false, clickableCoupling = () => false }) {
   const byId = Object.fromEntries(parts.map((p) => [p.id, p]));
   const label = (id) => byId[id]?.label || id;
   const next = new Set(game.phase === "plan" ? roundEvents(game).flatMap(hitsOf) : []);
   return (
-    <svg className="na-board" viewBox="0 0 880 420" role="img" aria-label="The system: parts and the couplings between them">
+    <svg className="na-board" viewBox="0 0 880 436" role="group" aria-label="The system: parts and the couplings between them">
       <defs>
         <marker id="na-arrow-tight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className="na-arrowhead-tight" /></marker>
         <marker id="na-arrow-loose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className="na-arrowhead-loose" /></marker>
       </defs>
       {game.couplings.map((c) => {
-        const d = curve(byId[srcOf(c)], byId[dstOf(c)]);
+        const d = curve(byId[srcOf(c)], byId[dstOf(c)], (BEND[`${srcOf(c)}>${dstOf(c)}`] ?? (c.reversed && BEND[key(c)] ? -BEND[key(c)] : 22)));
         const grown = GROWTH.some((x) => key(x) === key(c));
         return (
-          <g key={key(c)} className={`na-coupling ${c.loose ? "is-loose" : "is-tight"} ${grown ? "is-grown" : ""} ${c.reversed ? "is-reversed" : ""} ${onCoupling && clickableCoupling(c) ? "is-clickable" : ""}`} onClick={onCoupling ? () => onCoupling(c) : undefined}>
+          <g key={key(c)} className={`na-coupling ${c.loose ? "is-loose" : "is-tight"} ${grown ? "is-grown" : ""} ${c.reversed ? "is-reversed" : ""} ${onCoupling && clickableCoupling(c) ? "is-clickable" : ""}`} onClick={onCoupling ? () => onCoupling(c) : undefined} {...keys(onCoupling && clickableCoupling(c) ? () => onCoupling(c) : null, `${label(srcOf(c))} to ${label(dstOf(c))}, ${c.loose ? "loose" : "tight"}`)}>
             <title>{`${label(srcOf(c))} → ${label(dstOf(c))}${c.lensLoose ? " (loosened this round by the Institution lens)" : ""}: ${c.rel}. ${c.loose ? "Loose: a hit along it is absorbed." : "Tight: a hit along it goes through."}`}</title>
             <path d={d} className="na-hit-area" />
             <path d={d} className="na-line" markerEnd={`url(#na-arrow-${c.loose ? "loose" : "tight"})`} />
@@ -83,7 +90,7 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
         const cls = ["na-part", h <= 0 ? "is-down" : h < maxOf(p.id) ? "is-hurt" : "", next.has(p.id) ? "is-next" : "", justHit.has(p.id) ? "is-hit" : "", onPart && clickablePart(p.id) ? "is-clickable" : ""].join(" ");
         const words = p.label.split(" ");
         return (
-          <g key={p.id} className={cls} transform={`translate(${p.x},${p.y})`} onClick={onPart ? () => onPart(p.id) : undefined}>
+          <g key={p.id} className={cls} transform={`translate(${p.x},${p.y})`} onClick={onPart ? () => onPart(p.id) : undefined} {...keys(onPart && clickablePart(p.id) ? () => onPart(p.id) : null, `${p.label}, ${h <= 0 ? "down" : `${h} of ${maxOf(p.id)}`}`)}>
             <title>{`${p.title}: ${p.description}`}</title>
             <circle r={R} className="na-disc" />
             {game.oldLayer === p.id && !game.oldLayerUsed && <g transform={`translate(${-R + 10},${-R + 8})`} className="na-oldlayer"><circle r="11" /><text y="4">≡</text></g>}
@@ -94,7 +101,7 @@ export default function Board({ game, parts, onPart, onCoupling, justHit = new S
             {(() => { const n = maxOf(p.id); const { w, gap } = PIP(n); const x0 = -(n * w + (n - 1) * gap) / 2; return (
               <g>{Array.from({ length: n }, (_, i) => <rect key={i} x={x0 + i * (w + gap)} y={PIP_Y} width={w} height={10} rx={2} className={i < h ? "na-pip on" : "na-pip"} />)}</g>
             ); })()}
-            {h <= 0 && <text y={R + 16} className="na-down-tag">DOWN</text>}
+            {h <= 0 && <text y={42} className="na-down-tag">DOWN</text>}
           </g>
         );
       })}

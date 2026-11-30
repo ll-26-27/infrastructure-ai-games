@@ -33,7 +33,7 @@ export function writePaper({ turn, lines = [], ev, advance, s, outcome }) {
   else headline = ev?.d && Object.keys(ev.d).length ? ev.name : "A quiet week in town";
   const leads = !outcome && lead; // when the outcome takes the headline, every move goes in the stories
   const stories = moves.filter((l) => !leads || l !== lead).map((l) => ({ kicker: l.ok === false ? "It didn't work" : "The campaign", title: headlineOf(l), body: l.text }));
-  const evLeads = ev && !outcome && !lead && headline === ev.name; // a turn with no moves: the builders' card is the lead
+  const evLeads = ev && !outcome && !lead; // a turn with no moves: the builders' card is the lead
   if (ev && !evLeads) stories.push({ kicker: "From the builders' side", title: ev.name, body: ev.msg, rec: ev.rec });
   return {
     masthead: "The Ledger",

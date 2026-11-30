@@ -344,12 +344,23 @@ export function Night({ year, onDone }) {
   );
 }
 
+const NARRATION_WORDS = 60;
+
 export function Morning({ game, entry, onDone, course }) {
   const n = entry.news;
   const note = courseMoment(game, entry, course);
-  // The headline and the next stories; in a quiet year, the short items fill in, so the narrator always tells what everyone did.
-  const lines = [n.lead, ...n.stories.slice(0, 3)];
-  for (const b of n.brief) { if (lines.length >= 4) break; lines.push({ title: "", body: b, tone: "" }); }
+  // The headline and the next stories (in a quiet year, the short items), each cut to its first sentence, up to about
+  // NARRATION_WORDS words in all; the headline always. Everything else is in the paper.
+  const candidates = [n.lead, ...n.stories, ...n.brief.map((b) => ({ title: "", body: b, tone: "" }))];
+  const lines = [];
+  let used = 0;
+  for (const l of candidates) {
+    const body = l.body.split(/(?<=[.!?])\s/)[0];
+    const count = `${l.title} ${body}`.split(/\s+/).filter(Boolean).length;
+    if (lines.length && used + count > NARRATION_WORDS) break;
+    lines.push({ ...l, body, cite: body === l.body ? l.cite : null });
+    used += count;
+  }
   const ending = !!game.ended;
   return (
     <section className="cx-morning">

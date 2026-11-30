@@ -245,7 +245,7 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   const target = p?.target ? label(p.target) : "";
   const speed = speedOf(game);
   const demand = askedOf(game);
-  const fresh = planning ? newPieces(game.round) : [];
+  const fresh = planning ? newPieces(game) : [];
   const summitNow = planning && has(game, "summit") && isSummit(game.round) && !game.vote;
 
   const clickPart = (id) => {

@@ -56,7 +56,7 @@ export default async function TablePage() {
         <section className="na-about">
           <details className="na-fold">
           <summary><h2>The rules in full</h2></summary>
-          <p>The pieces arrive in stages. Round 1: repair. Round 2: slack, speed and your lenses. Round 3: who runs the system, the agent, and the first summit. Round 4: safety devices and inspecting the bag. Round 5: attackers start to move sideways, so lockdown comes in, with the build and public support. The first round can&apos;t end the game.</p>
+          <p>The pieces arrive in stages. Round 1: repair. Round 2: slack, speed and your lenses. Round 3: who runs the system, the agent, and the first summit. Round 4: safety devices and inspecting the bag. Round 5: attackers start to move sideways, so lockdown comes in. The build and public support come in at round 3 in the 7-round game, and at round 5 in the full game. The first round can&apos;t end the game.</p>
           <ul>
             <li><strong>Parts.</strong> Each part has {MAX_HEALTH} points, and the users, who are many people, have {USERS_HEALTH}; three parts start worn. Repair a part for 1 action; restart a part that is down for 2 (it comes back with 1 point). You have {ACTIONS_PER_TURN} actions a round.</li>
             <li><strong>Failures travel.</strong> A part knocked to its last point passes a hit along one tight coupling out of it. A part knocked down passes a hit along every tight coupling out of it, and so on down the line.</li>

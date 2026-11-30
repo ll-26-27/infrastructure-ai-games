@@ -66,10 +66,10 @@ export default function Screen({ parts, lenses }) {
         <div className="na-side">
           {game.phase === "plan" && (
             <>
-              {newPieces(game.round).length > 0 && (
+              {newPieces(game).length > 0 && (
                 <div className="na-card na-new">
                   <p className="eyebrow">{game.round === 0 ? "How it starts" : "New this round"}</p>
-                  {newPieces(game.round).map((k) => <p key={k}><strong>{PIECES[k].title}</strong> <span className="na-from">from {PIECES[k].from}</span></p>)}
+                  {newPieces(game).map((k) => <p key={k}><strong>{PIECES[k].title}</strong> <span className="na-from">from {PIECES[k].from}</span></p>)}
                 </div>
               )}
               {has(game, "summit") && isSummit(game.round) && <div className="na-card na-summit"><p className="eyebrow">A summit, from The Race</p><h2>Sign a pause treaty, or the system grows</h2><p>{game.vote === "signed" ? "Everyone signed." : game.vote === "failed" ? "Someone held out. No treaty." : "Every seat answers."}</p></div>}

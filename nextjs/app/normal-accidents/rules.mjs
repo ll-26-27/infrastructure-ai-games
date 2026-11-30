@@ -128,8 +128,16 @@ export const isSummit = (round) => (round + 1) % GROWTH_EVERY === 0;
 // The game arrives in stages, so a new table learns it a piece at a time. Each piece starts in the round given here
 // (0 is the first round). Until then it is not in play: no move, and no effect.
 export const UNLOCK = { repair: 0, slack: 1, speed: 1, lenses: 1, stance: 2, agent: 2, summit: 2, devices: 3, inspect: 3, lockdown: 4, support: 4 };
-export const has = (game, piece) => game.round >= (UNLOCK[piece] ?? 0);
-export const newPieces = (round) => Object.keys(UNLOCK).filter((k) => UNLOCK[k] === round);
+// The 7-round game brings in the build and public support earlier, so Break the data centre's piece can end it.
+export const UNLOCK_SHORT = { ...UNLOCK, support: 2 };
+const unlockOf = (game) => game?.unlock || UNLOCK;
+export const has = (game, piece) => game.round >= (unlockOf(game)[piece] ?? 0);
+// The pieces that arrive this round. Takes the game (or, for older callers, a round number in the full game).
+export const newPieces = (gameOrRound) => {
+  const u = typeof gameOrRound === "number" ? UNLOCK : unlockOf(gameOrRound);
+  const round = typeof gameOrRound === "number" ? gameOrRound : gameOrRound.round;
+  return Object.keys(u).filter((k) => u[k] === round);
+};
 export const demandFor = (round) => 3 + Math.floor(round / 4);
 // What the system is asked for this round: the Theory lens, naming what the system is doing, asks 1 less of it.
 export const askedOf = (game) => demandFor(game.round) - (game.lensUsed?.theory ? 1 : 0);
@@ -197,6 +205,7 @@ export function newGame(events, { lenses = LENS_IDS, seed = 1, perRound = EVENTS
     seed,
     rng: seed >>> 0,
     rounds: roundsOf(events, perRound),
+    unlock: Math.ceil(events.length / perRound) <= 7 ? UNLOCK_SHORT : UNLOCK,
     actionsPerRound: actions,
     round: 0,
     phase: "plan", // "plan": decide and act; "report": what happened; "over"

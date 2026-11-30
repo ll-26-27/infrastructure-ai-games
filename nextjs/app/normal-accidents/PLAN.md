@@ -10,9 +10,9 @@ Each round, four alerts come in: where, when, and which parts each touches. You 
 
 - **Round 1:** repair. The system is already worn (each part has 4 points; the users, who are many people, have 6), and a part knocked to its last point passes a hit along a coupling.
 - **Round 2:** slack (it stops failures travelling, but costs speed), speed, and your lenses.
-- **Round 3:** who runs the system, the agent's proposals, and the first summit.
+- **Round 3:** who runs the system, the agent's proposals, the first summit, and (in the 7-round game) the build and public support.
 - **Round 4:** safety devices (they can fail) and inspecting the bag.
-- **Round 5:** attackers start to move sideways, so you can lock down the alerts you think are sabotage; public support starts to count.
+- **Round 5:** attackers start to move sideways, so you can lock down the alerts you think are sabotage. In the full game, public support starts to count here.
 
 The choices that matter: **central control** cuts failures travelling along couplings but is caught out by what nobody planned for, while **improvising** catches the unplanned but stops nothing that travels, and is slow. **The agent** proposes something each round; everyone shows thumbs up or down, the operator decides, and if it goes wrong the operator is blamed. **Lockdown** stops an attacker, but costs speed and keeps users waiting, attack or not.
 

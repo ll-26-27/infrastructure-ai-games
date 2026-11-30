@@ -75,9 +75,10 @@ export function whatHappened(game) {
   }
   if (t.votes.length) {
     const passed = t.votes.filter((v) => v.passed);
-    const callers = list([...new Set(t.calls.flatMap((c) => c.who))].map(t.name));
-    if (passed.length) lines.push(`${The(callers) || "Someone"} called for a pause, and in ${passed[0].year} every country voted yes${t.breaks.length ? `, until ${t.name(t.breaks[0].who)} broke it openly in ${t.breaks[0].year}` : ""}${t.caught.some((c) => c.cheat) ? `; ${list(t.caught.filter((c) => c.cheat).map((c) => t.name(c.target)))} ${t.caught.filter((c) => c.cheat).length > 1 ? "were" : "was"} caught building in secret` : ""}.`);
-    else lines.push(`${The(callers) || "Someone"} called for a pause, and ${list([...new Set(t.votes.flatMap((v) => v.no))].map(t.name))} voted no.`);
+    const callers = listThe([...new Set(t.calls.flatMap((c) => c.who))].map(t.name));
+    const broke = t.breaks[0];
+    if (passed.length) lines.push(`${callers || "Someone"} called for a pause, and in ${passed[0].year} every country voted yes${broke ? `, until ${the(t.name(broke.who))} broke it openly ${broke.year === passed[0].year ? "the same year" : `in ${broke.year}`}` : ""}${t.caught.some((c) => c.cheat) ? `; ${list(t.caught.filter((c) => c.cheat).map((c) => t.name(c.target)))} ${t.caught.filter((c) => c.cheat).length > 1 ? "were" : "was"} caught building in secret` : ""}.`);
+    else lines.push(`${callers || "Someone"} called for a pause, and ${list([...new Set(t.votes.flatMap((v) => v.no))].map(t.name))} voted no.`);
   }
   if (t.attacks) {
     const top = t.attackers[0];

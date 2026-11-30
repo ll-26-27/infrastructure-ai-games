@@ -416,7 +416,7 @@ function Hand({ game, me, onPlay, words = [], course = {} }) {
         <div className="cx-offer">
           <b>🤖 The AI offers you a deal:</b> take 10 AI now, and 2 doom tokens go in your bag.
           <div className="cx-seg">
-            <button className={deal === true ? "is-on" : ""} onClick={() => setDeal(true)}>Take the deal</button>
+            <button autoFocus className={deal === true ? "is-on" : ""} onClick={() => setDeal(true)}>Take the deal</button>
             <button className={deal === false ? "is-on" : ""} onClick={() => setDeal(false)}>Refuse</button>
           </div>
         </div>
@@ -424,7 +424,7 @@ function Hand({ game, me, onPlay, words = [], course = {} }) {
 
       <div className="cx-handrow">
         {cards.map((x, i) => (
-          <button key={x.id} autoFocus={i === 0} className={`cx-card cx-mini k-${x.special ? "develop" : x.kind}${x.special ? " is-switch" : ""}${chosen === x.id ? " is-on" : ""}`} onClick={() => { setChosen(x.id); setTarget(null); setWild(null); }}>
+          <button key={x.id} autoFocus={i === 0 && !me.offer} className={`cx-card cx-mini k-${x.special ? "develop" : x.kind}${x.special ? " is-switch" : ""}${chosen === x.id ? " is-on" : ""}`} onClick={() => { setChosen(x.id); setTarget(null); setWild(null); }}>
             <small>{x.special ? "The centre" : KINDS[x.kind].label}</small>
             <b>{x.title}</b>
             {x.special
@@ -457,12 +457,13 @@ function Hand({ game, me, onPlay, words = [], course = {} }) {
 function Effects({ fx, world: w, bag, paused }) {
   const short = Object.fromEntries(BARS.map((b) => [b.key, b.short]));
   const all = [
-    ...Object.entries(fx).filter(([k]) => !(paused && k === "ai" && fx.ai > 0)).map(([k, v]) => [short[k], v]),
-    ...Object.entries(w || {}).map(([k, v]) => [k === "risk" ? "World risk" : "Tension", v]),
+    ...Object.entries(fx).filter(([k]) => !(paused && k === "ai" && fx.ai > 0)).map(([k, v]) => [short[k], v, v > 0]),
+    // For the world's meters, up is bad: more risk or tension is drawn red, less is drawn green.
+    ...Object.entries(w || {}).map(([k, v]) => [k === "risk" ? "World risk" : "Tension", v, v < 0]),
   ];
   return (
     <span className="cx-fx">
-      {all.map(([k, v]) => <i key={k} className={v > 0 ? "up" : "down"}>{k} {v > 0 ? "+" : ""}{v}</i>)}
+      {all.map(([k, v, good]) => <i key={k} className={good ? "up" : "down"}>{k} {v > 0 ? "+" : ""}{v}</i>)}
       {bag?.white ? <i className="tok is-white">+{bag.white + (paused ? 1 : 0)} safe</i> : null}
       {bag?.black ? <i className="tok is-black">+{bag.black} doom</i> : null}
     </span>

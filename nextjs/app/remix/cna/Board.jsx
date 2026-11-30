@@ -109,6 +109,7 @@ export function WorldMap({ game, colorOf, plays, aiAt }) {
   const arcs = (plays || []).filter((x) => x.target && pos[x.who] && pos[x.target]);
   const visits = (aiAt || []).filter((v) => pos[v.who]);
   const v = aiVisits(game.world.risk);
+  const [ax, ay] = [30, -2]; // the AI sits beside a country's pin, clear of its name below and its card above
 
   return (
     <figure className="cx-map">
@@ -130,7 +131,7 @@ export function WorldMap({ game, colorOf, plays, aiAt }) {
         })}
         {visits.slice(1).map((step, i) => {
           const [x1, y1] = pos[visits[i].who]; const [x2, y2] = pos[step.who];
-          return <path key={`ai${i}`} d={`M${x1 + 18},${y1 + 18} L${x2 + 18},${y2 + 18}`} className="cx-ai-path" markerEnd="url(#cx-ai-arrow)" />;
+          return <path key={`ai${i}`} d={`M${x1 + ax},${y1 + ay} L${x2 + ax},${y2 + ay}`} className="cx-ai-path" markerEnd="url(#cx-ai-arrow)" />;
         })}
         {game.players.map((p) => {
           const [x, y] = pos[p.id];
@@ -150,10 +151,10 @@ export function WorldMap({ game, colorOf, plays, aiAt }) {
         {visits.map((step, i) => {
           const [x, y] = pos[step.who];
           return (
-            <g key={`v${i}`} transform={`translate(${x + 18},${y + 18})`} className="cx-ai-pawn">
+            <g key={`v${i}`} transform={`translate(${x + ax},${y + ay})`} className="cx-ai-pawn">
               <circle r="12" className="cx-ai-ring" style={{ animationDelay: `${i * 200}ms` }} />
               <text y="5">🤖</text>
-              <text className="cx-ai-step" x="13" y="-8">{i + 1}</text>
+              <text className="cx-ai-step" x="15" y="5">{i + 1}</text>
             </g>
           );
         })}

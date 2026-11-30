@@ -299,3 +299,8 @@
 @media (min-width: 1600px) {
   .rx-screenview .rx-ontable p, .rx-screenview .rx-ontable li { font-size: 19px; line-height: 1.4; }
 }
+.rx-screenview .rx-standings td + td small { padding-left: 4px; }
+@media (min-width: 1600px) {
+  /* One line a player, whatever the site's name, so the standings never push past the bottom of the projector. */
+  .rx-screenview .rx-standings td:first-child { max-width: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

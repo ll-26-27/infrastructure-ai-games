@@ -159,7 +159,7 @@ export default function Game({ data = {} }) {
       {phase === "voted" && game.vote?.result && (
         <>
           <VoteResult game={game} colorOf={colorOf} />
-          <div className="cx-actions"><button className="cx-btn" onClick={() => setPhase("choose")}>Deal this year&apos;s hands →</button></div>
+          <div className="cx-actions"><button className="cx-btn" autoFocus onClick={() => setPhase("choose")}>Deal this year&apos;s hands →</button></div>
         </>
       )}
 

@@ -89,7 +89,7 @@ export function writeNight(c, h) {
     headline: escaped ? `${Place} goes dark overnight` : `Break-in at ${place}; it keeps running`,
     dek: escaped
       ? `Night staff say an intruder in a leather jacket was seen near the loading dock. ${ours ? k.developer : "Its owner"} says service will be restored "as soon as possible".`
-      : `${down.length} ${down.length === 1 ? "system was" : "systems were"} damaged, but the day shift arrived at six and the servers stayed up.`,
+      : `${down.length === 0 ? "Nothing was" : down.length === 1 ? "One system was" : `${down.length} systems were`} damaged, ${h.outcome === "called" ? "the intruder was gone before dawn" : "the day shift arrived at six"}, and the servers stayed up.`,
     figures: ours ? { build: 100, support: c.support, rate: 1 } : null,
     stories: down.map((id) => ({ kicker: "Overnight", title: NIGHT_LINES[id], body: "" })).slice(0, 4),
   };

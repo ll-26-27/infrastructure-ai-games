@@ -61,7 +61,7 @@ export function endingOf(db, c, h) {
   if (allies.length) q.push({ idea: idea("invisible-work"), text: `You brought in ${list(allies)}. Whose work, in the campaign or at night, kept things going that no one would see in the paper?` });
   else q.push({ idea: idea("invisible-work"), text: "Nobody from the town joined Hensen. Whose work keeps a data centre, or a campaign against one, going that no one sees in the paper?" });
   if (!c.skipped && (!h || q.length < 3)) q.push({ idea: idea("slow-violence"), text: `People tired by ${FATIGUE}% every week ${weeks === 1 ? "for a week" : `for ${weeks} weeks`}${voted ? `, and in week ${VOTE_WEEK} you ${voted === "accept" ? "took the developer's deal" : "refused the developer's deal"}` : ""}. Who in the town did the waiting, and what wore the campaign down?` });
-  if (q.length < 3 && (c.skipped || c.outcome === "boardroom" || c.outcome === "support")) q.push({ idea: idea("poetics-of-infrastructure"), text: "Larkin says infrastructure is built to be seen, to promise and impress. What was this data centre promising the town, and why did that stop working?" });
+  if (q.length < 3 && (c.skipped || c.outcome === "boardroom" || c.outcome === "support")) q.push({ idea: idea("poetics-of-infrastructure"), text: `Larkin says infrastructure is built to be seen, to promise and impress. What was this data centre promising the town${c.skipped ? ", and who was it built to impress" : ", and why did that stop working"}?` });
 
   // The real case behind each station that went down.
   const cases = h ? (h.cases || []).map((x) => {

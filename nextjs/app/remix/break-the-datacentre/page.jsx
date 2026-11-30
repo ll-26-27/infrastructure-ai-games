@@ -100,7 +100,7 @@ export default async function BreakTheDataCentre() {
                 <li>Every week the build goes up 12%, less for every rule that slows it, and support drops 2% as people tire. Something happens in the world, and the town&apos;s paper reports the week. The map in the corner shows where everything is.</li>
                 <li>Doing the same thing again gives less: walk round the town.</li>
                 <li>In week 4 the developer offers a community benefits agreement, and the table votes.</li>
-                <li><b>The boardroom</b> in the investor tower opens at {BOARD_WIN.open}% support, for one meeting: pick an argument for each of the three investors. All three convinced, and they pull out ({BOARD_WIN.two}% support is enough with two).</li>
+                <li><b>The boardroom</b> in the investor tower opens at {BOARD_WIN.open}% support, for one meeting, while the building is less than {BOARD_WIN.buildUnder}% built (once it is half up, the board won't walk away): pick an argument for each of the three investors. All three convinced, and they pull out ({BOARD_WIN.two}% support is enough with two).</li>
                 <li><b>You win</b> when public support reaches 100%, or in the boardroom. <b>You fail</b> when the build reaches 100%, or on opening day: week {LAST_WEEK}, pushed back a week for every three points of slowing and every week the site stood still, to week {LATEST_WEEK} at the latest. Permits and laws only buy time: only the town, or the money, can stop it. Win, and you can still go in anyway.</li>
               </ul>
             </div>

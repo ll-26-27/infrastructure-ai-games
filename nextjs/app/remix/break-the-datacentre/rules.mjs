@@ -106,7 +106,7 @@ export const ACTIONS = [
   { id: "letter", place: "ledger", record: "local-communities", label: "Write a letter to the editor", cost: 1, support: 4, fades: 1 },
   { id: "reporter", place: "ledger", record: "data-center-watch", label: "Bring the reporter in", cost: 1, support: 3, ally: "reporter", once: true },
   // Investor tower
-  { id: "boardroom", place: "tower", record: "building-a-data-centre", label: "Go up to the boardroom", cost: 3, boardroom: true, once: true, needs: { support: 50, fullWeek: true }, needsText: "The board sees you once, and only once the town is behind you (50% support). It takes the whole week." },
+  { id: "boardroom", place: "tower", record: "building-a-data-centre", label: "Go up to the boardroom", cost: 3, boardroom: true, once: true, needs: { support: 50, fullWeek: true, buildUnder: 50 }, needsText: "The board sees you once: only once the town is behind you (50% support), and only while the building is less than half built (once it is half up, they won't walk away). It takes the whole week." },
   // The site
   { id: "look", place: "site", record: "building-a-data-centre", label: "Look through the fence", cost: 0, look: true },
 ];
@@ -190,6 +190,7 @@ export function blocked(c, a) {
   if (n.flag && !c.flags[n.flag]) return a.needsText;
   if (n.ally && !c.allies.includes(n.ally)) return a.needsText;
   if (n.fullWeek && c.ap < AP_PER_WEEK) return a.needsText;
+  if (n.buildUnder && c.build >= n.buildUnder) return a.needsText;
   if (n.boardroomReady && c.week - c.boardroomWeek < 2) return a.needsText;
   return null;
 }
@@ -242,7 +243,7 @@ export function act(c, id, extra = {}) {
 
 // The boardroom: picks is one argument id per investor, in order. Spends the whole week.
 // Support needed for the investors to pull out: with all three convinced, or with two.
-export const BOARD_WIN = { open: 50, all: 50, two: 80 };
+export const BOARD_WIN = { open: 50, all: 50, two: 80, buildUnder: 50 }; // the board walks away only while the building is less than half built
 export function boardroom(c, picks) {
   const why = blocked(c, actionById("boardroom"));
   if (why) return { ok: false, why };

@@ -59,8 +59,8 @@ const PLACE_COLOURS = { homes: "#2a3a2c", civic: "#30323f", tower: "#2b2f3a", sh
 // What can be done behind each door, in two or three words: the class screen writes it beside the door so the room
 // can call out where to go.
 export const PLACE_DO = {
-  homes: "knock on doors", hall: "demand a hearing", tower: "the boardroom, from 50% support", court: "go to court",
-  permits: "challenge the permits", union: "talk to the unions", hardware: "tools for the night", ledger: "write to the paper",
+  homes: "knock on doors", hall: "demand a hearing", tower: "the boardroom: support 50%, build under 50%", court: "go to court",
+  permits: "challenge the permits", union: "talk to the unions", hardware: "buy tools", ledger: "the paper",
   site: "look through the fence",
 };
 function doorNotes(ctx, T, done) {
@@ -72,10 +72,9 @@ function doorNotes(ctx, T, done) {
     let x = T(d.x + 0.5), y = T(d.y + 0.5), dir = 1;
     if (d.y >= p.y + p.h) y = T(d.y + 1.5);
     else if (d.y < p.y) { y = T(d.y - 0.5); dir = -1; }
-    else if (d.x >= p.x + p.w) x = T(d.x + 1.2);
-    else x = T(d.x - 0.2);
+    else x = T(d.x + 1.2); // a door in a side wall: the words go to its right (beside the union hall; inside the site's fence)
     const w = ctx.measureText(text).width + 16;
-    if (d.x >= p.x + p.w) x += w / 2; else if (d.x < p.x) x -= w / 2;
+    if (d.x >= p.x + p.w || d.x < p.x) x += w / 2;
     x = Math.max(w / 2 + 4, Math.min(T(TOWN.w) - w / 2 - 4, x));
     // keep the labels apart
     for (let k = 0; k < 6; k++) {
@@ -391,8 +390,9 @@ export function drawHeist(ctx, view, h, { fit = false, t = 0, scratch = null, mo
   }
   if (h.p.working) sparks(ctx, T(h.p.x), T(h.p.y), t);
   if (h.a) {
-    label(ctx, "HENSEN · WASD", T(h.p.x), T(h.p.y) - 24, 9, "rgba(236,236,230,.75)", "center", 800);
-    label(ctx, `${SIDEKICKS[h.a.who].short.toUpperCase()} · ARROWS`, T(h.a.x), T(h.a.y) + 24, 9, "rgba(255,154,61,.95)", "center", 800);
+    // on the class screen Hensen already has his name; the ally's label goes below, clear of the ring
+    if (!fit) label(ctx, "HENSEN · WASD", T(h.p.x), T(h.p.y) - 24, 9, "rgba(236,236,230,.75)", "center", 800);
+    label(ctx, `${SIDEKICKS[h.a.who].short.toUpperCase()}${fit ? "" : " · ARROWS"}`, T(h.a.x), T(h.a.y) + (fit ? 34 : 24), fit ? 13 : 9, "rgba(255,154,61,.95)", "center", 800);
   }
   ctx.restore();
 }

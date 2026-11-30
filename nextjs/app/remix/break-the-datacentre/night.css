@@ -212,3 +212,23 @@ details.btd-rules[open] > summary { margin-bottom: 16px; }
 .btn-moves-paper { margin: 10px 0 0; font-size: 17px; }
 @media (max-width: 900px) { .btn-screen .btn-stage { max-width: 100%; width: 100%; height: auto; } }
 .btn-screen-ends { font-size: 16px; color: var(--muted); }
+/* the class screen, read from the back of a room: nothing that matters under about 20px at 1920 wide */
+.btn-screen-where { font-size: 20px; }
+.btn-screen-state { font-size: 28px; }
+.btn-screen-ends { font-size: 20px; }
+.btn-screen-job { font-size: 22px; }
+.btn-screen .btn-stage { height: calc(100vh - 250px); }
+.btn-screen-side .btd-small { font-size: 19px; }
+.btn-screen-side .btn-bar-head { font-size: 18px; }
+.btn-screen-side .btn-bar-head b { font-size: 40px; line-height: 1; }
+.btn-screen-side .btn-bar-track { height: 26px; }
+.btn-screen-side .btn-bar small, .btn-race-big .btn-bar small { font-size: 18px; }
+.btn-screen-side .btn-pillars li { font-size: 18px; padding: 8px 14px; }
+.btn-screen-side .btn-pillars li b { font-size: 19px; }
+.btn-screen-side .btn-watch { font-size: 24px; }
+.btn-moves h3 { font-size: 19px; }
+.btn-moves ol, .btn-moves-paper { font-size: 20px; }
+.btn-screen-ending p, .btn-screen-ending li { font-size: 20px; }
+.btn-screen-wait .btd-small { font-size: 22px; max-width: 900px; margin: 0 auto; }
+.btn-screen-wait h1 { font-size: 56px; }
+.btn-screen-side .btn-watch { list-style: none; padding-left: 0; }

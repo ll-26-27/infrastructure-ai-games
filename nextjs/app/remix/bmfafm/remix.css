@@ -163,3 +163,129 @@
 .rx-brief { margin: 0; padding: 10px 0 0 18px; border-top: 1px solid #1d1a16; display: grid; gap: 3px; font-size: 13px; line-height: 1.45; }
 .rx-fiction { margin: 10px 0 0; color: #6b5235; font-size: 11px; font-style: italic; text-align: right; }
 @media (max-width: 600px) { .rx-masthead { grid-template-columns: 1fr; text-align: center; } .rx-masthead span:last-child { text-align: center; } }
+
+/* Setting up, briefs, private moves, the site you stand on, and the score at the end. */
+.rx-setup { max-width: 640px; margin: 0 auto; }
+.rx-pick { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.rx-pick label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+.rx-brief-card h3 { display: flex; align-items: center; }
+.rx-goal { padding: 8px 10px; border: 1.5px dashed var(--k-wild); border-radius: 8px; background: #fbf3dc; }
+.rx-card a, .rx-site a, .rx-clauses a { color: #8a3a1c; }
+.rx-clauses { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; line-height: 1.4; }
+.rx .rx-private-open { justify-self: start; color: var(--ink-brown); background: #fbf3dc; border-style: dashed; box-shadow: none; }
+.rx-private { border-color: var(--k-wild); background: #f6e7b8; }
+.rx-site { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #fbf3dc; border: 1.5px solid #8e9ca3; font-size: 14px; line-height: 1.45; }
+.rx-site p { margin: 0; }
+.rx-sites { margin: 0; color: #6b5235; font-size: 12px; line-height: 1.4; }
+.rx-score { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rx-score th, .rx-score td { padding: 6px 4px; text-align: left; border-bottom: 1px dashed rgba(74,42,16,.45); vertical-align: top; }
+.rx-score td:first-child { display: flex; align-items: center; font-weight: 700; flex-wrap: wrap; }
+.rx-score em { font-weight: 400; font-size: 12px; color: #8a3a1c; margin-left: 4px; }
+.rx-ringkey { margin: 0; color: #e2cc96; font-size: 12px; text-align: center; }
+.rx-howto { margin-top: 24px; display: grid; gap: 10px; max-width: 820px; }
+.rx-howto h2 { margin: 0; font-size: 22px; }
+.rx-howto ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
+
+/* Review 1: the board stays in view, the turn panel is compact, and the doom track says what raised it. */
+@media (min-width: 901px) {
+  .rx-boardwrap { position: sticky; top: 12px; align-self: start; }
+  .rx-boardwrap .rx-board { max-height: calc(100vh - 230px); width: auto; max-width: 100%; margin: 0 auto; }
+}
+.rx-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: -18px -18px 0; padding: 14px 18px 10px; border-bottom: 2px solid var(--pc); border-radius: 10px 10px 0 0; background: #f6e9c6; }
+.rx-head .rx-primary { flex: none; }
+.rx-status { margin: 4px 0 0; color: var(--ink-brown); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.rx-oprow { display: flex; flex-wrap: wrap; gap: 6px; }
+.rx .rx-opline { color: var(--ink-brown); background: #fbf3dc; border: 1.5px solid var(--wood-dark); border-left: 5px solid var(--k); box-shadow: 0 2px 0 var(--wood-dark); padding: 5px 9px; font-size: 13.5px; }
+.rx .rx-opline.on { background: #f3d8c8; }
+.rx .rx-opline.off { opacity: .55; }
+.rx-opline .rx-cost { margin-left: 4px; }
+.rx-opdetail { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; background: #fbf3dc; border: 1px dashed var(--k-attack); }
+.rx-opdetail p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+.rx-opdetail button { justify-self: start; }
+.rx .rx-back { min-height: 48px; }
+.rx .rx-back b { font-size: 20px; }
+.rx-trail { padding-top: 6px; border-top: 1px dashed rgba(74,42,16,.45); }
+.rx-trail ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 12.5px; color: #6b5235; }
+.rx-trail li.rx-new { color: #8a1f10; font-weight: 700; }
+.rx-rulesbar { display: flex; justify-content: flex-end; margin-top: 24px; }
+.rx-rulesbar button { font: inherit; font-size: 14px; cursor: pointer; padding: 6px 14px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: var(--ink); }
+.rx-envelopes { display: grid; gap: 8px; }
+.rx-envelope { padding: 8px 10px; border-radius: 8px; background: #fbf3dc; border: 1.5px solid var(--wood-dark); border-left: 6px solid var(--pc); }
+.rx-envelope p { margin: 0; font-size: 14px; line-height: 1.45; }
+.rx-env-head { display: flex; align-items: center; gap: 4px; margin-bottom: 2px !important; }
+.rx-points { margin-left: auto; font-weight: 700; }
+.rx-met { color: #3f7a2a; font-style: normal; font-weight: 700; }
+.rx-unmet { color: #8a3a1c; font-style: normal; }
+.rx-builds { color: #6b5235; font-size: 13px !important; }
+
+/* The course and the class's own cards, where a move makes their point. */
+.rx-course, .rx-classcard { margin: 0; padding: 6px 9px; border-radius: 6px; font-size: 13px !important; line-height: 1.45; background: rgba(111,154,72,.12); border-left: 3px solid #6f9a48; }
+.rx-classcard { background: rgba(168,120,12,.1); border-left-color: var(--k-wild); }
+.rx-course span, .rx-classcard span { margin-right: 4px; font-family: var(--font-sans, sans-serif); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #4a6d2c; }
+.rx-classcard span { color: #8a6a10; }
+
+/* The class screen, for the projector. */
+.rx-rulesbar { align-items: center; gap: 14px; }
+.rx-rulesbar a { color: var(--accent); font-size: 14px; }
+.rx-screenpage { width: min(100%, 1600px); padding-top: 16px; }
+.rx-screenview .rx-top { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); }
+.rx-screenview .rx-side { align-content: start; }
+.rx-screen-status { margin: 0; font-size: clamp(24px, 3vw, 40px); color: var(--pc); }
+.rx-screen-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+.rx-screen-goals li { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.rx-waiting { color: #f3e3bd; text-align: center; padding: 60px 20px; }
+.rx-waiting h1 { margin: 0 0 12px; font-size: 40px; }
+.rx-confirm { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+.rx-howto details summary { cursor: pointer; list-style: none; }
+.rx-howto details summary::-webkit-details-marker { display: none; }
+.rx-howto .rx-more { font-size: 12px; font-weight: 600; color: var(--accent); text-decoration: underline; }
+.rx-howto details[open] .rx-more { display: none; }
+.rx-howto details[open] summary { display: inline; }
+.rx-debrief, .rx-story-list { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: #fbf3dc; border: 1.5px solid var(--wood-dark); }
+.rx-debrief p, .rx-story-list li, .rx-questions li { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.rx-questions, .rx-story-list ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.rx-next a { font-weight: 700; }
+.rx-brief-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rx-decouple { display: grid; gap: 6px; }
+.rx-decouple p { margin: 0; font-size: 14px; }
+.rx-yours { font-size: 15px; padding: 8px 12px; border-left: 4px solid var(--accent); background: rgba(255,255,255,.04); border-radius: 6px; }
+.rx-howto-fold { margin-top: 16px; }
+.rx-howto-fold > summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+.rx-now { margin: 0; font-size: 15px; line-height: 1.45; }
+
+/* Round 3: the class screen read from the back of a room. */
+.rx-waiting p { font-size: 20px; max-width: 60ch; margin: 0 auto; line-height: 1.5; }
+@media (min-width: 1600px) {
+  .rx-screenview .rx-now { font-size: 22px; }
+  .rx-screenview .rx-side > .rx-label, .rx-screenview .rx-debrief .rx-label { font-size: 15px; }
+  .rx-screenview .rx-debrief p, .rx-screenview .rx-debrief li, .rx-screenview .rx-treaty, .rx-screenview .rx-screen-goals li { font-size: 20px; }
+  .rx-screenview .rx-card h3 { font-size: 26px; }
+  .rx-screenview .rx-card p { font-size: 20px; }
+}
+
+/* The class screen's standings: one row a player, beside the board. On a narrower screen the cards below do the job. */
+.rx-standings { display: none; }
+@media (min-width: 1600px) {
+  .rx-screenview .rx-screens { display: none; }
+  .rx-standings { display: table; width: 100%; border-collapse: collapse; color: var(--ink-brown); font-size: 20px; font-variant-numeric: tabular-nums; }
+  .rx-standings th { font: 700 14px/1.2 var(--font-sans, system-ui), sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #8a3b1c; text-align: right; padding: 0 0 6px 10px; }
+  .rx-standings th:first-child, .rx-standings td:first-child { text-align: left; padding-left: 0; }
+  .rx-standings td { text-align: right; padding: 5px 0 5px 10px; border-top: 1px solid #d8c49a; vertical-align: top; }
+  .rx-standings td:first-child b { color: var(--pc); }
+  .rx-standings td small { display: block; font-size: 16px; font-style: italic; color: #5c4630; padding-left: 20px; }
+  .rx-standings .rx-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--pc); margin-right: 8px; }
+  .rx-standings tr.rx-on td { background: #f6e2a8; }
+}
+@media (min-width: 1600px) {
+  .rx-standings th:not(:first-child), .rx-standings td:not(:first-child) { width: 1%; white-space: nowrap; }
+  .rx-standings td small { padding-left: 0; }
+}
+/* On the projector the standings sit under a smaller board, so the side column keeps the incident and the tracks. */
+@media (min-width: 1600px) {
+  .rx-screenview .rx-boardwrap .rx-board { max-height: calc(100vh - 400px); }
+  .rx-screenview .rx-standings { margin-top: 14px; background: #f6e9c6; border-radius: 10px; padding: 8px 14px; border-collapse: separate; border-spacing: 0; box-shadow: 0 3px 0 var(--wood-dark); }
+  .rx-screenview .rx-standings td { padding-top: 4px; padding-bottom: 4px; }
+  .rx-screenview .rx-standings td:first-child { padding-left: 4px; }
+  .rx-screenview .rx-standings th:first-child { padding-left: 4px; }
+  .rx-screenview .rx-standings td small { display: inline; padding-left: 10px; }
+}

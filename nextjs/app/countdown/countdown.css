@@ -28,9 +28,11 @@
 /* After the clock runs out: the four games, in the same phosphor green. */
 .cd-open { margin: 0; color: #39ff6a; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: clamp(28px, 5vw, 56px); text-shadow: 0 0 18px rgba(57, 255, 106, .55); }
 .cd-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; width: min(1040px, 100%); margin-top: 8px; }
-.cd-game { display: grid; gap: 8px; padding: 18px; border: 1px solid rgba(57, 255, 106, .55); border-radius: 10px; background: rgba(0, 0, 0, .62); color: #eafff0; text-align: left; text-decoration: none; }
+.cd-game { display: grid; grid-template-rows: auto auto 1fr auto; align-content: start; gap: 8px; padding: 18px; border: 1px solid rgba(57, 255, 106, .55); border-radius: 10px; background: rgba(0, 0, 0, .62); color: #eafff0; text-align: left; text-decoration: none; }
 .cd-game strong { color: #39ff6a; font-size: 19px; line-height: 1.2; }
 .cd-game span { color: #d8dad2; font-size: 14px; line-height: 1.5; }
+.cd-game .cd-from { color: #8dffad; font-size: 11px; font-weight: 700; letter-spacing: .12em; line-height: 1.4; text-transform: uppercase; }
+.cd-game .cd-play { justify-self: start; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: #39ff6a; color: #04140a; font-size: 13px; font-weight: 800; }
 .cd-game:hover, .cd-game:focus-visible { background: rgba(57, 255, 106, .14); border-color: #39ff6a; }
 
 /* On the front page the countdown fills the first screen and the rest of the kit follows it. */

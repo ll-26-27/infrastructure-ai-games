@@ -218,4 +218,7 @@ body:has(.print-root) { background: #ffffff; color-scheme: light; }
 .tile-open:hover { border-color: var(--c, var(--accent)); background: var(--hover); }
 .tile-open:hover strong { color: var(--c, var(--accent)); }
 .tile-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.tile-actions { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.tile-actions .tile-plan { margin-top: 0; }
+.tile-play { padding: 5px 14px; border-radius: 999px; background: var(--c, var(--accent)); color: #111; font-size: 13px; font-weight: 800; }
 .tile-plan { position: relative; z-index: 1; justify-self: start; margin-top: 4px; color: var(--c, var(--accent)); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

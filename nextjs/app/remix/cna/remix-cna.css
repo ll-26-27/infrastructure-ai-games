@@ -135,6 +135,8 @@
 .cx-ending { padding: 30px 26px; border: 2px solid var(--ok); border-radius: 16px; background: var(--wash); }
 .cx-ending.is-all-lose { border-color: #ff5a4f; }
 .cx-ending h2 { margin: 6px 0 8px; font-size: 34px; letter-spacing: -.04em; }
+.cx-bags-open { margin-top: 16px; }
+.cx-bags-open ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .cx-ending p { margin: 0 0 10px; font-size: 17px; }
 .cx-winners { display: flex; flex-wrap: wrap; gap: 8px; }
 .cx-winners span { padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 20%, transparent); font-weight: 700; }
@@ -300,6 +302,10 @@
 @media (max-width: 1000px) { .cx-screen .cx-board { grid-template-columns: 1fr; } }
 .cx-screen .cx-players { max-height: none; }
 .cx-screen-wait { display: grid; place-content: center; min-height: 80vh; text-align: center; }
+/* On a projector the class screen is read from the back of the room: at 1920 wide it lays out as at 1280, one and a half times the size. */
+@media (min-width: 1500px) { .cx-screen { zoom: 1.25; } .cx-screen-wait { min-height: calc(80vh / 1.25); } }
+@media (min-width: 1800px) { .cx-screen { zoom: 1.5; } .cx-screen-wait { min-height: calc(80vh / 1.5); } }
+.cx-screen > .cx-game > p.cx-small:first-child { font-size: 15px; line-height: 1.45; }
 .cx-screen-wait h1 { margin: 8px 0; font-size: clamp(36px, 6vw, 72px); letter-spacing: -.04em; }
 .cx-choosing { padding: 28px; border: 1px dashed var(--accent); border-radius: 14px; background: var(--wash); text-align: center; }
 .cx-choosing h2 { margin: 6px 0 8px; font-size: clamp(28px, 4vw, 46px); letter-spacing: -.04em; }
@@ -323,3 +329,157 @@
 .cx-paper .cx-log .t-win { color: #2d7a3a; }
 .cx-pick.k-wild h3 { color: var(--k-wild); }
 .cx-screen .cx-reveal { font-size: 18px; }
+
+/* Make your own leader */
+.cx-president-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; }
+@media (max-width: 760px) { .cx-president-grid { grid-template-columns: 1fr; } }
+.cx-field-label { margin: 14px 0 8px !important; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cx-facemaker { display: grid; gap: 10px; }
+.cx-face-preview { display: flex; align-items: center; gap: 14px; }
+.cx-face-preview svg { border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+.cx-face-parts { display: grid; gap: 6px; }
+.cx-face-row { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; }
+.cx-face-row > span { font-size: 12px; color: var(--muted); }
+.cx-face-opts { display: flex; flex-wrap: wrap; gap: 4px; }
+.cx-face-opts button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; }
+.cx-face-opts button.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.cx-swatch { display: block; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); }
+.cx-face-svg { display: inline-block; vertical-align: middle; flex: none; }
+.cx-emoji { display: inline-block; line-height: 1; }
+.cx-avatar .cx-face-svg { border-radius: 50%; }
+.cx-cover-face { display: grid; place-items: center; margin: 8px 0; }
+.cx-cover-face svg { border-radius: 50%; background: var(--paper); border: 3px solid var(--accent); }
+.cx-about { margin: 8px 0 0 !important; }
+
+/* The reveal as a cut scene: night, then morning */
+.cx-night, .cx-morning { padding: 48px 28px; border-radius: 16px; text-align: center; animation: cx-pop .6s ease both; }
+.cx-night { min-height: 360px; display: grid; place-content: center; gap: 6px; background: radial-gradient(circle at 50% 20%, #24285a, #07081a 70%); color: #dfe3ff; cursor: pointer; }
+.cx-night h2 { margin: 6px 0; font-size: clamp(36px, 6vw, 64px); letter-spacing: -.04em; }
+.cx-night p { margin: 0 auto 10px; max-width: 520px; color: #aab0e0; }
+.cx-night .cx-btn.is-ghost { justify-self: center; color: #dfe3ff; border-color: #4a4f8a; }
+.cx-moon { font-size: 64px; animation: cx-moon 2.8s ease both; }
+@keyframes cx-moon { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cx-morning { background: linear-gradient(180deg, #ffe7a8, #fff6dc 60%); color: #2a2111; text-align: left; }
+.cx-morning .eyebrow, .cx-morning h2 { text-align: center; }
+.cx-morning h2 { margin: 6px auto 20px; max-width: 760px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -.03em; }
+.cx-sun { font-size: 56px; text-align: center; animation: cx-moon 1.2s ease both; }
+.cx-narration { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; padding: 0; list-style: none; }
+.cx-narration li { padding: 14px 18px; border-left: 5px solid #c9a23a; border-radius: 8px; background: rgba(255, 255, 255, .7); font-family: Georgia, serif; font-size: 19px; line-height: 1.45; opacity: 0; animation: cx-appear .7s ease both; }
+@keyframes cx-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cx-narration li:first-child { font-size: 23px; }
+.cx-narration li.t-attack, .cx-narration li.t-out, .cx-narration li.t-bad, .cx-narration li.t-fail { border-left-color: #d2453b; }
+.cx-narration li.t-good { border-left-color: #2f9e6b; }
+.cx-morning .cx-actions { justify-content: center; opacity: 0; animation: cx-appear .6s ease both; }
+
+/* The rest of the paper, folded away */
+.cx-more { margin-top: 16px; padding-top: 12px; border-top: 1px solid #1b1a17; }
+.cx-more > summary { cursor: pointer; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #8a2a20; }
+.cx-more[open] > summary { margin-bottom: 12px; }
+.cx-side-wide { padding-left: 0; border-left: 0; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin: 14px 0; }
+
+/* The heading sits clear of the how-to */
+.cx-shell .home-heading { margin-bottom: 22px; }
+.cx-intro { margin-bottom: 20px; }
+
+/* Setup, compact: everything up to Start on about one screen */
+.cx-setup { max-width: 1100px; gap: 14px; }
+.cx-setup-row { display: flex; flex-wrap: wrap; gap: 10px 32px; padding: 16px 18px !important; }
+.cx-setup-row .cx-field { margin-top: 0; }
+.cx-seg button small { color: var(--muted); }
+.cx-leaders { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.cx-leader { display: grid; align-content: start; gap: 8px; padding: 14px !important; }
+.cx-leader.is-editing { border-color: var(--accent) !important; }
+.cx-leader p { margin: 0 !important; }
+.cx-leader-head { display: flex; align-items: center; gap: 10px; }
+.cx-leader-head input { min-width: 0; flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; }
+.cx-leader-face { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.cx-leader-face svg { border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+.cx-leader-face small { font-size: 10.5px; text-decoration: underline; }
+.cx-leader select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; }
+.cx-leader .cx-about { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cx-leader .cx-about a, .cx-setup a { color: var(--accent); }
+.cx-seg-small button { padding: 5px 10px; font-size: 13px; }
+.cx-face-panel { padding: 16px 18px !important; }
+.cx-face-panel .cx-field-label { margin-top: 0 !important; }
+.cx-start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.cx-start-row .cx-btn.is-ghost { text-decoration: none; font-size: 14px; padding: 10px 16px; }
+.cx-rules-fold { margin-top: 18px; }
+.cx-rules-fold > summary { cursor: pointer; font-weight: 800; color: var(--accent); }
+.cx-rules-fold .cx-rules { margin-top: 12px; }
+
+/* During play: a small bar instead of the introduction */
+.cx-playbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 15px; }
+.cx-playbar > b { font-size: 18px; letter-spacing: -.02em; }
+.cx-playbar a { color: var(--accent); }
+.cx-linkbtn { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.cx-rules-fold.is-inline { margin-top: 0; }
+.cx-rules-fold.is-inline[open] { flex-basis: 100%; }
+
+/* The hand: seven small cards on one screen, the chosen one opens below with its Play button */
+.cx-hand-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 24px; }
+.cx-hand-head .cx-me { margin-top: 0; }
+.cx-handrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 14px; }
+.cx-card.cx-mini { gap: 5px; padding: 10px 11px; }
+.cx-card.cx-mini > small { color: var(--k); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.cx-card.cx-mini b { font-size: 14px; }
+.cx-line { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.cx-chosen { display: grid; gap: 12px; justify-items: start; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--k); border-left-width: 5px; border-radius: 12px; background: color-mix(in srgb, var(--k) 8%, var(--paper)); }
+.cx-chosen p { margin: 0; font-size: 15px; line-height: 1.5; }
+.cx-chosen .cx-faces .cx-face { width: 60px; height: 80px; font-size: 30px; }
+.cx-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; padding: 10px 14px; }
+.cx-leaders { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.cx-leader { min-width: 0; overflow: hidden; }
+.cx-leader select, .cx-leader-head input { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* The course in the game, the class's cards, and where each country starts */
+.cx-course { margin: 14px 0 0; padding: 12px 16px; border-left: 4px solid #7a5af8; border-radius: 8px; background: rgba(122, 90, 248, .08); font-size: 15px; line-height: 1.5; }
+.cx-course .cx-kicker { margin: 0 0 4px; color: #7a5af8; }
+.cx-course p:last-child { margin: 0; }
+.cx-course a { color: inherit; }
+.cx-morning .cx-course { max-width: 760px; margin: 16px auto 0; background: rgba(255, 255, 255, .7); opacity: 0; animation: cx-appear .7s ease both; }
+.cx-word { justify-self: start; padding: 1px 7px; border-radius: 999px; background: rgba(122, 90, 248, .16); color: #b9a6ff; font-size: 10.5px; font-weight: 700; }
+.cx-startbars { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 4px; }
+.cx-startbars i { padding: 0 5px; border-radius: 5px; background: rgba(255, 255, 255, .06); font-style: normal; font-size: 11px; }
+.cx-startbars i.is-why { background: rgba(122, 90, 248, .22); color: var(--ink); }
+.cx-leader .cx-about { display: block; -webkit-line-clamp: unset; }
+.cx-wide { grid-column: 1 / -1; }
+.cx-starts { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cx-starts th, .cx-starts td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--muted); }
+.cx-starts td:first-child { color: var(--ink); white-space: nowrap; }
+.cx-why { display: inline; }
+
+.cx-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.cx-confirm { color: var(--ink); }
+
+.cx-note { max-width: 860px; color: var(--muted); }
+/* Start near the top of the setup as well as at the bottom, so a table that keeps the defaults needn't scroll. */
+.cx-setup-row .cx-length { flex: 1 1 380px; min-width: 0; }
+.cx-quickstart { flex: 0 1 250px; align-content: start; }
+.cx-quickstart .cx-start { justify-self: start; }
+.cx-setup-row { align-items: flex-start; }
+.cx-setup-row .cx-field { align-content: start; }
+/* The debrief at the end: what happened, questions for the table, where to go next. */
+.cx-debrief, .cx-next { margin-top: 18px; }
+.cx-debrief p { margin: 6px 0; }
+.cx-debrief ol, .cx-next ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.cx-idea-link { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cx-idea { background: rgba(70, 200, 210, .16); color: #8fe3ea; }
+/* The first screen: one sentence, a line for the group, how to play folded away. */
+.cx-lede { font-size: 19px; line-height: 1.45; max-width: 60ch; margin: 6px 0 10px; }
+.cx-yours { font-size: 14px; max-width: 75ch; margin: 0 0 10px; color: var(--muted); }
+.cx-yours b { color: var(--ink); }
+details.cx-intro > summary { cursor: pointer; font-weight: 700; margin-bottom: 6px; }
+.cx-narrator { display: flex; align-items: center; gap: 6px; margin: -4px 0 10px; font-size: 14px; color: var(--muted); }
+.cx-narrator b { color: var(--ink); }
+.cx-replay { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+details.cx-rivals > summary { cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+details.cx-rivals > summary small { letter-spacing: 0; text-transform: none; font-weight: 400; }
+/* On the cream morning card the narrator line takes the card's dark ink, not the page's light one. */
+.cx-morning .cx-narrator { color: rgba(42, 33, 17, .78); }
+.cx-morning .cx-narrator b { color: inherit; }
+.cx-morning .cx-narrator { justify-content: center; text-align: center; }
+.cx-card .cx-word { border-radius: 6px; }
+.cx-playbar .cx-playbar-next { margin-left: auto; padding: 6px 16px; font-size: 14px; }
+/* The class screen's morning keeps every line of the narrator's story in view: no sun, a tighter heading. */
+.cx-screen .cx-sun { display: none; }
+.cx-screen .cx-morning h2 { margin: 2px auto 10px; }

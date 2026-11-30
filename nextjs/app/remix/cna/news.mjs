@@ -1,9 +1,13 @@
 // The yearly front page: what happened, told as news, with a made-up cast. Everyone in it is fictional.
 
+import { REAL_WHAT, longDate, placeOf, realEffect } from "./engine.mjs";
+
 const FIRST = ["Chip", "Ada", "Max", "Nova", "Rex", "Lumen", "Vera", "Byron", "Pixel", "Juno", "Otto", "Echo", "Tess", "Moss", "Ivy", "Cosmo"];
 const LAST = ["Gigaflop", "Overfit", "Backprop", "Gradient", "Kilowatt", "Latency", "Bitwise", "Cache", "Tokenski", "Hashwell", "Byteman", "Parameter", "Petaflop", "Dropout", "Softmax", "Loopwell"];
-const LAB_A = ["Deep", "Open", "Bright", "Quantum", "Silver", "Infinite", "Hyper", "Neon", "Cloud", "True"];
-const LAB_B = ["Mind", "Spark", "Tensor", "Oracle", "Cortex", "Horizon", "Lattice", "Beacon", "Forge", "Loop"];
+// Made-up lab names. None is or contains a real lab, company or product name (checked against every lab, model, compute,
+// data-centre and energy record in world.json): no Deep, Open, Cloud, Oracle or Loop.
+const LAB_A = ["Bright", "Quantum", "Silver", "Infinite", "Hyper", "Maple", "Amber", "True", "Polar", "Velvet"];
+const LAB_B = ["Mind", "Spark", "Tensor", "Lantern", "Cortex", "Horizon", "Lattice", "Beacon", "Forge", "Spiral"];
 const SPIES = ["Agent Velvet Teapot", "Agent Silent Mango", "Agent Grey Heron", "Agent Paper Lantern", "Agent Copper Sparrow", "Agent Quiet Walrus", "Agent Biscuit", "Agent Midnight Pretzel", "Agent Lemon Drizzle", "Agent Houseplant", "Agent Blue Thimble", "Agent Night Owl Nine"];
 const CREWS = ["the Midnight Kettle Collective", "Cozy Raccoon", "the Byte Hornets", "Error 418", "the Sleepless Pigeons", "Fancy Ferret", "the Semicolon Syndicate", "Packet Goblin"];
 const ROBOTS = ["the Mosquito-7 drone swarm", "the Autonomous Tin Soldier battalion", "the Hornet-X loitering drones", "the Spider-class ground robots"];
@@ -12,18 +16,20 @@ const hash = (text) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>>
 const from = (list, seed) => list[seed % list.length];
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 const THE = new Set(["United States", "European Union", "United Kingdom", "UAE"]);
-const named = (p) => (THE.has(p.country) && p.name === p.country ? `the ${p.name}` : p.name);
+const named = (p) => (THE.has(p.country) ? `the ${p.country}` : p.country);
 const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+// Every sentence starts with a capital, including one that starts with a country's name ("the United States").
+const sentences = (text) => cap(text).replace(/([.!?]["”’)]?\s+)([a-z])/g, (m, end, ch) => end + ch.toUpperCase());
 const poss = (name) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
 // Each country keeps the same cast all game: a leader, a top tech CEO, a lab and a general.
 export function castOf(p) {
   const h = hash(p.id);
   const leaderName = `${from(FIRST, h)} ${from(LAST, h >> 3)}`;
-  const leader = p.human && p.name && p.name !== p.country ? p.name : `President ${leaderName}`;
+  const leader = p.leader || `President ${leaderName}`;
   return {
     leader: p.system === "authoritarian" && leader.startsWith("President") ? leader.replace("President", "Supreme Leader") : leader,
-    ceo: `${from(FIRST, h >> 5)} ${from(LAST, h >> 7)}`,
+    ceo: `${from(FIRST, (h >> 5) % FIRST.length === h % FIRST.length ? (h >> 5) + 1 : h >> 5)} ${from(LAST, h >> 7)}`, // never the leader's first name
     lab: `${from(LAB_A, h >> 2)}${from(LAB_B, h >> 6)}`,
     general: `General ${from(LAST, h >> 9)}`,
   };
@@ -43,6 +49,7 @@ const BRIEF = {
   mass: (n) => `In ${n}, AI cameras now watch every street. Officials call it "safety". Allies call it something else.`,
   secret: (n, c) => `A large building with no sign on it goes up outside ${poss(n)} capital. ${c.ceo} says it is "a car park".`,
   pause: (n, c) => `${c.leader} calls on every country to pause the race. A vote is set for next year.`,
+  slack: (n, c) => `${n} signs up second suppliers and fills a warehouse with spare chips. "Inefficient," says ${c.ceo}. "Exactly," says the minister.`,
 };
 
 // The AI's visits (from The Race's incident deck), told as news.
@@ -62,7 +69,7 @@ export function writeNews(g, entry) {
   const P = (id) => g.players.find((p) => p.id === id);
   const stories = [];
   const brief = [];
-  const add = (weight, kicker, title, body, tone = "") => stories.push({ weight, kicker, title: cap(title), body: body.charAt(0).toUpperCase() + body.slice(1), tone });
+  const add = (weight, kicker, title, body, tone = "") => { const s = { weight, kicker, title: cap(title), body: sentences(body), tone }; stories.push(s); return s; };
 
   for (const e of entry.events) {
     if (typeof e.who !== "string") continue; // the world's own news (the pause) comes below
@@ -73,7 +80,19 @@ export function writeNews(g, entry) {
     const tc = t ? castOf(t) : null;
     const tn = t ? named(t) : null;
     const spy = any(SPIES);
-    if (e.type === "card") brief.push(BRIEF[e.card]?.(n, c) || `${n} plays ${e.card}.`);
+    if (e.type === "card" && e.blocked) brief.push(`${cap(n)} tried to build, but the protesters got there first. ${c.ceo} watches the cranes leave.`);
+    else if (e.type === "card") brief.push(BRIEF[e.card === "secret" ? "invest" : e.card]?.(n, c) || `${n} plays ${e.card}.`); // a secret build reads as an investment
+    if (e.type === "protest") {
+      if (e.ok) add(7, "Public support", `Protesters stop ${poss(tn)} data centre`, `Neighbours of ${poss(tc.lab)} new site, backed by money traced to ${n}, win the vote on the permit. The cranes leave, and ${tn} has paid for a building it won't get.`, "attack");
+      else brief.push(`${cap(n)} funds protests against data centres in ${tn}. Nothing was being built, but ${tc.leader} loses friends over it anyway.`);
+    }
+    if (e.type === "cascade") {
+      const to = e.to.map((id) => named(P(id)));
+      const story = add(5, "Knock-on", `${poss(cap(n))} trouble spreads along ${e.what}`, `What broke in ${n} didn't stay there. Through ${e.what}, it reaches ${to.join(", ")}. "Tightly coupled," say the engineers, as if that helps.`, "bad");
+      const via = g.through?.[e.who];
+      if (via) { story.body += ` The coupling, from the database: ${via.description}`; story.cite = { title: via.title, when: "the record", href: via.href }; }
+    }
+    if (e.type === "opens") brief.push(`A building ${c.ceo} called "a car park" turns out to be a data centre: ${n} had been building in secret. ${e.ai ? `It adds ${e.ai} AI` : "Inspectors got there first"}, and the bill arrives: ${e.econ} off the economy.`);
     if (e.type === "stunned") brief.push(`${n} spends the year picking up the pieces. ${c.leader} cancels all public appearances.`);
     if (e.type === "wild") {
       const lines = {
@@ -90,7 +109,22 @@ export function writeNews(g, entry) {
         lawsuit: `${c.lab} is sued by every author, artist and newspaper in ${n} at once.`,
         export: `Export controls cut ${n} off from the newest chips. ${c.ceo} calls it "a learning opportunity".`,
       };
-      add(e.good ? 2 : 3, e.good ? "Wildcard · good news" : "Wildcard · bad news", e.good ? `Lucky break for ${n}` : `Bad luck for ${n}`, lines[e.wild] || "", e.good ? "good" : "bad");
+      const real = e.real ? (g.real || []).find((x) => x.id === e.real) : null;
+      if (real) {
+        const what = REAL_WHAT[realEffect(real).what];
+        const after = {
+          hack: `${c.leader} orders every password changed, again.`,
+          outage: `${c.leader} has to explain why the backup didn't work.`,
+          grid: `${poss(c.lab)} data centres sit dark until the power comes back.`,
+          cable: `${n} is offline until the repair ship arrives.`,
+          leak: `${poss(c.lab)} model weights are now everyone's.`,
+          safety: `${poss(c.lab)} agent did something nobody asked it to.`,
+          glitch: `Officials blame the AI. The AI does not comment.`,
+        }[realEffect(real).what];
+        const story = add(4, "Wildcard · a real breakdown", what.line(n), `${after} This happened for real:`, "bad");
+        story.cite = { title: real.title, when: [longDate(real.date), placeOf(real.where)].filter(Boolean).join(", "), href: `/timeline?show=accidents#${real.id}` };
+      }
+      else add(e.good ? 2 : 3, e.good ? "Wildcard · good news" : "Wildcard · bad news", e.good ? `Lucky break for ${n}` : `Bad luck for ${n}`, lines[e.wild] || "", e.good ? "good" : "bad");
     }
     if (e.type === "hack") {
       const crew = any(CREWS);
@@ -144,7 +178,7 @@ export function writeNews(g, entry) {
       if (e.passed) add(12, "Pause", "The world agrees to pause", "Every country still in the race votes yes. The labs go quiet, the inspectors go out, and everyone waits to see who blinks first.", "good");
       else add(8, "Pause", "The pause vote fails", `${e.no.map((id) => named(P(id))).join(" and ")} ${e.no.length === 1 ? "votes" : "vote"} no. The race goes on.`, "bad");
     }
-    if (e.type === "holds") add(6, "Pause", `The pause holds: year ${e.years}`, `No new models anywhere. ${e.years === 2 ? "One more year and everyone shares the win." : "Diplomats are cautiously optimistic."}`, "good");
+    if (e.type === "holds" && !entry.ended) add(6, "Pause", `The pause holds: year ${e.years}`, `No new models anywhere. ${e.years === (g.pauseYears || 3) - 1 ? "One more year and everyone shares the win." : "Diplomats are cautiously optimistic."}`, "good");
     if (e.type === "called") brief.push(`A pause has been called. Next year opens with a vote, and it needs every yes.`);
   }
 
@@ -160,5 +194,5 @@ export function writeNews(g, entry) {
   stories.sort((a, b) => b.weight - a.weight);
   const quiet = { kicker: "A quiet year", title: "Everyone builds, nobody shoots", body: "Countries spent the year on labs, laws and data centres. Analysts expect it not to last.", tone: "" };
   const [lead = quiet, ...rest] = stories;
-  return { paper: "The Daily Compute", edition: entry.year - 2026, lead, stories: rest.slice(0, 5), brief: brief.map(cap) };
+  return { paper: "The Daily Compute", edition: entry.year - 2026, lead, stories: rest.slice(0, 5), brief: brief.map(sentences) };
 }

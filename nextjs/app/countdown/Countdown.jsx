@@ -19,12 +19,15 @@ export default function Countdown({ target, games = [], note }) {
     return (
       <>
         <h1>{games.length ? "Your games are ready." : "It's ready."}</h1>
+        {games.length > 0 && <p className="cd-when">Each is played by a whole table on one laptop.</p>}
         {games.length > 0 && (
           <nav className="cd-games" aria-label="The games">
-            {games.map(({ href, title, copy }) => (
+            {games.map(({ href, title, from, copy }) => (
               <Link key={href} className="cd-game" href={href}>
+                {from && <span className="cd-from">{from}</span>}
                 <strong>{title}</strong>
                 <span>{copy}</span>
+                <span className="cd-play" aria-hidden="true">Play</span>
               </Link>
             ))}
           </nav>

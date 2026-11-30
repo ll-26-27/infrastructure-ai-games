@@ -1,84 +1,66 @@
-# The CNA game, remixed: the plan
+# The CNA game, combined: what it is now
 
-This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`) at its centre and folds in ideas from the other groups' games. You still play the president of a country in the AI race, on the same world map, with the same five bars (AI progress, AI safety, cybersecurity, allyship, economy), the same two world meters (AI risk and tension), the same decade (2027 to 2036), and the same secret cards revealed all at once. What changes is what happens around the cards.
+This combined game keeps **the CNA game** (branch `cna-game`, route `/cna-game`) at its centre. You still lead a country in the AI race, on the same world map, with the same five bars (AI progress, AI safety, cybersecurity, allyship, economy), the same two world meters (AI risk and tension), and the same secret cards revealed all at once. Around it are ideas from the other games made the same day, the things you asked for, and records from the class database. Play it at `/remix/cna`, with the class screen at `/remix/cna/screen` on the projector.
 
-## From the BMFAFM game (*The Race*, `/race` and `/race/rules`)
+## How a game goes
 
-### 1. The bag of safe and doom tokens
+1. **Set up.** Choose how many people are playing (one to five, on one laptop) and how long the game runs: 4, 6, 8 or 10 years from 2027 (4 for three to five people, 6 for one or two, unless you choose). Each player makes a leader (a simple face), picks a country and a political system. The game runs the other countries; there can be up to ten in all. The full rules open any time from "Rules".
+2. **Play from your hand, in secret.** Each year every leader is dealt seven cards (two attacks, two to develop AI, two to reinforce, and a wildcard), and one of them always helps that leader's weakest bar. Pick a card, read it, and play it. The laptop passes from leader to leader behind a cover screen; everyone else watches the class screen, which shows who has chosen but never what.
+3. **Night falls.** When the last leader has chosen, the cards are turned over in the dark, and the AI moves. Nothing on the board changes until everyone wakes up.
+4. **Morning.** Everyone wakes up and a narrator tells what happened: the biggest story first, then the next few.
+5. **The paper.** The Daily Compute: one headline and everyone's card. The rest of the paper (the AI's stops, the other stories, the numbers) opens for whoever wants it.
+6. **Again**, until someone switches on superintelligence, everyone loses together, a pause holds, or time runs out.
 
-- **What we take:** every player has a bag of white (safe) and black (doom) tokens that everyone can see, and the race ends with a draw from your own bag. White, you win everything; black, everyone loses.
-- **Where it goes:** every country starts with a bag of 2 white and 6 black. Develop cards that race ahead put doom tokens in your own bag (building data centres +1, accelerating towards AGI +3, a space data centre +1, AI military integration +1). Reinforce cards put safe tokens in (regulation +1, a government agency +1, interpretability +2, the killswitch +2). The bag shows beside each country's bars, with its chance of a safe draw.
-- **What it changes:** in the CNA game, reaching AGI with low safety triggers a roll you can't see. Now the danger is a pile of tokens on the table that you built yourself, card by card, and everyone can count it. The argument gets sharper: the race doesn't end when you get there, it ends when you find out what you built (Bostrom's idea card).
+## What you asked for
 
-### 2. Switching it on is a choice
+- **Hidden choices that are really hidden.** In the room you closed your eyes. Now a cover screen sits between leaders, and the class screen shows only who has chosen. True separate devices would need a server the game doesn't have; this is the one-laptop version.
+- **A simpler reveal.** The year's report had too many boxes. Now there is one headline and the cards; everything else is folded away.
+- **A cut scene like Mafia**, the party game Dmitry Davidoff made at Moscow State University in 1986 ([Wikipedia](https://en.wikipedia.org/wiki/Mafia_(party_game))). Night falls while everyone chooses; in the morning everyone wakes up and a narrator tells the story of the night. It stands in for the generated video you imagined.
+- **More countries.** Brazil, Kenya and Nigeria join the race, so there is a country in Latin America and two in Africa. Kenya is linked to the database's record of the data labellers there; Brazil and Nigeria to real breakdowns that happened in them in November 2026.
+- **Make your own leader.** A face put together from skin, hair, hair colour, eyes, mouth and one extra. It changes nothing in the game; it is just you, on the cover screen, the map and the ranking.
 
-- **What we take:** in *The Race*, entering the centre is a decision you pay for, not something that just happens.
-- **Where it goes:** when your AI reaches 100, a new card appears in your hand, **Switch on superintelligence**. Play it and you draw from your bag. Or don't: wait a year, fill your bag with safe tokens, and hope nobody beats you to it.
-- **What it changes:** it adds Press Your Luck. Being first and being safe pull against each other at the moment that matters most.
+## From The Race (the BMFAFM game, `/race`)
 
-### 3. The three rings, laid along the AI bar
+- **The bag of safe and doom tokens.** Every country has a bag everyone can see, starting with 4 white and 4 black, so the draw at the centre starts as an even bet and every card changes it. Racing cards put doom in; safety cards put safe tokens in.
+- **The draw at the centre.** At 100 AI you may switch on superintelligence and draw from your own bag: white, you win everything; black, everyone loses. It replaces the CNA game's hidden roll at AGI.
+- **The three rings** (chatbots, agents from 40, automated research from 70) along the AI bar. Crossing into a ring adds doom tokens.
+- **The doom track.** Every doom token added to any bag raises the world's AI risk; at 100 the AI takes over.
+- **The AI as a piece on the board.** It rolls each year and stops in one country (more as the world gets riskier), which draws an incident.
+- **The pause treaty.** A card calls for a pause, everyone votes, it needs every yes, and three years of pause (two in a four-year game) is a shared win.
 
-- **What we take:** *The Race*'s board has three rings (chatbots, agents, automated research) and stepping inward adds doom tokens.
-- **Where it goes:** the AI bar is split into the same stages: chatbots below 40, agents from 40, automated research from 70, superintelligence at 100. Crossing into agents adds 1 doom token to your bag; crossing into automated research adds 2.
-- **What it changes:** progress itself is risky, not just the cards that cause it. Every country that gets far carries some doom, however careful it has been.
+## From Break the data centre
 
-### 4. The doom track becomes the world's AI risk
+- **Public support against a build.** That game is a campaign where public support races the building of a data centre. Here it is a new attack card, **Back the protest at their data-centre site**. If the country you target builds this year or next (data centres, a space data centre, or a rush to AGI), the protest wins: they pay for the build and get no AI. If they aren't building yet, the campaign costs them 3 allies now and waits for their next build. Protests resolve first, before anything is built. The card comes from the database's records of communities near data centres and Data Center Watch.
 
-- **What we take:** in *The Race*, every black token added to any bag moves the doom track up, and at 12 the AI takes over and everyone loses.
-- **Where it goes:** the CNA game already has a world AI risk meter. Now every doom token added to any bag raises it by 2. At 100 the AI takes over and everyone loses.
-- **What it changes:** one country's shortcut raises the risk for everyone (Perrow's tightly coupled systems).
+## From Normal Accidents (`/normal-accidents`)
 
-### 5. The AI as a piece on the board
+- **Failures run along couplings.** Countries are tightly coupled: Taiwan supplies chips, South Korea memory, the United States the cloud, China rare earths, the European Union the undersea cables to Kenya and Nigeria, Kenya data labelling, the UAE Gulf data centres. When a country takes a heavy hit (10 or more off one bar, from an attack, an incident or a real breakdown), every country it supplies loses 4 of the same bar, and the narrator says so. Each coupling is a record in the database. This is Perrow's argument on his idea card: in a tightly coupled system, one failure becomes many. **Build in slack** turns it into a move: a reinforce card that cuts every coupling into your country for the rest of the game, for 10 economy (Perrow's loose coupling: slack is the efficiency you give up).
 
-- **What we take:** *The Race*'s AI pawn rolls a die every round, moves round the board, and sets off incidents where it stops. It moves further in as the doom track rises.
-- **Where it goes:** at the end of every year the AI (🤖 on the map) rolls and stops in one of the countries still in the race, and that country draws an incident card. At world risk 40 it visits two countries a year; at 70, three.
-- **What it changes:** the AI becomes a character that acts on its own (Non-Player Characters, Roll / Spin and Move), not just a number that rises.
+## New mechanic: a hand each year
 
-### 6. The incident deck
+- **Hand Management**, from the mechanics list. Each leader gets a fresh hand of seven every year, so every year offers different choices; one card always helps your weakest bar. The countries the game runs choose from every card.
 
-- **What we take:** *The Race*'s Incident deck, with each card tied to a record in the database: the AI offers a deal (take 10 AI and 2 doom tokens next year, or refuse), a model escapes the sandbox, a safety breakthrough, a data centre fire, a public scandal (a lawsuit), leaked weights (China takes some of your AI; the database's model weights leak), talent poached, and grid strain (the electricity grid).
-- **Where it goes:** the AI draws them for the countries it visits; the deal waits in your hand next year as a choice.
+## From the class database
 
-### 7. The pause treaty
+- **The real breakdowns are the bad half of the wildcard deck.** Choose a wildcard and you pick one of three face-down cards: good news (a chips subsidy, a peace summit, a breakthrough, a defector, a new fab, a shortage that hits your rivals) or one of the 43 real breakdowns from October 20 to November 22, 2026, read from the database when the page loads. The paper says what happens to your country first, then cites the real event, with its date and a link to the timeline. What it does depends on what the breakdown became in the database: a hack hits cybersecurity, a grid failure the economy, a cut cable your networks and allies, a leak of model weights your AI and the world's risk, a safety incident your safety and your bag.
+- **Countries, couplings, cards and incidents** each name the records they come from, listed under "Built from" on the game's page.
+- **The course** comes into play: once a game each, when a mechanic acts out an idea (Star's infrastructure that becomes visible when it breaks, Winner's artifacts that have politics, the human in the loop), the morning and the paper say so, with the reading.
+- **Political systems** are Langdon Winner's idea, from his idea card: the same card does different things in a democracy and an authoritarian state.
 
-- **What we take:** *The Race*'s treaty: it starts only if everyone votes yes; while it holds nobody steps inward and safety is cheaper; anyone can break it by stepping inward anyway; three rounds of treaty is a shared win.
-- **Where it goes:** a new reinforce card, **Call for a pause**. The next year opens with an open vote (👍 or 👎), and the pause starts only if every country still in the race votes yes. While it holds, nobody's AI grows, safe-token cards give one extra token, and the cards that grow AI **break the pause** openly, for 10 allies. If the pause holds three years, everyone still standing shares the win.
-- **What it changes:** the CNA game's only cooperation was the shared loss. Now there is a shared win too, and the game argues that it is fragile: one country that won't vote yes, or one that breaks it, is enough to end it (Voting, Cooperative Play).
+## The game's length
 
-## New in this combined game
+4, 6, 8 or 10 years: 4 for three to five people and 6 for one or two, unless you choose. A four-year game takes about 13 to 16 minutes with three people and 19 to 24 with five, longer if the table talks; the setup shows the range for the table chosen, and "Last year" at the top ends the game after the year in play if the class runs out of time. In a shorter game AI grows faster each year, so the draw from the bag is in reach whatever the length.
 
-### Hidden compute and inspections
+## How it ends, in numbers
 
-- **What it is:** a new develop card, **Build in secret**, puts 8 AI in a sealed envelope (on the board it shows only as ✉), and it joins your AI at the end of the year, or when a pause ends. A new attack card, **Inspect their data centres**, opens a rival's envelope. Anyone caught building in secret during a pause loses what they hid and 15 allies; an empty envelope costs the inspector 3 economy.
-- **Where it comes from:** it joins the CNA game's covert cards (spies, the honey trap) to *The Race*'s treaty. *The Race* itself now has no hidden compute: breaking its treaty is done in the open.
-- **What it changes:** the pause can be broken without anyone seeing, so trust and checking become part of the game (Bluffing). Whether to keep this, or to match *The Race* and make every break open, is a choice to test in play.
+- **Win on time:** when the last year ends, every country within 3 AI of the leader that has at least 25 allies shares the win. If only one country qualifies, it wins alone.
+- **World war:** world tension at 100 is war, and everyone loses. Tension eases by 12 at the end of every year, so it takes a run of strikes, killer robots or assassinations in a year or two to get there.
+- **The two political systems** start and grow differently (democracies gain allies every year, authoritarian states gain cybersecurity), and each card shows you its numbers for your own system. Neither system is the better bet: they win about as often as each other.
+- **Countries the game runs** switch on superintelligence only when their bag gives them at least a 35% chance of white.
+- **Protests wait:** a protest at a country that isn't building yet stops its next build if it comes the following year.
+- **A secret build** looks exactly like Internal investment to everyone else, numbers and all, so an inspection is a real guess: look at who invested. The hidden 8 AI and its cost (18 economy) arrive together when the envelope opens, after the next year's reveal, or when a pause ends. Inspect their data centres is dealt only while a pause is on or about to be voted on, which is when there is something to find.
 
-### Prompt injection
+## Not in yet
 
-A new incident from the database's risks: your agents are hijacked, and you lose 10 cybersecurity.
-
-### What we leave out, for now
-
-*The Race*'s money (capital and buying data centres on the board), its five asymmetric players (two states and three labs, with their own powers), and its trading. The CNA game's countries already differ in their starting bars and political systems. The labs inside each country are a good next step if the game needs more.
-
-## From the break-the-datacentre game (not in yet)
-
-That game isn't in yet. What we would look for in it, and where it would go:
-
-- **Data centres as places on the map.** If it names real data centres (the database has many, from Stargate Abilene to Data Center Alley), each country could own one or two as pins on the map: targets for the CNA game's attack and hack cards, and places the AI stops.
-- **Ways a data centre breaks.** Power, water, cooling, chips, workers: the database's risks (a drought, an outage, the grid, a strike) could become a new kind of attack, sabotage, or a new incident.
-- **What breaking one costs.** If it argues something about who gets hurt when infrastructure fails, that belongs in the reveal: the log of what happened each year.
-
-We will fold these in once we can play it, and credit it here by name.
-
-## What stays as it is in the CNA game
-
-The map and its colours, the five bars and what knocks you out, the four kinds of cards and their colours, the order cards resolve in (reinforce, develop, wildcards, attacks), the pass-the-laptop turns for up to four people, every attack card and wildcard, and every ending in the CNA game except the hidden roll at AGI, which the bag replaces.
-
-The CNA game's newest version added five things, and all five are in this game too:
-
-- **Lethal autonomous weapons**, the strongest attack. Here it also puts two doom tokens in the attacker's bag, so the most dangerous weapon makes your own draw at the centre worse.
-- **Face-down wildcards**: twelve real events from the database, six that help and six that hurt, picked blind.
-- **The power ranking**: one number for how well each country is doing. It doesn't count the bag, so the country at the top of the ranking can be the one most likely to draw black. That gap is part of what the combined game argues.
-- **The Daily Compute**, the yearly front page with its made-up cast. Here it also reports the AI's stops, the pause votes, inspections, and the draw at the centre.
-- **The class screen** for the projector, at `/remix/cna/screen`. Here it also shows the bags, the AI on the map and the pause votes.
+- Each player on their own phone, with the class screen as the only shared view. It needs a server to pass choices between devices.
+- The second half of Break the data centre, sabotage from inside a data centre that was built anyway.

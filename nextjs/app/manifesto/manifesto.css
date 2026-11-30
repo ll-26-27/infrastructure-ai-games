@@ -13,6 +13,11 @@
 .mf-body ol > li > p { margin: 0 0 8px; max-width: 760px; font-size: 18px; line-height: 1.5; }
 .mf-body ol > li strong:first-child { display: block; margin-bottom: 8px; font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); }
 .mf-body h2 { margin-top: 48px; font-size: clamp(26px, 3.4vw, 40px); font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; }
-.mf-body h2:last-of-type ~ ul, .mf-body h2:last-of-type ~ ol { font-size: 15px; }
 .mf-also { margin-top: 40px; color: var(--muted); font-size: 15px; }
 .mf-also a { color: #ff5560; }
+/* BLAST and BLESS, after Wyndham Lewis (1914): enormous words, then lists in heavy capitals. */
+.mf-body h2 { margin: 56px 0 10px; font-size: clamp(64px, 13vw, 170px); line-height: .85; letter-spacing: -.05em; }
+.mf-body h2:first-of-type { color: #ff2d3a; }
+.mf-body h2 + ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.mf-body h2 + ul > li { margin: 10px 0; font-size: clamp(20px, 2.7vw, 32px); font-weight: 900; line-height: 1.08; letter-spacing: -.01em; }
+.mf-body > p:last-of-type, .mf-body > ul:last-child { font-size: 14px; font-weight: 400; }

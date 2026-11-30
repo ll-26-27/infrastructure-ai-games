@@ -165,7 +165,7 @@ export default function Game({ data = {} }) {
 
       {phase === "choose" && !mustVote && seats[turn] && (
         covered
-          ? <div className="cx-cover"><p>Pass the laptop to</p><div className="cx-cover-face"><Avatar p={seats[turn]} size={96} /></div><h2>{who(seats[turn])}</h2><p className="cx-muted">Everyone else looks away, or at the class screen if there is one. Cards are chosen in secret, and all are revealed at once, in the morning.</p><button className="cx-btn" onClick={() => setCovered(false)}>I&apos;m {seats[turn].leader || (/^(United|European)|^UAE$/.test(seats[turn].country) ? `the ${seats[turn].country}` : seats[turn].country)}: {seats[turn].stunned ? "show my year" : "show my hand"}</button></div>
+          ? <div className="cx-cover"><p>Pass the laptop to</p><div className="cx-cover-face"><Avatar p={seats[turn]} size={96} /></div><h2>{who(seats[turn])}</h2><p className="cx-muted">Everyone else looks away, or at the class screen if there is one. Cards are chosen in secret, and all are revealed at once, in the morning.</p><button className="cx-btn" autoFocus onClick={() => setCovered(false)}>I&apos;m {seats[turn].leader || (/^(United|European)|^UAE$/.test(seats[turn].country) ? `the ${seats[turn].country}` : seats[turn].country)}: {seats[turn].stunned ? "show my year" : "show my hand"}</button></div>
           : seats[turn].stunned
             ? <LostTurn key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onDone={submit} />
             : <Hand key={`${game.year}-${seats[turn].id}`} game={game} me={seats[turn]} onPlay={submit} words={data.words || []} course={data.course || {}} />
@@ -343,7 +343,7 @@ function LostTurn({ game, me, onDone }) {
             <div className="cx-actions"><button className="cx-btn" onClick={() => onDone({ deal: true })}>Take the AI&apos;s deal</button> <button className="cx-btn is-ghost" onClick={() => onDone({ deal: false })}>Refuse it</button></div>
           </>
         )
-        : <div className="cx-actions"><button className="cx-btn" onClick={() => onDone(null)}>OK, pass the laptop on</button></div>}
+        : <div className="cx-actions"><button className="cx-btn" autoFocus onClick={() => onDone(null)}>OK, pass the laptop on</button></div>}
     </section>
   );
 }
@@ -423,8 +423,8 @@ function Hand({ game, me, onPlay, words = [], course = {} }) {
       )}
 
       <div className="cx-handrow">
-        {cards.map((x) => (
-          <button key={x.id} className={`cx-card cx-mini k-${x.special ? "develop" : x.kind}${x.special ? " is-switch" : ""}${chosen === x.id ? " is-on" : ""}`} onClick={() => { setChosen(x.id); setTarget(null); setWild(null); }}>
+        {cards.map((x, i) => (
+          <button key={x.id} autoFocus={i === 0} className={`cx-card cx-mini k-${x.special ? "develop" : x.kind}${x.special ? " is-switch" : ""}${chosen === x.id ? " is-on" : ""}`} onClick={() => { setChosen(x.id); setTarget(null); setWild(null); }}>
             <small>{x.special ? "The centre" : KINDS[x.kind].label}</small>
             <b>{x.title}</b>
             {x.special

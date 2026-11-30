@@ -178,7 +178,9 @@ export function writeNews(g, entry) {
   // The pause, from The Race: the vote that opened the year, and how long it has held.
   for (const e of entry.events) {
     if (e.type === "vote") {
-      if (e.passed) add(12, "Pause", "The world agrees to pause", "Every country still in the race votes yes. The labs go quiet, the inspectors go out, and everyone waits to see who blinks first.", "good");
+      // A pause broken the year it was agreed is a smaller story than the break, which leads the paper.
+      if (e.passed && entry.events.some((x) => x.type === "break")) add(8, "Pause", "The world agrees to pause", "Every country still in the race votes yes. It does not last the year.", "good");
+      else if (e.passed) add(12, "Pause", "The world agrees to pause", "Every country still in the race votes yes. The labs go quiet, the inspectors go out, and everyone waits to see who blinks first.", "good");
       else add(8, "Pause", "The pause vote fails", `${e.no.map((id) => named(P(id))).join(" and ")} ${e.no.length === 1 ? "votes" : "vote"} no. The race goes on.`, "bad");
     }
     if (e.type === "holds" && !entry.ended) add(6, "Pause", `The pause holds: year ${e.years}`, `No new models anywhere. ${e.years === (g.pauseYears || 3) - 1 ? "One more year and everyone shares the win." : "Diplomats are cautiously optimistic."}`, "good");

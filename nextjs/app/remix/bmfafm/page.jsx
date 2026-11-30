@@ -15,8 +15,8 @@ export const metadata = {
 const anchor = (name) => name.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
 const MECHANICS = [
   ["Roll / Spin and Move", "The Race", "round the rings, now with two dice"],
-  ["Press Your Luck", "The Race", "each player's bag of white and black tokens, drawn at the center"],
-  ["Race", "The Race", "first to the center"],
+  ["Press Your Luck", "The Race", "each player's bag of white and black tokens, drawn at the centre"],
+  ["Race", "The Race", "first to the centre"],
   ["Time Track", "The Race", "the doom track, which now also rises every round on its own"],
   ["Variable Player Powers", "The Race", "every state and lab has its own power, taken from its record"],
   ["Negotiation", "The Race", "the pause treaty; talk and promise anything, only the treaty is enforced"],
@@ -67,12 +67,13 @@ export default async function RemixRacePage() {
         <header className="rx-intro">
           <p className="eyebrow">A combined game · The Race at its core</p>
           <h1>The Race on the world stage</h1>
-          <p>The United States, China and their labs race round three rings to superintelligence. Whoever gets there draws from their own bag: white, they win everything; black, everyone loses. The AI grows every round whether anyone races or not. A pause treaty stops the clock and shares the win, if it holds. Can you trust the others to keep it?</p>
+          <p>You are the United States, China or one of their labs, racing to superintelligence: whoever gets there draws from their own bag, white to win, black and everyone loses, unless a pause treaty holds first.</p>
+          <p className="rx-yours">For the BMFAFM group: this is your Race, with your rings, bags, summits and treaty, and now the trickier treaty, the briefs and the named labs you asked for. <a href="#built-from">What changed</a>.</p>
         </header>
 
         <Table world={world} />
 
-        <section className="rx-from">
+        <section className="rx-from" id="built-from">
           <h2>Built from</h2>
           <p className="rx-core">At its core: <Link href="/race">The Race</Link> (branch BMFAFM, with <Link href="/race/rules">its rules</Link>). The three rings, the gates and the sprint inward, data centres, incidents and summits, each player&apos;s bag of white and black tokens, the doom track and the AI pawn, the pause treaty and its shared win, and the tabletop look are all The Race&apos;s.</p>
 
@@ -104,8 +105,8 @@ export default async function RemixRacePage() {
           <div>
             <h3>From <Link href="/remix/break-the-datacentre">Break the data centre</Link> and <Link href="/normal-accidents">Normal Accidents</Link></h3>
             <ul>
-              <li><b>The land pushes back</b> (Break the data centre, where a town&apos;s public support races the construction). A data centre you buy is a building site until your next turn. A rival who stops there can back the town&apos;s campaign for {CAMPAIGN_COST} capital (free where the database already records a fight, at {(() => { const xs = sites.filter((s) => s.contested).map((s) => s.title); return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`; })()}), and the build is stopped.</li>
-              <li><b>Failures run along couplings</b> (Normal Accidents, after Perrow). A grid failure, a power failure or a strike takes a site dark, and every site coupled to it in the database goes dark too, whoever owns it: the Abilene campuses hang together, and so do the two Colossus sites and the two Fairwater sites.</li>
+              <li><b>The land pushes back</b> (Break the data centre, where a town&apos;s public support races the construction). A data centre whose compute you contract is a building site until your next turn. A rival who stops there can back the town&apos;s campaign for {CAMPAIGN_COST} capital (free where the database already records a fight, at {(() => { const xs = sites.filter((s) => s.contested).map((s) => s.title); return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`; })()}), and the build is stopped.</li>
+              <li><b>Failures run along couplings</b> (Normal Accidents, after Perrow). A grid failure, a power failure or a strike takes a site dark, and every site coupled to it in the database goes dark too, whoever owns it: the Abilene campuses hang together, and so do the two Colossus sites and the two Fairwater sites. Perrow is a move here, not a caption: on your own coupled site you can pay to decouple it, and a failure there stops there.</li>
             </ul>
           </div>
 
@@ -116,7 +117,7 @@ export default async function RemixRacePage() {
 
           <div>
             <h3>Ideas, from the <Link href="/cards">idea cards</Link> and the course</h3>
-            <p><Link href="/cards/bogost">Bogost</Link>: a game argues through what it makes you do. This one makes you choose, again and again, between keeping a promise and keeping up. <Link href="/cards/bostrom">Bostrom</Link>: whoever reaches the center may build something nobody can correct. <Link href="/cards/perrow">Perrow</Link>: in a tightly coupled system one failure runs straight into the next. <Link href="/cards/winner">Winner</Link>: the same move has different politics in a democracy and an autocracy. From the course, met in the game: {Object.values(world.course).map((c, i) => <span key={c.href}>{i ? "; " : ""}<Link href={c.href}>{c.title}</Link></span>)}.</p>
+            <p><Link href="/cards/bogost">Bogost</Link>: a game argues through what it makes you do. This one makes you choose, again and again, between keeping a promise and keeping up. <Link href="/cards/bostrom">Bostrom</Link>: whoever reaches the centre may build something nobody can correct. <Link href="/cards/perrow">Perrow</Link>: in a tightly coupled system one failure runs straight into the next. <Link href="/cards/winner">Winner</Link>: the same move has different politics in a democracy and an autocracy. From the course, met in the game: {Object.values(world.course).map((c, i) => <span key={c.href}>{i ? "; " : ""}<Link href={c.href}>{c.title}</Link></span>)}.</p>
           </div>
 
           <div>

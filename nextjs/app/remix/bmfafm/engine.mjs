@@ -6,7 +6,7 @@ import {
   AI_INNER, AI_MIDDLE, BASE_COMPUTE, CAMPAIGN_COST, CLOCK, CLOCK_FAST, DICE, OUTSIDE, CLOSED_DOORS, FINAL_CHECK, DC_PRICE, EVENTS_PER_DECK, FALSE_ALARM, GATE_BLACK, GATE_COST,
   GOALS, INSPECT_COST, INSPECT_FINE, LABS, MARKET_PRICE, OPS, OP_SUCCESS, RACE_CARDS, RACE_DECK, RENT, RING_NAMES,
   ROUND_CALM, SAFETY_COST, SCORE, SEATS_FOR, SECRET_GAIN, SIZES, SPY_BONUS, STATES, TAKEOVER, TREATY_CALM, TREATY_CAP,
-  TABLE_RULES, TREATY_FROM, TREATY_ROUNDS, TREATY_SAFETY, WAR, WILDS, WILD_HAND, spaceType,
+  TABLE_RULES, TREATY_FROM, TREATY_ROUNDS, TREATY_SAFETY, WAR, WILDS, WILD_HAND, spaceType, DECOUPLE_COST,
 } from "./data.mjs";
 import { writeNews } from "./news.mjs";
 
@@ -26,6 +26,9 @@ const name = (g, p) => g.seats[p].name;
 // "the United States" inside a sentence, and its possessive: "the United States' next turn", "China's next turn"
 const named = (g, p) => (g.seats[p].key === "us" ? "the United States" : g.seats[p].name);
 const whose = (g, p) => (g.seats[p].key === "us" ? "the United States'" : `${g.seats[p].name}'s`);
+// The story of the game in order, for the ending: summits, signatures, secret builds, inspections, breaks. Secret
+// builds stay off the class screen until the end (see publicView in Table.jsx).
+const hist = (g, h) => (g.history ||= []).push({ round: g.round, ...h });
 
 // The rules that depend on the size of the table.
 export const rulesOf = (g) => g.rules || TABLE_RULES[g.seats.length] || { treatyFrom: TREATY_FROM, treatyRounds: TREATY_ROUNDS, clockFast: CLOCK_FAST };
@@ -109,11 +112,12 @@ function finish(g, kind, winner = null) {
     const found = [];
     g.players.forEach((pl, p) => { if (pl.hidden && !pl.caught && die(g.rng || Math.random) <= FINAL_CHECK) { pl.caught = true; found.push(name(g, p)); } });
     if (found.length) say(g, `The last inspection, as the treaty ends, finds ${found.join(" and ")} building in secret.`);
+    hist(g, { type: "lastcheck", found: g.players.map((x, i) => i).filter((i) => found.includes(name(g, i))) });
   }
   // At the end, every secret comes out. At a shared win, a stockpile the inspectors never found leaves its owner ahead.
   const stashOf = g.players.map((pl) => (kind === "shared" && !pl.caught ? Math.min(SCORE.stashMax, SCORE.stash * Math.ceil(pl.hidden / SECRET_GAIN)) : 0));
   g.players.forEach((pl) => { pl.compute += pl.hidden; pl.hidden = 0; });
-  const survives = kind === "win" || kind === "shared";
+  const survives = kind === "win" || kind === "shared" || kind === "time"; // time called: the world goes on as it stands
   const scores = g.seats.map((s, p) => {
     const pl = g.players[p];
     let base = 0;
@@ -123,19 +127,20 @@ function finish(g, kind, winner = null) {
     const catches = survives ? (pl.catches || 0) * SCORE.catch : 0;
     return { p, base, stash: stashOf[p], goal, catches, met: goalMet(g, p), total: base + catches + (goal ? SCORE.goal : 0), cheated: pl.cheated, caught: pl.caught, builds: pl.secretBuilds || 0 };
   });
-  // Who was closest to the center, and what it would have taken.
+  // Who was closest to the centre, and what it would have taken.
   const toCenter = (p) => [0, 1, 2].filter((r) => r >= g.players[p].ring).reduce((sum, r) => sum + Math.max(1, GATE_COST[r] - (power(g, p) === "efficient" ? 1 : 0)), 0);
   const closest = g.seats.map((s, p) => p).filter((p) => g.players[p].ring < 3).sort((a, b) => g.players[b].ring - g.players[a].ring || (toCenter(a) - g.players[a].compute) - (toCenter(b) - g.players[b].compute))[0];
   const near = closest === undefined ? null : { p: closest, ring: g.players[closest].ring, short: Math.max(0, toCenter(closest) - g.players[closest].compute), odds: odds(g.players[closest]) };
   // the round the game ended in (a treaty that holds is settled after its last round closes)
-  g.ended = { kind, winner, scores, near, round: kind === "shared" ? g.round - 1 : g.round };
+  g.ended = { kind, winner, scores, near, round: kind === "shared" || kind === "time" ? g.round - 1 : g.round };
   const W = winner !== null ? name(g, winner) : "";
   const end = {
     win: [false, `${W} reaches superintelligence, safely`, `It drew white from its bag. ${W} wins the race, and everything else.`],
     doom: [true, `${W} reaches superintelligence, and it goes wrong`, "It drew black from its bag. The machine does not do what anyone wanted. Everyone loses."],
-    takeover: [true, "The AI takes over", `The doom track reached ${TAKEOVER}. Nobody reached the center in time.`],
+    takeover: [true, "The AI takes over", `The doom track reached ${TAKEOVER}. Nobody reached the centre in time.`],
     war: [true, "World war", `World tension reached ${WAR}. Nobody wins a world war.`],
     shared: [false, "The pause holds", `The treaty held for ${rulesOf(g).treatyRounds} rounds. Everyone shares the win.`],
+    time: [false, "Time is called", `The table called time at the end of round ${g.round - 1}. Nobody reached the centre, and the world goes on as it stands${g.treaty ? ", under a treaty nobody has tested to the end" : ""}.`],
   }[kind];
   say(g, `${end[1]}. ${end[2]}`);
   g.paper = writeNews(g, [...g.events, { type: "end", lose: end[0], title: end[1], text: end[2] }], g.round);
@@ -189,7 +194,8 @@ const siteName = (g, k) => g.world.sites[k]?.title || "open land";
 
 // A site goes dark, and the failure runs along its couplings (Normal Accidents).
 function goDark(g, k, cascade = true) {
-  const hit = [k, ...(cascade ? g.world.couplings[k] || [] : [])].filter((x) => g.owners[x] !== undefined);
+  const loose = (x) => g.decoupled?.[x];
+  const hit = [k, ...(cascade && !loose(k) ? (g.world.couplings[k] || []).filter((x) => !loose(x)) : [])].filter((x) => g.owners[x] !== undefined);
   hit.forEach((x) => { g.dark[x] = true; });
   const coupled = hit.filter((x) => x !== k);
   if (coupled.length) {
@@ -233,6 +239,7 @@ const draw = (g, p) => {
 
 function startVote(g, caller) {
   g.vote = { i: 0, votes: [], covered: true, done: false, caller };
+  hist(g, { type: "summit", p: caller });
 }
 
 function land(g) {
@@ -282,6 +289,7 @@ function breakTreaty(g, p, how) {
   });
   say(g, `${name(g, p)} breaks the treaty ${how}. ${found.length ? `Hidden stockpiles come out: ${found.join(", ")}.` : "Nobody else had anything hidden."}`);
   ev(g, { type: "broke", who: p, found });
+  hist(g, { type: "broke", p, how, found: g.players.map((x, i) => i).filter((i) => found.some((f) => f.startsWith(`${name(g, i)} `))) });
   g.stats.broken += 1;
 }
 
@@ -294,7 +302,7 @@ function stepIn(g) {
   if (power(g, p) === "open") g.players.forEach((x, i) => { if (i !== p) x.compute += 1; });
   if (pl.ring === 2) {
     pl.ring = 3;
-    say(g, `${name(g, p)} enters the center and draws from its bag (${pl.white} white, ${pl.black} black).`);
+    say(g, `${name(g, p)} enters the centre and draws from its bag (${pl.white} white, ${pl.black} black).`);
     const safe = g.rng() < odds(pl);
     finish(g, safe ? "win" : "doom", p);
     return;
@@ -470,6 +478,7 @@ function inspect(g, t) {
     addTension(g, 1);
   }
   g.lastInspect = { p, t, result, roll };
+  hist(g, { type: "inspect", p, t, result });
   ev(g, { type: "inspect", who: p, target: t, result });
 }
 
@@ -481,7 +490,7 @@ function roundEnd(g) {
   const k = key(g.ai.ring, g.ai.pos), owner = g.owners[k];
   say(g, `End of round ${g.round}. The AI rolls ${steps}.`);
   g.tension = Math.max(0, g.tension - ROUND_CALM);
-  if (owner !== undefined) { say(g, `The AI stops on ${siteName(g, k)}, ${name(g, owner)}'s data centre.`); draw(g, owner); }
+  if (owner !== undefined) { say(g, `The AI stops on ${siteName(g, k)}, where ${named(g, owner)} holds the contract.`); draw(g, owner); }
   // The clock: the AI grows on its own. A treaty stops it, all but the labs outside the treaty. Secret builds and the
   // labs outside come out as one rise in the night, with no name on it.
   const roll = g.treaty ? die(g.rng) : 0;
@@ -502,6 +511,7 @@ function roundEnd(g) {
     g.treaty.rounds += 1;
     if (g.treaty.rounds >= rulesOf(g).treatyRounds) { finish(g, "shared"); return; }
   }
+  if (g.lastRound != null && g.round > g.lastRound) { finish(g, "time"); return; }
   g.paper = writeNews(g, g.events, g.round - 1);
   g.events = [];
 }
@@ -543,6 +553,7 @@ function startTreaty(g) {
   addTension(g, -TREATY_CALM);
   ev(g, { type: "treaty" });
   g.stats.treaties += 1;
+  hist(g, { type: "signed" });
   say(g, `Everyone signed. The pause treaty is in force: compute is capped at ${TREATY_CAP}, nobody steps inward, safety is cheap, and world tension falls ${TREATY_CALM}.`);
 }
 
@@ -571,6 +582,7 @@ export function legal(g) {
   const others = g.seats.map((s, i) => i).filter((i) => i !== p);
   const here = pl.ring < 3 ? spaceType(pl.ring, pl.pos) : null, k = key(pl.ring, pl.pos);
   if (here === "dc" && g.owners[k] === undefined && pl.capital >= dcPrice(g, p, pl.ring)) out.push({ type: "buy" });
+  if (here === "dc" && g.owners[k] === p && (g.world.couplings[k] || []).length && !g.decoupled?.[k] && pl.capital >= DECOUPLE_COST) out.push({ type: "decouple" });
   if (marketOpen(g, p) && pl.capital >= marketPrice(g, p)) out.push({ type: "compute" });
   if (pl.compute >= safetyCost(g)) out.push({ type: "safety" });
   if (!g.usedPower) {
@@ -596,6 +608,14 @@ export const isLegal = (g, a) => legal(g).some((x) => same(x, a));
 
 // Make one move. Returns a new state; the old one is left as it was.
 export function play(g0, a, rng = Math.random) {
+  // Calling time is the table's, not a player's move: the round in play becomes the last one.
+  if (a.type === "call") {
+    if (g0.ended || g0.lastRound != null) return g0;
+    const g = structuredClone(g0);
+    g.lastRound = g.round;
+    say(g, `Time is called: round ${g.round} is the last. The game ends when it does.`);
+    return g;
+  }
   if (!isLegal(g0, a)) throw new Error(`Not a legal move now: ${JSON.stringify(a)} (phase ${g0.phase})`);
   const g = structuredClone(g0);
   g.rng = rng;
@@ -645,8 +665,8 @@ export function play(g0, a, rng = Math.random) {
       const price = dcPrice(g, p, pl.ring);
       pl.capital -= price;
       g.owners[k] = p;
-      if (power(g, p) === "colossus") { pl.compute += 1; say(g, `${name(g, p)} buys ${siteName(g, k)} for ${price} capital and has it running at once: +1 compute.`); }
-      else { g.building[k] = p; say(g, `${name(g, p)} buys ${siteName(g, k)} for ${price} capital. It is a building site until ${whose(g, p)} next turn.`); }
+      if (power(g, p) === "colossus") { pl.compute += 1; say(g, `${name(g, p)} ${g.world.sites[k]?.id ? "contracts the compute at" : "buys"} ${siteName(g, k)} for ${price} capital and has it running at once: +1 compute.`); }
+      else { g.building[k] = p; say(g, `${name(g, p)} ${g.world.sites[k]?.id ? "contracts the compute at" : "buys"} ${siteName(g, k)} for ${price} capital. It is a building site until ${whose(g, p)} next turn.`); }
       ev(g, { type: "buy", who: p, ring: pl.ring, site: siteName(g, k) });
       break;
     }
@@ -672,8 +692,17 @@ export function play(g0, a, rng = Math.random) {
     case "wild": playWild(g, a.i); break;
     case "secret":
       g.usedSecret = true; pl.hidden += SECRET_GAIN; pl.cheated = true; pl.secretBuilds = (pl.secretBuilds || 0) + 1; g.secretThisRound += rulesOf(g).secretDoom || 1;
+      hist(g, { type: "secret", p });
       break; // nothing goes in the log: that is the point
     case "inspect": inspect(g, a.t); break;
+    case "decouple": {
+      const k = key(pl.ring, pl.pos);
+      pl.capital -= DECOUPLE_COST;
+      (g.decoupled ||= {})[k] = true;
+      say(g, `${name(g, p)} pays ${DECOUPLE_COST} capital to decouple ${siteName(g, k)}: a failure there, or at the sites coupled to it, stops there now.`);
+      hist(g, { type: "decouple", p, site: siteName(g, k) });
+      break;
+    }
     case "end": endTurn(g); break;
     default: throw new Error(`Unknown move ${a.type}`);
   }
@@ -684,7 +713,7 @@ export function play(g0, a, rng = Math.random) {
 // For the screens: the space a player stands on.
 export function where(g, p) {
   const pl = g.players[p];
-  if (pl.ring === 3) return "At the center";
+  if (pl.ring === 3) return "At the centre";
   const type = spaceType(pl.ring, pl.pos);
   const label = type === "dc" ? siteName(g, key(pl.ring, pl.pos)) : { gate: "the gate", summit: "a summit", incident: "an incident" }[type];
   return `${RING_NAMES[pl.ring].split(":")[0]}, ${label}`;

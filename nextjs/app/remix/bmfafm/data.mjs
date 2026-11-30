@@ -6,7 +6,7 @@
 export const SIZES = [16, 12, 8]; // spaces in the outer, middle and inner rings
 export const RING_NAMES = ["Outer ring: chatbots", "Middle ring: agents", "Inner ring: automated research"];
 export const INCIDENT_AT = [[4, 12], [2, 5, 9], [2, 3, 6, 7]]; // which spaces on each ring are incidents
-export const GATE_COST = [3, 5, 6]; // compute to step inward from each ring (the last one enters the center)
+export const GATE_COST = [3, 5, 6]; // compute to step inward from each ring (the last one enters the centre)
 export const GATE_BLACK = [1, 1, 0]; // black tokens added to your own bag for each step inward
 export const DC_PRICE = [3, 5, 7]; // capital to buy a data centre on each ring
 export const RENT = [1, 2, 3]; // capital you pay when you stop on someone else's data centre
@@ -70,7 +70,7 @@ export const STATES = {
     name: "United States", short: "US", color: "#2f6db5", record: "united-states", system: "democratic",
     compute: 3, capital: 9, white: 2, black: 6, power: "export",
     powerText: "Export controls: once a turn, close the chip market to one player until your next turn.",
-    brief: "You have the money and the allies, and the power to decide which chips may be sold to whom. In this game your labs start ahead, and you mean to keep it that way: your export controls keep the most advanced chips out of China. But your labs are not yours to command. They answer to investors, and a lab that reaches the center wins against you too. You can regulate one of them once, and only once.",
+    brief: "You have the money and the allies, and the power to decide which chips may be sold to whom. In this game your labs start ahead, and you mean to keep it that way: your export controls keep the most advanced chips out of China. But your labs are not yours to command. They answer to investors, and a lab that reaches the centre wins against you too. You can regulate one of them once, and only once.",
     powerRecords: ["export-controls", "chips-act"],
   },
   cn: {
@@ -230,6 +230,13 @@ export function spaceType(ring, i) {
 // The data-centre spaces on a ring, in order round the ring.
 export const dcSpaces = (ring) => Array.from({ length: SIZES[ring] }, (_, i) => i).filter((i) => spaceType(ring, i) === "dc");
 
+// Perrow's move: pay to loosen a coupling, so a failure at one of your sites stops there.
+export const DECOUPLE_COST = 1;
+
+// A seat's possessive: "the United States' turn", "China's turn" (start a sentence with cap()).
+export const possessive = (seat) => (seat?.key === "us" ? "the United States'" : `${seat?.name}'s`);
+export const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export const recordHref = ([category, id]) => `/database/world/${category}${id ? `#${id}` : ""}`;
 
 // "2026-11-10" -> "November 10, 2026"
@@ -244,7 +251,6 @@ export function longDate(iso) {
 // read from the record when the page loads, so a corrected record corrects the game.
 export const COURSE = {
   treaty: ["ideas", "disposition"],
-  incident: ["passages", "star-p-382"],
   coupling: ["ideas", "complexity-and-coupling"],
   export: ["ideas", "artifacts-have-politics"],
   espionage: ["texts", "cai-the-cultural-politics-of-artificial-intelligence-in-chin"],

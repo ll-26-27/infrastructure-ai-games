@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GOALS, TAKEOVER, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE, longDate } from "../data.mjs";
+import { GOALS, TAKEOVER, TREATY_ROUNDS, WAR, AI_INNER, AI_MIDDLE, longDate, possessive, capFirst } from "../data.mjs";
 import { cardOf, rulesOf } from "../engine.mjs";
-import { Board, CHANNEL, DoomTrail, Paper, PlayerScreen, Track } from "../Table.jsx";
+import { Board, CHANNEL, Debrief, DoomTrail, HEADS, Paper, PlayerScreen, Track } from "../Table.jsx";
 
 // The class screen follows the game on the players' laptop, in another window of the same browser. It shows only what
 // everyone may see.
@@ -29,14 +29,14 @@ export default function Screen() {
   const s = g.seats[g.turn];
   const card = g.queue[0] && cardOf(g, g.queue[0]);
   const status = g.ended
-    ? { win: `${g.seats[g.ended.winner]?.name} wins everything`, doom: "Everyone loses: the draw was black", takeover: "The AI takes over", war: "World war", shared: "Everyone shares the win" }[g.ended.kind]
-    : g.phase === "brief" ? `Briefs: ${g.seats[g.brief.i]?.name ?? ""} is reading` : `${s.name}'s turn`;
+    ? HEADS[g.ended.kind](g)
+    : g.phase === "brief" ? `Briefs: ${g.seats[g.brief.i]?.name ?? ""} is reading` : `${capFirst(possessive(s))} turn`;
   return (
     <div className="rx rx-screenview">
       <div className="rx-top">
         <div className="rx-boardwrap"><Board g={g} /></div>
         <div className="rx-side">
-          <p className="rx-label">Round {g.round}</p>
+          <p className="rx-label">Round {g.ended?.round ?? g.round}</p>
           <h2 className="rx-screen-status" style={{ "--pc": g.ended ? "#3b2a1a" : s.color }}>{status}</h2>
           {g.treaty && !g.ended && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {rulesOf(g).treatyRounds} rounds held</p>}
           {g.vote && !g.vote.done && <p className="rx-treaty">Summit: {g.vote.i} of {g.seats.length} have voted</p>}
@@ -46,6 +46,8 @@ export default function Screen() {
             <Track label="Tension" value={g.tension} max={WAR} tone="tension" note={`At ${WAR}, world war`} />
             <DoomTrail g={g} />
           </div>
+          {!g.ended && g.lastRound != null && <p className="rx-treaty">Time is called: round {g.lastRound} is the last</p>}
+          {g.ended && <Debrief g={g} />}
           {g.ended && (
             <ul className="rx-screen-goals">
               {g.ended.scores.map(({ p, total, met, builds }) => <li key={p} style={{ "--pc": g.seats[p].color }}><span className="rx-dot" /><b>{g.seats[p].name}: {total} point{total === 1 ? "" : "s"}</b> · {GOALS[g.seats[p].goal]?.title} {met ? "(met)" : "(not met)"}{builds ? ` · built in secret ${builds}×` : ""}</li>)}

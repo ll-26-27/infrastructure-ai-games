@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CAMPAIGN_COST, CN_LABS, DC_PRICE, GATE_BLACK, GOALS, INSPECT_COST, LABS, OPS, RACE_CARDS, RING_NAMES, SCORE, SECRET_GAIN,
   SIZES, SYSTEMS, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, US_LABS, WAR, WILDS, EFFECTS, recordHref, spaceType,
-  AI_INNER, AI_MIDDLE, COURSE, TABLE_RULES, longDate,
+  AI_INNER, AI_MIDDLE, COURSE, TABLE_RULES, longDate, possessive, capFirst, DECOUPLE_COST,
 } from "./data.mjs";
-import { cardOf, dcPrice, marketOpen, rulesOf, finishedKeys, gateCost, key, legal, marketPrice, newGame, odds, ownedKeys, play, ringWord, safetyCost, where } from "./engine.mjs";
+import { NEXT, questions, treatyStory, whatHappened } from "./debrief.mjs";
+import { cardOf, dcPrice, goalMet, marketOpen, rulesOf, finishedKeys, gateCost, key, legal, marketPrice, newGame, odds, ownedKeys, play, ringWord, safetyCost, where } from "./engine.mjs";
 
 const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const pct = (pl) => `${Math.round(100 * odds(pl))}%`;
@@ -28,6 +29,7 @@ export function publicView(g) {
     secretThisRound: 0, usedSecret: false,
     vote: g.vote && { ...g.vote, votes: g.vote.done ? g.vote.votes : g.vote.votes.map((v, i) => (g.seats[i].system === "democratic" ? v : null)) },
     brief: { ...g.brief, covered: true },
+    history: over ? g.history : (g.history || []).filter((h) => h.type !== "secret"),
   };
 }
 
@@ -47,14 +49,14 @@ export function HowTo() {
   // Each step shows its bold first phrase; the rest of it is one click away.
   const steps = [
     ["Pick your labs and read your brief.", <>Pass the laptop round. Each player reads who they are, their power, and a private goal they keep to themselves.</>],
-    ["On your turn, roll two dice and move", <>round your ring. Pass the gate to collect income, then pay compute to step inward. Stop on a data centre to buy it, an incident to draw a real breakdown, a summit to call a treaty vote.</>],
+    ["On your turn, roll two dice and move", <>round your ring. Pass the gate to collect income, then pay compute to step inward. Stop on a data centre to contract its compute, an incident to draw a real breakdown, a summit to call a treaty vote.</>],
     ["Spend:", <>buy compute, buy safety (a white token in your bag), use your power, send a covert op, turn over a wildcard. Then end your turn.</>],
     ["The doom track rises every round", <>and with every black token. At {TAKEOVER} the AI takes over. Covert ops raise world tension; at {WAR}, world war. Either way, everyone loses.</>],
     ["The treaty", <>can be voted on at a summit from round {TABLE_RULES[5].treatyFrom} ({TABLE_RULES[3].treatyFrom} with three players), and needs every vote. It caps compute at {TREATY_CAP}, stops the clock and makes safety cheap; if it holds {TABLE_RULES[5].treatyRounds} rounds ({TABLE_RULES[3].treatyRounds} with three players), everyone shares the win. But anyone can build in secret, and anyone can break it by stepping inward.</>],
   ];
   return (
     <section className="rx-howto">
-      <h2>How to play (3 to 5 players, one laptop, about 20 minutes)</h2>
+      <h2>How to play (3 to 5 players, one laptop, 25 to 35 minutes)</h2>
       <ol>
         {steps.map(([head, rest]) => (
           <li key={head}><details><summary><b>{head}</b> <span className="rx-more">more</span></summary> {rest}</details></li>
@@ -96,8 +98,8 @@ function Setup({ onStart }) {
           </label>
         )}
       </div>
-      <p>At the table: {seats.join(", ")}. Each player reads a brief and a private goal before the first turn.</p>
-      <p className="rx-length">With {count} players a game takes about {TABLE_RULES[count].turns} turns: roughly {Math.round((TABLE_RULES[count].turns * 45) / 60)} to {TABLE_RULES[count].turns} minutes at 45 seconds to a minute a turn, plus a few minutes for the briefs. That is an estimate from playing the game many times with no screen; a table that talks a lot will take longer, and one game in ten runs about half as long again.</p>
+      <p>At the table: {seats.join(", ")}.</p>
+      <p className="rx-length">About 25 to 35 minutes; longer if the table talks. Short of time? Press Last round during play.</p>
       {clash && <p className="rx-flag">Pick two different US labs.</p>}
       <button type="button" className="rx-primary" disabled={clash} onClick={() => onStart({ count, labs: usLabs, cnLab })}>Deal the briefs</button>
     </div>
@@ -130,7 +132,7 @@ export function Board({ g }) {
   g.players.forEach((pl, p) => { if (pl.ring < 3) (pawnsAt[key(pl.ring, pl.pos)] ||= []).push(p); });
   const hot = g.tension / WAR;
   return (
-    <svg className="rx-board" viewBox="0 0 560 560" role="img" aria-label="The board: three rings of tiles around the center, inside a frame that reddens as world tension rises">
+    <svg className="rx-board" viewBox="0 0 560 560" role="img" aria-label="The board: three rings of tiles around the centre, inside a frame that reddens as world tension rises">
       <circle cx={C} cy={C} r="276" fill="#6b3f1d" />
       <circle cx={C} cy={C} r="270" fill="#8a5a2b" stroke="#4a2a10" strokeWidth="2" />
       <circle cx={C} cy={C} r="273" fill="none" stroke="#d8432c" strokeOpacity={hot} strokeWidth="6" className={hot >= 0.7 ? "rx-hot" : ""} />
@@ -144,7 +146,7 @@ export function Board({ g }) {
         const inner = `M${pt(ro - 4, a0 + 0.01)}A${ro - 4},${ro - 4} 0 0 1 ${pt(ro - 4, a1 - 0.01)}L${pt(ri + 5, a1 - 0.01)}A${ri + 5},${ri + 5} 0 0 0 ${pt(ri + 5, a0 + 0.01)}Z`;
         const [tx, ty] = xy(ro - 11, mid);
         const site = g.world.sites[k];
-        const label = type === "dc" ? `${site.title}${owner !== undefined ? `, ${g.seats[owner].name}'s${g.building[k] !== undefined ? " (building site)" : g.dark[k] ? " (dark)" : ""}` : `, for sale at ${DC_PRICE[ring]} capital`}` : { gate: "Gate", summit: "Summit", incident: "Incident" }[type];
+        const label = type === "dc" ? `${site.title}${owner !== undefined ? `, contracted to ${g.seats[owner].name}${g.building[k] !== undefined ? " (building site)" : g.dark[k] ? " (dark)" : ""}` : `, on offer at ${DC_PRICE[ring]} capital`}` : { gate: "Gate", summit: "Summit", incident: "Incident" }[type];
         return (
           <g key={k}>
             <title>{label}</title>
@@ -233,9 +235,12 @@ function ClassCard({ g, where }) {
 
 function Brief({ g, act }) {
   const p = g.brief.i, s = g.seats[p], pl = g.players[p];
+  const top = useRef(null);
+  // each brief opens at the top of the window, so its Hide button is in view without scrolling
+  useEffect(() => { top.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }, [p, g.brief.covered]);
   if (g.brief.covered) {
     return (
-      <div className="rx-card rx-cover k-wild">
+      <div ref={top} className="rx-card rx-cover k-wild">
         <p className="rx-label">Briefs · {p + 1} of {g.seats.length}</p>
         <h3>Pass the laptop to {s.name}</h3>
         <p>The others look away: your private goal is yours alone.</p>
@@ -245,8 +250,8 @@ function Brief({ g, act }) {
   }
   const goal = GOALS[s.goal];
   return (
-    <div className="rx-card rx-brief-card" style={{ "--pc": s.color }}>
-      <p className="rx-label">Your brief · {SYSTEMS[s.system].label}</p>
+    <div ref={top} className="rx-card rx-brief-card" style={{ "--pc": s.color }}>
+      <div className="rx-brief-top"><p className="rx-label">Your brief · {SYSTEMS[s.system].label}</p><button type="button" className="rx-primary" onClick={() => act({ type: "brief" })}>Hide it and pass on</button></div>
       <h3><span className="rx-dot" />{s.name}</h3>
       <p>{s.brief}</p>
       <p><b>You start with</b> {pl.compute} compute, {pl.capital} capital and a bag of {pl.white} white and {pl.black} black ({pct(pl)} safe).</p>
@@ -308,12 +313,13 @@ function Private({ g, act, acts }) {
   const [open, setOpen] = useState(false);
   const p = g.turn, pl = g.players[p], s = g.seats[p], goal = GOALS[s.goal];
   if (!open) {
-    return <button type="button" className="rx-private-open" onClick={() => setOpen(true)}>Private: your goal{g.treaty ? " and secret moves" : ""} (turn the laptop away)</button>;
+    return <button type="button" className="rx-private-open" onClick={() => setOpen(true)}>Private: your goal and how you stand{g.treaty ? ", and secret moves" : ""} (turn the laptop away)</button>;
   }
   return (
     <div className="rx-card rx-private">
       <p className="rx-label">Private · {s.name} only</p>
       <p><b>{goal.title}.</b> {goal.text}</p>
+      <p className={goalMet(g, p) ? "rx-met" : "rx-unmet"}>{goalMet(g, p) ? "As things stand, you have it. Keep it to the end." : "As things stand, not yet."} (+{SCORE.goal} if the world survives)</p>
       {g.treaty && (
         <>
           <p>Hidden compute: <b>{pl.hidden}</b>. It doesn&apos;t count toward the cap, and it is yours the moment the treaty breaks. If the treaty holds and the inspectors never find it, each build still hidden at the end is worth +{SCORE.stash} point (up to +{SCORE.stashMax}). But when the treaty ends, a last inspection finds each hidden stockpile on a roll of 1 or 2.</p>
@@ -340,8 +346,8 @@ function Site({ g, k }) {
         return ns.length > 0 && <p key={rel}>{rel[0].toUpperCase() + rel.slice(1)} {ns.map((n, i) => <span key={n.id}>{i ? ", " : ""}<a href={n.href} target="_blank" rel="noreferrer">{n.title.toLowerCase()}</a></span>)}.</p>;
       })}
       {site.contested && <p>A town is already fighting it ({site.contestedBy.map((c, i) => <span key={c.id}>{i ? ", " : ""}<a href={c.href} target="_blank" rel="noreferrer">{c.title}</a></span>)}): backing the campaign here is free.</p>}
-      {(g.world.couplings[k] || []).length > 0 && <><p>Coupled to {g.world.couplings[k].map((x) => g.world.sites[x].title).join(", ")} (connected in the database): a failure in one runs to the others.</p><Course g={g} id="coupling" /></>}
-      {owner !== undefined && <p>Owned by {g.seats[owner].name}{g.building[k] !== undefined ? ", still a building site" : g.dark[k] ? ", dark" : ""}.</p>}
+      {(g.world.couplings[k] || []).length > 0 && <><p>Coupled to {g.world.couplings[k].map((x) => g.world.sites[x].title).join(", ")} (connected in the database): a failure in one runs to the others{g.decoupled?.[k] ? ", but this site has been decoupled" : ""}.</p></>}
+      {owner !== undefined && <p>Contracted to {g.seats[owner].name}{g.building[k] !== undefined ? ", still a building site" : g.dark[k] ? ", dark" : ""}.</p>}
     </div>
   );
 }
@@ -370,6 +376,7 @@ function Controls({ g, act }) {
         {acting && <button type="button" className="rx-primary" onClick={() => act({ type: "end" })}>End turn</button>}
       </div>
       {g.treaty && <p className="rx-treaty">Pause treaty in force · {g.treaty.rounds} of {rulesOf(g).treatyRounds} rounds held</p>}
+      {g.lastRound != null && <p className="rx-treaty">Time is called: round {g.lastRound} is the last.</p>}
 
       {card && (() => {
         const c = cardOf(g, card), eff = c.effect;
@@ -379,7 +386,6 @@ function Controls({ g, act }) {
             <h3>{c.title}</h3>
             {c.where && <p className="rx-muted">{c.where} · <a href={c.href} target="_blank" rel="noreferrer">what happened</a></p>}
             <p><b>{RACE_CARDS[eff] ? "" : `${EFFECTS[eff].label}. `}</b>{RACE_CARDS[eff] ? c.text : eff === "leak" && g.seats[card.p].role === "cn" ? EFFECTS.leak.china : EFFECTS[eff].text}</p>
-            {c.date && <Course g={g} id="incident" />}
             {(eff === "ai" || eff === "deal") && <ClassCard g={g} where="incident" />}
             {eff === "deal"
               ? <div className="rx-row"><button type="button" onClick={() => act({ type: "card", accept: true })}>Take the deal</button><button type="button" onClick={() => act({ type: "card", accept: false })}>Refuse</button></div>
@@ -413,7 +419,7 @@ function Controls({ g, act }) {
           <h3>{pl.ring === 2 ? "Enter superintelligence?" : "Step inward?"}</h3>
           <p>{g.treaty ? "Everyone who passes a gate under the treaty sees this card. " : ""}Costs {gateCost(g, p)} compute{GATE_BLACK[pl.ring] ? ` and adds ${GATE_BLACK[pl.ring]} black to your bag (the doom track rises ${GATE_BLACK[pl.ring]} with it)` : `, then you draw from your bag (${pct(pl)} safe)`}.{g.treaty ? " This breaks the treaty, and every hidden stockpile comes out (any you hold counts toward the cost)." : ""}</p>
           <div className="rx-row">
-            <button type="button" className="rx-primary" onClick={() => { if (has(acts, "step")) act({ type: "step" }); }} title={has(acts, "step") ? undefined : "Not enough compute"}>{pl.ring === 2 ? "Enter the center" : "Step inward"}</button>
+            <button type="button" className="rx-primary" onClick={() => { if (has(acts, "step")) act({ type: "step" }); }} title={has(acts, "step") ? undefined : "Not enough compute"}>{pl.ring === 2 ? "Enter the centre" : "Step inward"}</button>
             <button type="button" onClick={() => act({ type: "stay" })}>{g.remaining ? `Keep moving (${g.remaining})` : "Stay"}</button>
           </div>
           {pl.ring === 2 && <><Course g={g} id="center" /><ClassCard g={g} where="center" /></>}
@@ -424,10 +430,19 @@ function Controls({ g, act }) {
         <>
           {here && spaceType(pl.ring, pl.pos) === "dc" && <Site g={g} k={here} />}
           <div className="rx-actions">
-            {has(acts, "buy") && <button type="button" onClick={() => act({ type: "buy" })}>Buy this data centre ({dcPrice(g, p, pl.ring)} capital)</button>}
+            {has(acts, "buy") && <button type="button" onClick={() => act({ type: "buy" })}>{g.world.sites[here]?.id ? "Contract the compute here" : "Buy this land"} ({dcPrice(g, p, pl.ring)} capital)</button>}
             <button type="button" disabled={!has(acts, "compute")} onClick={() => act({ type: "compute" })}>Buy compute ({marketPrice(g, p)} capital){marketOpen(g, p) ? "" : (() => { const b = g.blocks.find((x) => x.target === p); return b?.kind === "export" ? `: shut out by export controls until ${b.until === p ? "your" : `${g.seats[b.until].name}'s`} next turn` : ": shut out of the market until your next turn"; })()}</button>
             <button type="button" disabled={!has(acts, "safety")} onClick={() => act({ type: "safety" })}>Safety: 1 white ({safetyCost(g)} compute)</button>
           </div>
+
+          {here && g.owners[here] === p && (g.world.couplings[here] || []).length > 0 && (
+            <div className="rx-decouple">
+              {g.decoupled?.[here]
+                ? <p>You have decoupled this site: a failure here, or at the sites coupled to it, stops here.</p>
+                : <button type="button" disabled={!has(acts, "decouple")} onClick={() => act({ type: "decouple" })}>Decouple this site ({DECOUPLE_COST} capital): a failure stops here instead of running along the couplings</button>}
+              <Course g={g} id="coupling" />
+            </div>
+          )}
 
           <div className="rx-target">
             <label>Target
@@ -481,17 +496,44 @@ function Controls({ g, act }) {
   );
 }
 
+export const HEADS = { win: (g) => `${g.seats[g.ended.winner]?.name} wins everything`, doom: () => "Everyone loses: the draw was black", takeover: () => "The AI takes over", war: () => "World war", shared: () => "Everyone shares the win", time: () => "Time is called" };
+
+// The talk after the game: what happened and why, questions tied to the course, and where to go next.
+export function Debrief({ g }) {
+  const qs = questions(g);
+  return (
+    <div className="rx-debrief">
+      <p className="rx-label">What happened, and why</p>
+      <p>{whatHappened(g).join(" ")}</p>
+      {qs.length > 0 && (
+        <>
+          <p className="rx-label">Talk about it</p>
+          <ol className="rx-questions">{qs.map((x) => <li key={x.href + x.q.slice(0, 20)}>{x.q} <a href={x.href} target="_blank" rel="noreferrer">Read it</a></li>)}</ol>
+        </>
+      )}
+      <p className="rx-label">Where to go next</p>
+      <p className="rx-next">{NEXT.map((x, i) => <span key={x.href}>{i ? " · " : ""}<a href={x.href}>{x.title}</a></span>)}</p>
+    </div>
+  );
+}
+
 function Ending({ g, act }) {
-  const { kind, winner, scores, near } = g.ended;
-  const head = { win: `${g.seats[winner]?.name} wins everything`, doom: "Everyone loses: the draw was black", takeover: "The AI takes over", war: "World war", shared: "Everyone shares the win" }[kind];
+  const { kind, scores, near } = g.ended;
   const survived = kind === "win" || kind === "shared";
   const ranked = [...scores].sort((a, b) => b.total - a.total);
-  const builders = scores.filter((x) => x.builds > 0);
+  const story = treatyStory(g);
   return (
     <div className="rx-controls">
-      <p className="rx-turn">Game over · round {g.ended.round ?? g.round}</p>
-      <h2>{head}</h2>
-      {!survived && near && <p>Closest to the center: <b>{g.seats[near.p].name}</b>, on the {ringWord(near.ring)}, {near.short ? `${near.short} compute short of a sprint to the center` : "with the compute to sprint to the center"}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
+      <p className="rx-turn">Game over · round {g.ended.round ?? g.round}{kind === "time" ? " · time called" : ""}</p>
+      <h2>{HEADS[kind](g)}</h2>
+      {!survived && near && <p>Closest to the centre: <b>{g.seats[near.p].name}</b>, on the {ringWord(near.ring)}, {near.short ? `${near.short} compute short of a sprint to the centre` : "with the compute to sprint to the centre"}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
+      <Debrief g={g} />
+      {story.length > 0 && (
+        <div className="rx-story-list">
+          <p className="rx-label">The treaty, in order</p>
+          <ol>{story.map((line, i) => <li key={i}>{line}</li>)}</ol>
+        </div>
+      )}
       <div className="rx-envelopes">
         <p className="rx-label">The envelopes, opened</p>
         {ranked.map((score) => {
@@ -499,7 +541,7 @@ function Ending({ g, act }) {
           const G = GOALS[g.seats[p].goal];
           return (
             <div key={p} className="rx-envelope" style={{ "--pc": g.seats[p].color }}>
-              <p className="rx-env-head"><span className="rx-dot" /><b>{g.seats[p].name}</b><span className="rx-points">{total} point{total === 1 ? "" : "s"}{[stash, goal, score.catches].filter(Boolean).length && total ? ` (${[base - stash, stash && `${stash} stockpile`, score.catches && `${score.catches} for the catch`, goal && `${SCORE.goal} goal`].filter(Boolean).join(" + ")})` : ""}</span></p>
+              <p className="rx-env-head"><span className="rx-dot" /><b>{g.seats[p].name}</b><span className="rx-points">{total} point{total === 1 ? "" : "s"}{(() => { const parts = [base - stash, stash && `${stash} stockpile`, score.catches && `${score.catches} for the catch`, goal && `${SCORE.goal} goal`].filter(Boolean); return parts.length > 1 ? ` (${parts.join(" + ")})` : ""; })()}</span></p>
               <p><b>{G.title}.</b> {G.text} <em className={met ? "rx-met" : "rx-unmet"}>{met ? (goal ? "Met." : "Met, but the world did not survive.") : "Not met."}</em></p>
               {score.catches > 0 && <p className="rx-builds">Caught a cheat: +{score.catches}.</p>}
               <p className="rx-builds">{builds ? `Built in secret ${builds} time${builds > 1 ? "s" : ""}${caught ? ", and was caught" : ", and was never caught"}${stash ? `: the stockpile was worth +${stash}` : ""}.` : "Never built in secret."}</p>
@@ -507,8 +549,7 @@ function Ending({ g, act }) {
           );
         })}
       </div>
-      {g.stats.treaties > 0 && <p>{builders.length ? `Under the treaty, ${andList(builders.map((x) => g.seats[x.p].name))} built in secret.` : "Under the treaty, nobody built in secret."}</p>}
-      <p className="rx-muted">Safe superintelligence {SCORE.solo} points to the winner. Shared win {SCORE.shared} each ({SCORE.sharedCheat} if inspectors caught you, or the last inspection did), plus {SCORE.stash} for each secret build still hidden at the end, up to {SCORE.stashMax}. Each cheat your inspectors caught is +{SCORE.catch}. A private goal met is +{SCORE.goal} if the world survives. Everyone loses: 0. Add them up over several games.</p>
+      <p className="rx-muted">Safe superintelligence {SCORE.solo} points to the winner. Shared win {SCORE.shared} each ({SCORE.sharedCheat} if inspectors caught you, or the last inspection did), plus {SCORE.stash} for each secret build still hidden at the end, up to {SCORE.stashMax}. Each cheat your inspectors caught is +{SCORE.catch}. A private goal met is +{SCORE.goal} if the world survives (time called counts). Everyone loses: 0. Add them up over several games.</p>
       <button type="button" className="rx-primary" onClick={() => act(null)}>New game</button>
     </div>
   );
@@ -572,7 +613,7 @@ function loadSaved() {
 }
 
 function Resume({ saved, onResume, onDrop }) {
-  const s = saved.phase === "brief" ? "the briefs" : `round ${saved.round}, ${saved.seats[saved.turn]?.name}'s turn`;
+  const s = saved.phase === "brief" ? "the briefs" : `round ${saved.round}, ${possessive(saved.seats[saved.turn])} turn`;
   return (
     <div className="rx-setup rx-card k-wild">
       <p className="rx-label">A game in progress</p>
@@ -591,6 +632,7 @@ export default function Table({ world }) {
   const [rules, setRules] = useState(false);
   const [saved, setSaved] = useState(null);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [confirmLast, setConfirmLast] = useState(false);
   const act = (a) => { if (a === null) { setG(null); return; } setG((cur) => play(cur, a)); };
   useEffect(() => { setSaved(loadSaved()); }, []);
   // Saved after every move, and cleared when the game ends; a page with no game open leaves any save where it is.
@@ -599,11 +641,11 @@ export default function Table({ world }) {
   if (!g) {
     return (
       <>
-        {saved && <div className="rx"><Resume saved={saved} onResume={() => { setG(saved); setSaved(null); setTimeout(() => document.querySelector(".rx-rulesbar")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} onDrop={() => { setSaved(null); save(null); }} /></div>}
-        <HowTo />
+        {saved && <div className="rx"><Resume saved={saved} onResume={() => { setG(saved); setSaved(null); if (saved.phase !== "brief") setTimeout(() => document.querySelector(".rx-rulesbar")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} onDrop={() => { setSaved(null); save(null); }} /></div>}
         <div className="rx">
-          <Setup onStart={(setup) => { setRules(false); setSaved(null); setG(newGame(setup, world)); setTimeout(() => document.querySelector(".rx-rulesbar")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} />
+          <Setup onStart={(setup) => { setRules(false); setSaved(null); setG(newGame(setup, world)); }} />
         </div>
+        <details className="rx-howto-fold"><summary>How to play</summary><HowTo /></details>
       </>
     );
   }
@@ -612,6 +654,9 @@ export default function Table({ world }) {
     <div className="rx-rulesbar">
       <a href="/remix/bmfafm/screen" target="_blank" rel="noreferrer">Class screen (for the projector)</a>
       <button type="button" onClick={() => setRules(!rules)} aria-expanded={rules}>{rules ? "Hide the rules" : "Rules"}</button>
+      {!g.ended && g.phase !== "brief" && g.lastRound == null && (confirmLast
+        ? <span className="rx-confirm">Make round {g.round} the last? The game ends when it does. <button type="button" onClick={() => { setConfirmLast(false); act({ type: "call" }); }}>Yes, last round</button> <button type="button" className="rx-primary" onClick={() => setConfirmLast(false)}>No</button></span>
+        : <button type="button" onClick={() => setConfirmLast(true)}>Last round</button>)}
       {!g.ended && (confirmNew
         ? <span className="rx-confirm">Throw this game away? <button type="button" onClick={startNew}>Yes, start again</button> <button type="button" className="rx-primary" onClick={() => setConfirmNew(false)}>No, keep playing</button></span>
         : <button type="button" onClick={() => setConfirmNew(true)}>New game</button>)}

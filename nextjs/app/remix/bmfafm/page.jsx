@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/Chrome.jsx";
 import { loadDatabase } from "../../database/load.mjs";
-import { CAMPAIGN_COST, CLASS_CARDS, CLOCK_FAST, COURSE, GATE_COST, INSPECT_COST, LABS, OPS, SCORE, SECRET_GAIN, STATES, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, WAR, WILDS, recordHref } from "./data.mjs";
+import { CAMPAIGN_COST, CLASS_CARDS, CLOCK_FAST, COURSE, EVENTS_PER_DECK, TREATY_FROM, GATE_COST, INSPECT_COST, LABS, OPS, SCORE, SECRET_GAIN, STATES, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, WAR, WILDS, recordHref } from "./data.mjs";
 import Table from "./Table.jsx";
 import { buildWorld } from "./world.mjs";
 import "./remix.css";
@@ -39,6 +39,15 @@ export default async function RemixRacePage() {
   const shelf = shelves.world;
   const world = buildWorld(shelf);
   // The class's own cards that turn up on the board.
+  // The course records the game cites, read here so that a corrected record corrects the game.
+  const course = new Map(shelves.course.records.map((r) => [r.id, r]));
+  const firstSentences = (text = "") => { const m = text.match(/^(.{40,240}?[.!?])(\s|$)/); return m ? m[1] : text.slice(0, 240); };
+  world.course = Object.fromEntries(Object.entries(COURSE).map(([where, [cat, id]]) => {
+    const r = course.get(id);
+    if (!r) return [where, null];
+    const text = r.description && !/^[^.]{0,40}\.$/.test(r.description) ? firstSentences(r.description) : "";
+    return [where, { title: r.title, text, href: `/database/course/${cat}#${id}` }];
+  }).filter(([, c]) => c));
   world.classCards = Object.fromEntries(Object.entries(CLASS_CARDS).map(([where, text]) => [where, shelves.students.cards.find((c) => c.text === text)?.text]).filter(([, t]) => t));
   const records = new Map(shelf.records.map((r) => [r.id, r]));
   const link = (id) => ({ id, title: records.get(id)?.title || id, href: `/database/world/${records.get(id)?.category}#${id}` });
@@ -70,8 +79,8 @@ export default async function RemixRacePage() {
           <div>
             <h3>What you asked for, and what changed</h3>
             <ul>
-              <li><b>Cooperation was too easy, so the treaty is now a dilemma.</b> A reason to sign: it stops the doom clock, makes safety cheap and shares the win. A growing temptation to break it: under the treaty you can build in secret ({SECRET_GAIN} hidden compute a turn, off the cap), and the longer it holds the bigger your stockpile and the safer your bag, so a sprint to the center looks better every round. Not knowing: each secret build pushes the doom track up 1 at the end of the round with no name on it, and labs outside the treaty sometimes push it too, so a rise proves nothing. A cost to checking: inspectors cost {INSPECT_COST} capital, an autocracy can turn them away, and if they find nothing you pay for the insult and world tension rises. Only a cheat the inspectors catch loses their share of the win.</li>
-              <li><b>Why the numbers moved.</b> We played thousands of games with simple strategies standing in for players. In the first version a table where everyone kept the treaty always won, and a player who cheated always did worse than the others, so there was no dilemma at all; games where one player refused to sign ran past thirty rounds. Now a lone cheat at a table of honest players does slightly better than they do; two cheats do better than the three who keep faith; and a table where everyone cheats almost always loses to the AI. To keep a game near twenty minutes the doom track rises every round (2 a round from round {CLOCK_FAST}), everyone moves with two dice, the gates cost {GATE_COST.join(", ")}, the bags start with 2 white and 6 black, and the AI takes over at {TAKEOVER}.</li>
+              <li><b>Cooperation was too easy, so the treaty is now a dilemma.</b> A reason to sign: it stops the doom clock, makes safety cheap, and shares the win if it holds {TREATY_ROUNDS} rounds. A reason to cheat: under the treaty you can build in secret ({SECRET_GAIN} hidden compute a turn, off the cap). If the treaty holds and the inspectors never find your stockpile, it leaves you ahead of the honest players ({SCORE.stash} more point for each build still hidden, up to {SCORE.stashMax}); if someone breaks the treaty, every stockpile comes out and yours is ready for a sprint. Not knowing: each secret build makes the doom track rise in the night with no name on it, together with what labs outside the treaty do, so a rise points at nobody. A cost to checking: inspectors cost {INSPECT_COST} capital, an autocracy can turn them away, and if they find nothing you pay for the insult and world tension rises. And the catch: every secret build feeds the doom track, so if everyone cheats, the AI takes over before the treaty can hold.</li>
+              <li><b>Summits from round {TREATY_FROM}.</b> A summit calls no vote before round {TREATY_FROM}, so a treaty is signed when players already have something to lose and something to hide. The game is kept near twenty minutes by a doom clock that rises every round on its own (2 a round from round {CLOCK_FAST}), two dice to move, gates of {GATE_COST.join(", ")} compute, bags of 2 white and 6 black, and a takeover at {TAKEOVER}.</li>
               <li><b>Backstory and persona.</b> Every player starts differently, as the real one does: the United States with more capital than China, the US labs with more compute than the Chinese ones. Each reads a one-paragraph brief and a private goal before the first turn, and the score at the end adds up the race, the treaty and the goals ({SCORE.solo} for a safe superintelligence, {SCORE.shared} each for a shared win, +{SCORE.goal} for a goal).</li>
               <li><b>Named labs.</b> Choose which real labs play. Each lab&apos;s start and power come from its record and its deals. They are organisations, not people: no real person is a character, and everyone named in the newspaper is made up.</li>
             </ul>
@@ -107,7 +116,7 @@ export default async function RemixRacePage() {
 
           <div>
             <h3>Ideas, from the <Link href="/cards">idea cards</Link> and the course</h3>
-            <p><Link href="/cards/bogost">Bogost</Link>: a game argues through what it makes you do. This one makes you choose, again and again, between keeping a promise and keeping up. <Link href="/cards/bostrom">Bostrom</Link>: whoever reaches the center may build something nobody can correct. <Link href="/cards/perrow">Perrow</Link>: in a tightly coupled system one failure runs straight into the next. <Link href="/cards/winner">Winner</Link>: the same move has different politics in a democracy and an autocracy. From the course, met in the game: {Object.values(COURSE).map((c, i) => <span key={c.href}>{i ? "; " : ""}<Link href={c.href}>{c.label}</Link></span>)}.</p>
+            <p><Link href="/cards/bogost">Bogost</Link>: a game argues through what it makes you do. This one makes you choose, again and again, between keeping a promise and keeping up. <Link href="/cards/bostrom">Bostrom</Link>: whoever reaches the center may build something nobody can correct. <Link href="/cards/perrow">Perrow</Link>: in a tightly coupled system one failure runs straight into the next. <Link href="/cards/winner">Winner</Link>: the same move has different politics in a democracy and an autocracy. From the course, met in the game: {Object.values(world.course).map((c, i) => <span key={c.href}>{i ? "; " : ""}<Link href={c.href}>{c.title}</Link></span>)}.</p>
           </div>
 
           <div>
@@ -115,7 +124,7 @@ export default async function RemixRacePage() {
             <ul>
               <li><b>The players:</b> {[...states, ...labs].map((x, i) => <span key={x.name}>{i ? "; " : ""}{x.name} ({x.records.map((r, j) => <span key={r.id}>{j ? ", " : ""}<Link href={r.href}>{r.title}</Link></span>)})</span>)}.</li>
               <li><b>The data centres on the board</b> ({sites.length} real sites, three spaces of open land): {sites.map((s, i) => <span key={s.id}>{i ? ", " : ""}<Link href={s.href}>{s.title}</Link></span>)}.</li>
-              <li><b>The Incident deck:</b> The Race&apos;s AI deal and safety breakthrough, shuffled with {world.events.length} real breakdowns from the <Link href="/timeline?show=accidents">timeline</Link> ({Object.entries(kinds).map(([k, n]) => `${n} ${k === "ai" ? "with an AI involved" : k}`).join(", ")}).</li>
+              <li><b>The Incident deck:</b> The Race&apos;s AI deal and safety breakthrough, shuffled with {EVENTS_PER_DECK} real breakdowns drawn from the {world.events.length} in the <Link href="/timeline?show=accidents">timeline</Link> ({Object.entries(kinds).map(([k, n]) => `${n} ${k === "ai" ? "with an AI involved" : k}`).join(", ")}).</li>
               <li><b>The treaty&apos;s clauses:</b> {TREATY_CLAUSES.map((c, i) => <span key={c.after}>{i ? "; " : ""}after <Link href={recordHref(c.record)}>{c.after}</Link></span>)}.</li>
               <li><b>The wildcards:</b> {wildRecords.map((r, i) => <span key={r.join("/")}>{i ? ", " : ""}<Link href={recordHref(r)}>{records.get(r[1])?.title || r[1]}</Link></span>)}.</li>
               <li><b>The class&apos;s own cards</b> (September 28): {cards.map((c) => `“${c.text}”`).join(", ")}, in the <Link href="/database/card-index">card index</Link>.</li>

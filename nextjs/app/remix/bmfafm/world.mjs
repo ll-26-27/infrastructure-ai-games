@@ -33,11 +33,13 @@ export function buildWorld(shelf) {
   }));
 
   // Couplings (Normal Accidents): two sites are coupled when one is connected to the other, or both hang on the same
-  // connection (a grid queue, a sister campus).
+  // connection (a grid queue, a sister campus) or the same kind of power in the database (gas, the grid, renewables).
   const couplings = {};
   const link = (a, b) => { if (a === b) return; (couplings[a] ||= new Set()).add(b); (couplings[b] ||= new Set()).add(a); };
   const via = {};
   Object.entries(keyOf).forEach(([id, k]) => {
+    // Sites powered by the same kind of power in the database are coupled through it too.
+    records.get(id).relations.filter((x) => x.rel === "powered by").forEach((x) => (via[x.to] ||= []).push(k));
     records.get(id).relations.filter((x) => x.rel === "connected to").forEach((x) => {
       if (keyOf[x.to]) link(k, keyOf[x.to]);
       else (via[x.to] ||= []).push(k);

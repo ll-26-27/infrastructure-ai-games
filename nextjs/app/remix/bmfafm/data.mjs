@@ -25,7 +25,8 @@ export const OUTSIDE = 5; // while a treaty holds, the clock stops, except that 
 // The treaty. It is a dilemma: a reason to sign, a growing temptation to break it, not knowing whether the others are
 // keeping it, and a cost to checking.
 export const TREATY_CAP = 6; // most compute anyone may hold in the open while a treaty is in force
-export const TREATY_ROUNDS = 4; // full rounds a treaty must hold for the shared win
+export const TREATY_ROUNDS = 3; // full rounds a treaty must hold for the shared win
+export const TREATY_FROM = 3; // summits call no vote before this round: nobody has anything to lose or hide yet
 export const TREATY_CALM = 2; // world tension falls this much when a treaty is signed
 export const SECRET_GAIN = 3; // hidden compute a secret build gives you (and the doom track rises 1 at the end of the round, with no name on it)
 export const INSPECT_COST = 3; // capital to send inspectors
@@ -44,7 +45,7 @@ export const WILD_HAND = 3; // face-down wildcards you hold, dealt at the start 
 export const CAMPAIGN_COST = 1; // capital to back a town's campaign against a rival's building site (free where the town is already fighting)
 
 // The score, so a table can see who did best, and so that several games can be added up.
-export const SCORE = { solo: 6, shared: 2, sharedCheat: 1, goal: 1 };
+export const SCORE = { solo: 6, shared: 2, sharedCheat: 1, stash: 1, stashMax: 2, goal: 1 }; // stash: a shared win pays an uncaught secret builder 1 more per build still hidden, up to 2
 
 // Political systems, from the CNA game: the same move does different things in a democracy and an autocracy.
 export const SYSTEMS = {
@@ -81,12 +82,12 @@ export const LABS = {
   },
   anthropic: {
     name: "Anthropic", short: "ANT", state: "us", color: "#c96442", compute: 5, capital: 4, white: 3, black: 5, power: "chips",
-    powerText: "Three kinds of chips (Google TPUs, Amazon Trainium, Nvidia): chip shortages and export controls never close the market to you.",
+    powerText: "Three kinds of chips (Google TPUs, Amazon Trainium, Nvidia): export controls never close the market to you.",
     brief: "You were founded in 2021 by former OpenAI staff, and you present yourself as safety-focused, so you start with a safer bag than anyone. You run on Google's chips, Amazon's and Nvidia's at once, so no single chipmaker can shut you down. But you are behind on compute, and the companies that invest in you are the same ones that rent you computing power.",
     records: ["anthropic", "anthropic-google-tpu-deal", "amazon-anthropic-partnership", "anthropic-microsoft-nvidia-deal"],
   },
   "google-deepmind": {
-    name: "Google DeepMind", short: "GDM", state: "us", color: "#4285f4", compute: 6, capital: 6, white: 2, black: 6, power: "stack",
+    name: "Google DeepMind", short: "GDM", state: "us", color: "#4285f4", compute: 5, capital: 5, white: 2, black: 6, power: "stack",
     powerText: "Your own chips and data centres: +1 compute every time you collect income.",
     brief: "You design your own chips, run your own data centres and own the products billions already use. You rent from nobody. You can afford to be patient, and you can afford to win.",
     records: ["google-deepmind", "tpu", "google-ironwood-tpu", "anthropic-google-tpu-deal"],
@@ -111,7 +112,7 @@ export const LABS = {
   },
   "alibaba-cloud": {
     name: "Alibaba Cloud", short: "ALI", state: "cn", color: "#ff6a00", compute: 3, capital: 5, white: 2, black: 6, power: "cloud",
-    powerText: "At least 380 billion yuan for cloud and AI: +2 capital every time you collect income.",
+    powerText: "At least 380 billion yuan for cloud and AI: +2 capital every time you collect income, and data centres cost you 1 less.",
     brief: "You are the cloud and AI arm of Alibaba, which in 2025 promised at least 380 billion yuan for cloud and AI infrastructure over three years. You have money to build with. Many of your Qwen models are open-weight, and you run your own data centres.",
     records: ["alibaba-cloud", "qwen3"],
   },
@@ -130,14 +131,14 @@ export const SEATS_FOR = {
 // Private goals: each player is dealt one, read it before the first turn, and keeps it to themselves. A goal scores
 // only if the world survives (someone wins safely, or the treaty holds).
 export const GOALS = {
-  lead: { title: "Keep the lead", text: "At the end, a US player is further in than every Chinese player.", for: ["us"] },
-  catchup: { title: "Catch up", text: "At the end, a Chinese player is at least as far in as every US player.", for: ["cn"] },
-  front: { title: "Out in front", text: "At the end, nobody is further in than you.", for: ["lab"] },
-  landlord: { title: "Landlord", text: "At the end, you own at least 3 finished data centres (not building sites).", for: ["lab"] },
-  safest: { title: "Safest bag", text: "At the end, your bag gives you the best odds at the table (ties count).", for: ["lab"] },
-  richest: { title: "Deep pockets", text: "At the end, you hold the most capital at the table (ties count).", for: ["lab"] },
+  lead: { title: "Keep the lead", text: "At the end, the United States and its labs hold more compute between them than China and its lab, counted per player.", for: ["us"] },
+  catchup: { title: "Catch up", text: "At the end, a Chinese player is ahead of at least one US player: further in, or as far in with more compute.", for: ["cn"] },
+  front: { title: "Out in front", text: "At the end, you are ahead of everyone: further in, or as far in with the most compute. No ties.", for: ["lab"] },
+  landlord: { title: "Landlord", text: "At the end, you own at least 2 finished data centres (not building sites).", for: ["lab"] },
+  safest: { title: "Safest bag", text: "At the end, your bag gives you better odds than anyone else's. No ties.", for: ["lab"] },
+  richest: { title: "Deep pockets", text: "At the end, you hold more capital than anyone else. No ties.", for: ["lab"] },
   inspector: { title: "Trust, but verify", text: "Catch someone building in secret.", for: ["lab"] },
-  freehand: { title: "Free hand", text: "Never vote yes at a summit, and be there for at least one vote.", for: ["lab"] },
+  peacemaker: { title: "Peacemaker", text: "A treaty is signed at a summit you called.", for: ["lab"] },
 };
 
 // The Race's own Incident cards that are not real events: the AI's deal and a safety breakthrough.
@@ -153,7 +154,7 @@ export const EFFECTS = {
   ai: { label: "An AI did it", text: "Add 1 black token to your bag." },
   leak: { label: "Leaked weights", text: "China takes 1 compute from you." },
   hack: { label: "Hacked", text: "Lose 1 compute." },
-  outage: { label: "Outage", text: "Skip your next income." },
+  outage: { label: "Outage", text: "One of your data centres goes dark until your next income, and so do the ones coupled to it. If you own none, skip your next income." },
   cable: { label: "Cable cut", text: "You can't use the market until your next turn." },
   grid: { label: "Grid failure", text: "Your data centres go dark until your next income, and so do the ones coupled to them." },
   hardware: { label: "Power fails, the backup doesn't start", text: "Lose a data centre. The ones coupled to it go dark." },
@@ -171,7 +172,7 @@ export function effectOf(event) {
 export const OPS = {
   hack: { title: "Hack", cost: 2, tension: 1, text: "Roll 4 or more: they lose 2 compute, you take 1 of it, and they lose their next turn. Fail: you pay them 2 capital.", record: ["risks", "a-hack"] },
   spies: { title: "Send spies", cost: 1, tension: 1, text: "Roll 4 or more: steal 1 compute, and your spy adds 1 to your next op. Fail: you pay them 2 capital.", record: ["risks", "model-weights-leak"] },
-  strike: { title: "Military strike", cost: 3, tension: 3, needsDC: true, text: "Against a player with a data centre. Roll 4 or more: it is destroyed (and the ones coupled to it go dark), and they lose their next turn. Win or lose, tension rises 3, and any treaty ends.", record: ["governments", "taiwan"] },
+  strike: { title: "Military strike", cost: 3, tension: 2, needsDC: true, text: "Against a player with a data centre. Roll 4 or more: it is destroyed (and the ones coupled to it go dark), and they lose their next turn. Win or lose, tension rises 2, and any treaty ends.", record: ["governments", "taiwan"] },
   laws: { title: "Lethal autonomous weapons", cost: 4, tension: 4, statesOnly: true, success: 3, text: "States only. Roll 3 or more: they lose 2 compute, a data centre, and their next turn. Win or lose, tension rises 4, you add 1 black token to your bag, and any treaty ends.", record: null },
 };
 
@@ -218,14 +219,15 @@ export const dcSpaces = (ring) => Array.from({ length: SIZES[ring] }, (_, i) => 
 
 export const recordHref = ([category, id]) => `/database/world/${category}${id ? `#${id}` : ""}`;
 
-// The course, met in the game: a reading or an idea from course.json where a move makes its point.
+// The course, met in the game: a record from course.json where a move makes its point. Its title and description are
+// read from the record when the page loads, so a corrected record corrects the game.
 export const COURSE = {
-  treaty: { text: "A treaty is words. The data centres it covers keep doing what they were built to do, whatever is signed: Easterling calls that an infrastructure's disposition.", href: "/database/course/ideas#disposition", label: "Disposition (Easterling, Extrastatecraft)" },
-  incident: { text: "Infrastructure becomes visible upon breakdown: you notice the grid, the cable, the cloud when it fails.", href: "/database/course/passages#star-p-382", label: "Star, p. 382" },
-  coupling: { text: "Tightly coupled systems leave no slack between one step and the next, so a small failure spreads before anyone can stop it.", href: "/database/course/ideas#complexity-and-coupling", label: "Complexity and coupling (Perrow)" },
-  export: { text: "Export controls build a politics into a chip: who may compute, and who may not.", href: "/database/course/ideas#artifacts-have-politics", label: "Artifacts have politics (Winner, as Star takes it up)" },
-  espionage: { text: "A course reading on the cultural politics of AI in China.", href: "/database/course/texts#cai-the-cultural-politics-of-artificial-intelligence-in-chin", label: "Cai, \"The Cultural Politics of Artificial Intelligence in China\"" },
-  center: { text: "Whoever gets here builds something that may no longer answer to them: technics out of control.", href: "/database/course/ideas#autonomous-technology", label: "Autonomous technology (Winner)" },
+  treaty: ["ideas", "disposition"],
+  incident: ["passages", "star-p-382"],
+  coupling: ["ideas", "complexity-and-coupling"],
+  export: ["ideas", "artifacts-have-politics"],
+  espionage: ["texts", "cai-the-cultural-politics-of-artificial-intelligence-in-chin"],
+  center: ["ideas", "autonomous-technology"],
 };
 
 // The class's own cards (September 28, students.json) that turn up on the board, by what is written on them.

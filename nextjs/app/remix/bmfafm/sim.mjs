@@ -34,10 +34,14 @@ function decide(kind, g, acts, rng) {
     const rest = acts.filter((a) => a.type !== "end");
     return rest.length ? rest[Math.floor(rng() * rest.length)] : acts[0];
   }
-  const cooperator = kind === "coop", traitor = kind === "traitor", racer = kind === "racer";
-  if (g.vote && !g.vote.done && !g.vote.covered) return find(acts, "vote", { yes: !racer });
+  // coop: signs, never builds in secret, inspects after an unexplained rise. naive: the same, but never inspects.
+  // builder: signs, builds in secret every turn, never breaks the treaty. traitor: signs, builds, and breaks it to sprint.
+  // racer: never signs.
+  const honest = kind === "coop" || kind === "naive", builder = kind === "builder", traitor = kind === "traitor", racer = kind === "racer";
+  const signs = !racer;
+  if (g.vote && !g.vote.done && !g.vote.covered) return find(acts, "vote", { yes: signs });
   if (g.queue.length) return find(acts, "card", { accept: racer && g.doom < 5 }) || acts[0];
-  if (g.campaign) return find(acts, "campaign", { back: !cooperator && pl.capital >= 3 }) || find(acts, "campaign", { back: false });
+  if (g.campaign) return find(acts, "campaign", { back: !honest && pl.capital >= 3 }) || find(acts, "campaign", { back: false });
   if (g.phase === "gate") {
     const reach = pl.ring === 2 ? (racer ? 0.2 : traitor ? 0.3 : 0.45) : racer ? 0 : traitor ? 0.2 : g.doom >= 6 ? 0 : 0.3;
     const toCenter = [0, 1, 2].filter((r) => r >= pl.ring).reduce((sum, r) => sum + Math.max(1, GATE_COST[r] - (g.seats[p].power === "efficient" ? 1 : 0)), 0);
@@ -46,14 +50,13 @@ function decide(kind, g, acts, rng) {
     return find(acts, go ? "step" : "stay") || find(acts, "stay");
   }
   if (g.phase !== "act") return acts[0];
-  // Act: one useful thing at a time, then end the turn.
-  if (traitor && find(acts, "secret")) return find(acts, "secret");
-  if (cooperator && g.treaty && g.lastNight > 0 && pl.capital >= 5 && !g.usedInspect && rng() < 0.5) {
+  if ((builder || traitor) && find(acts, "secret")) return find(acts, "secret");
+  if (kind === "coop" && g.treaty && g.lastNight > 0 && pl.capital >= 5 && !g.usedInspect && rng() < 0.5) {
     const t = acts.filter((a) => a.type === "inspect");
     if (t.length) return t[Math.floor(rng() * t.length)];
   }
-  const wantSafe = racer ? (pl.ring >= 2 && odds(pl) < 0.35) : odds(pl) < (cooperator ? 0.75 : 0.5);
-  if (find(acts, "safety") && wantSafe && (g.treaty || pl.compute >= 2 + (cooperator ? 0 : 3))) return find(acts, "safety");
+  const wantSafe = racer ? (pl.ring >= 2 && odds(pl) < 0.35) : odds(pl) < (honest ? 0.75 : 0.5);
+  if (find(acts, "safety") && wantSafe && (g.treaty || pl.compute >= 2 + (honest ? 0 : 3))) return find(acts, "safety");
   if (find(acts, "buy") && pl.capital >= 4) return find(acts, "buy");
   if (racer && !g.usedPower) { const pw = find(acts, "power", { t: leader(g, p) }) || find(acts, "power"); if (pw) return pw; }
   if (racer && !g.usedOp && g.tension < 6 && pl.capital >= 5) { const op = find(acts, "op", { id: "hack", t: leader(g, p) }); if (op) return op; }
@@ -78,9 +81,11 @@ function playOne(kinds, seed, setup) {
   return { g, moves, turns };
 }
 
+const goalStats = {}, seatStats = {};
 function run(label, kinds, count = kinds.length) {
-  const out = { win: 0, doom: 0, takeover: 0, war: 0, shared: 0 }, score = {}, n = {}, seatWins = {};
-  let rounds = 0, turns = 0, maxRounds = 0, errors = 0, treaties = 0, broken = 0, caught = 0, furthest = 0, compute = 0;
+  const out = { win: 0, doom: 0, takeover: 0, war: 0, shared: 0 }, score = {}, n = {};
+  const turnList = [];
+  let rounds = 0, maxRounds = 0, errors = 0, treaties = 0, broken = 0, caught = 0, cascades = 0, firstVote = 0;
   for (let i = 0; i < GAMES; i++) {
     const seed = 1000 * label.length + i;
     const rng = mulberry(seed + 7);
@@ -90,51 +95,51 @@ function run(label, kinds, count = kinds.length) {
     const seatKinds = kinds.map((_, s) => kinds[(s + shift) % count]);
     try {
       const { g, turns: t } = playOne(seatKinds, seed, setup);
-      furthest += Math.max(...g.players.map((x) => x.ring)); compute += g.players.reduce((a, x) => a + x.compute, 0) / count;
-      out[g.ended.kind]++; rounds += g.round; turns += t; maxRounds = Math.max(maxRounds, g.round);
-      if (g.ended.kind === "win") { const s = g.seats[g.ended.winner].key; seatWins[s] = (seatWins[s] || 0) + 1; }
-      g.ended.scores.forEach(({ p, total }) => { const k = seatKinds[p]; score[k] = (score[k] || 0) + total; n[k] = (n[k] || 0) + 1; });
-      treaties += g.stats.treaties; broken += g.stats.broken; caught += g.stats.caught;
+      out[g.ended.kind]++; rounds += g.round; turnList.push(t); maxRounds = Math.max(maxRounds, g.round);
+      g.ended.scores.forEach(({ p, total, met }) => {
+        const k = seatKinds[p]; score[k] = (score[k] || 0) + total; n[k] = (n[k] || 0) + 1;
+        const goal = g.seats[p].goal, gs = (goalStats[goal] ||= { dealt: 0, met: 0 }); gs.dealt++; if (met) gs.met++;
+        const ss = (seatStats[g.seats[p].key] ||= { n: 0, points: 0, safe: 0 }); ss.n++; ss.points += total;
+        if (g.ended.kind === "win" && g.ended.winner === p) ss.safe++;
+      });
+      treaties += g.stats.treaties; broken += g.stats.broken; caught += g.stats.caught; cascades += g.stats.cascades;
     } catch (err) {
       errors++;
       if (errors <= 3) console.log(`  ERROR in ${label}, seed ${seed}: ${err.stack.split("\n").slice(0, 3).join(" | ")}`);
     }
   }
-  const pct = (x) => `${Math.round((100 * x) / GAMES)}%`;
-  const avg = Object.fromEntries(Object.keys(score).map((k) => [k, (score[k] / n[k]).toFixed(2)]));
-  console.log(`${label.padEnd(26)} safe win ${pct(out.win).padStart(4)} · unsafe ${pct(out.doom).padStart(4)} · takeover ${pct(out.takeover).padStart(4)} · war ${pct(out.war).padStart(4)} · shared ${pct(out.shared).padStart(4)} | rounds ${(rounds / GAMES).toFixed(1)} (max ${maxRounds}), turns ${(turns / GAMES).toFixed(0)} | treaties ${(treaties / GAMES).toFixed(2)}, broken ${(broken / GAMES).toFixed(2)}, caught ${(caught / GAMES).toFixed(2)} | furthest ${(furthest / GAMES).toFixed(1)}, compute ${(compute / GAMES).toFixed(1)} | score ${JSON.stringify(avg)}${errors ? ` | ERRORS ${errors}` : ""}`);
-  return { out, avg, seatWins, errors };
+  const pct = (x) => `${Math.round((100 * x) / GAMES)}%`.padStart(4);
+  turnList.sort((a, b) => a - b);
+  const avg = Object.entries(score).map(([k, v]) => `${k} ${(v / n[k]).toFixed(2)}`).join(", ");
+  console.log(`| ${label} | ${pct(out.shared)} | ${pct(out.takeover)} | ${pct(out.war)} | ${pct(out.win)} / ${pct(out.doom)} | ${(rounds / GAMES).toFixed(1)} (max ${maxRounds}) | ${(turnList.reduce((a, b) => a + b, 0) / turnList.length).toFixed(0)} (${turnList[Math.floor(0.9 * turnList.length)]}) | ${(caught / GAMES).toFixed(2)} | ${(cascades / GAMES).toFixed(2)} | ${avg} |${errors ? ` ERRORS ${errors}` : ""}`);
+  return { errors };
 }
 
-console.log(`${GAMES} games per line\n`);
-const C = "coop", R = "racer", T = "traitor", X = "random";
+console.log(`${GAMES} games per line, five players unless said\n`);
+console.log("| table | shared win | AI takes over | world war | safe / unsafe win | rounds | turns (90th pct) | caught a game | cascades a game | average points |");
+console.log("|---|---|---|---|---|---|---|---|---|---|");
+const C = "coop", N = "naive", B = "builder", T = "traitor", R = "racer", X = "random";
 let errors = 0;
 const lines = [
-  ["5 random", [X, X, X, X, X]],
-  ["4 random", [X, X, X, X]],
-  ["3 random", [X, X, X]],
   ["5 cooperators", [C, C, C, C, C]],
-  ["5 racers", [R, R, R, R, R]],
-  ["5 traitors", [T, T, T, T, T]],
-  ["4 coop + 1 traitor", [T, C, C, C, C]],
-  ["4 coop + 1 racer", [R, C, C, C, C]],
-  ["3 coop + 2 traitors", [T, C, T, C, C]],
-  ["2 coop + 3 traitors", [T, C, T, C, T]],
-  ["mixed (2C 1T 1R 1X)", [C, T, R, C, X]],
-  ["3p: 3 cooperators", [C, C, C]],
-  ["3p: 2 coop + 1 traitor", [T, C, C]],
-  ["3p: 1 coop + 2 traitors", [T, C, T]],
-  ["3p: 3 traitors", [T, T, T]],
-  ["3p: 2 coop + 1 racer", [R, C, C]],
-  ["4p: 3 coop + 1 traitor", [T, C, C, C]],
-  ["4p: 4 cooperators", [C, C, C, C]],
+  ["3 cooperators", [C, C, C]],
+  ["5 racers (never sign)", [R, R, R, R, R]],
+  ["4 cooperators, 1 racer", [R, C, C, C, C]],
+  ["4 cooperators, 1 builder", [B, C, C, C, C]],
+  ["4 naive (never inspect), 1 builder", [B, N, N, N, N]],
+  ["3 cooperators, 2 builders", [B, C, B, C, C]],
+  ["2 cooperators, 3 builders", [B, C, B, C, B]],
+  ["1 cooperator, 4 builders", [B, B, B, C, B]],
+  ["5 builders", [B, B, B, B, B]],
+  ["4 cooperators, 1 traitor (breaks to sprint)", [T, C, C, C, C]],
+  ["3p: 2 cooperators, 1 builder", [B, C, C]],
+  ["3p: 3 builders", [B, B, B]],
+  ["4p: 3 cooperators, 1 builder", [B, C, C, C]],
+  ["5 random", [X, X, X, X, X]],
+  ["3 random", [X, X, X]],
 ];
-const wins = {};
-for (const [label, kinds] of lines.filter(([l]) => l.includes(ONLY))) {
-  const r = run(label, kinds);
-  errors += r.errors;
-  Object.entries(r.seatWins).forEach(([k, v]) => { wins[k] = (wins[k] || 0) + v; });
-}
-console.log("\nSafe wins by player, across every line:", JSON.stringify(wins));
+for (const [label, kinds] of lines.filter(([l]) => l.includes(ONLY))) errors += run(label, kinds).errors;
+console.log("\nPrivate goals, met / dealt:", Object.entries(goalStats).map(([k, v]) => `${k} ${Math.round((100 * v.met) / v.dealt)}%`).join(", "));
+console.log("Seats, average points and safe-win rate:", Object.entries(seatStats).map(([k, v]) => `${k} ${(v.points / v.n).toFixed(2)} (${Math.round((100 * v.safe) / v.n)}%)`).join(", "));
 if (errors) { console.log(`\n${errors} games broke.`); process.exit(1); }
 console.log("\nNo game broke.");

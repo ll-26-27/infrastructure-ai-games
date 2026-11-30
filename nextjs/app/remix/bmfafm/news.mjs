@@ -1,7 +1,7 @@
 // The front page after every round, from the CNA game's yearly front page: what happened at the table, told as news.
 // The labs and governments are real; every person named in the paper is made up.
 
-import { RING_NAMES, TREATY_ROUNDS } from "./data.mjs";
+import { RING_NAMES, TAKEOVER, TREATY_ROUNDS } from "./data.mjs";
 
 const FIRST = ["Chip", "Ada", "Max", "Nova", "Rex", "Lumen", "Vera", "Byron", "Pixel", "Juno", "Otto", "Echo", "Tess", "Moss", "Ivy", "Cosmo"];
 const LAST = ["Gigaflop", "Overfit", "Backprop", "Gradient", "Kilowatt", "Latency", "Bitwise", "Cache", "Tokenski", "Hashwell", "Byteman", "Parameter", "Petaflop", "Dropout", "Softmax", "Loopwell"];
@@ -108,7 +108,7 @@ export function writeNews(g, events, round) {
     add(total >= 3 ? 7 : 3, "The doom track", `Doom rises ${total} to ${rises[rises.length - 1].doom}`, `What raised it: ${causes.join("; ")}.`, "bad");
   }
   if (g.tension >= 7 && !over) add(6, "World", "The world on edge", `World tension stands at ${g.tension}. At 10, it is war.`, "bad");
-  if (g.doom >= 9 && !over) add(6, "World", "Scientists sound the alarm", `The doom track stands at ${g.doom}. At 12, the AI takes over.`, "bad");
+  if (g.doom >= 9 && !over) add(6, "World", "Scientists sound the alarm", `The doom track stands at ${g.doom}. At ${TAKEOVER}, the AI takes over.`, "bad");
   if (g.treaty && !over) brief.unshift(`The treaty has held ${g.treaty.rounds} of ${TREATY_ROUNDS} rounds.`);
 
   stories.sort((a, b) => b.weight - a.weight);

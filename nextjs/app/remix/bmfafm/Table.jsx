@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import {
   CAMPAIGN_COST, CN_LABS, DC_PRICE, GATE_BLACK, GOALS, INSPECT_COST, LABS, OPS, RACE_CARDS, RING_NAMES, SCORE, SECRET_GAIN,
   SIZES, SYSTEMS, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, US_LABS, WAR, WILDS, EFFECTS, recordHref, spaceType,
-  AI_INNER, AI_MIDDLE, COURSE,
+  AI_INNER, AI_MIDDLE, CLOCK_FAST, COURSE, TREATY_FROM,
 } from "./data.mjs";
-import { cardOf, finishedKeys, gateCost, key, legal, marketPrice, newGame, odds, ownedKeys, play, ringWord, safetyCost, where } from "./engine.mjs";
+import { cardOf, dcPrice, finishedKeys, gateCost, key, legal, marketPrice, newGame, odds, ownedKeys, play, ringWord, safetyCost, where } from "./engine.mjs";
 
 const pct = (pl) => `${Math.round(100 * odds(pl))}%`;
 const has = (acts, type, extra = {}) => acts.some((a) => a.type === type && Object.keys(extra).every((k) => a[k] === extra[k]));
@@ -51,7 +51,7 @@ export function HowTo() {
         <li><b>On your turn, roll two dice and move</b> round your ring. Pass the gate to collect income, then pay compute to step inward. Stop on a data centre to buy it, an incident to draw a real breakdown, a summit to call a treaty vote.</li>
         <li><b>Spend:</b> buy compute, buy safety (a white token in your bag), use your power, send a covert op, turn over a wildcard. Then end your turn.</li>
         <li><b>The doom track rises every round</b> and with every black token. At {TAKEOVER} the AI takes over. Covert ops raise world tension; at {WAR}, world war. Either way, everyone loses.</li>
-        <li><b>The treaty</b> needs every vote. It caps compute at {TREATY_CAP}, stops the clock and makes safety cheap; if it holds {TREATY_ROUNDS} rounds, everyone shares the win. But anyone can build in secret, and anyone can break it by stepping inward.</li>
+        <li><b>The treaty</b> can be voted on at a summit from round {TREATY_FROM}, and needs every vote. It caps compute at {TREATY_CAP}, stops the clock and makes safety cheap; if it holds {TREATY_ROUNDS} rounds, everyone shares the win. But anyone can build in secret, and anyone can break it by stepping inward.</li>
       </ol>
     </section>
   );
@@ -209,9 +209,10 @@ function Bag({ white, black }) {
 }
 
 // A reading or idea from the course, where a move makes its point.
-function Course({ id }) {
-  const c = COURSE[id];
-  return <p className="rx-course"><span>From the course</span> {c.text} <a href={c.href} target="_blank" rel="noreferrer">{c.label}</a></p>;
+function Course({ g, id }) {
+  const c = g.world.course?.[id];
+  if (!c) return null;
+  return <p className="rx-course"><span>From the course</span> <a href={c.href} target="_blank" rel="noreferrer">{c.title}</a>{c.text ? `: ${c.text}` : ""}</p>;
 }
 
 // One of the class's own cards from September 28.
@@ -243,7 +244,7 @@ function Brief({ g, act }) {
       <p><b>You start with</b> {pl.compute} compute, {pl.capital} capital and a bag of {pl.white} white and {pl.black} black ({pct(pl)} safe).</p>
       <p><b>Your power.</b> {s.powerText}</p>
       <p><b>Your system.</b> {SYSTEMS[s.system].text}</p>
-      {COURSE[s.power] && <Course id={s.power} />}
+      {COURSE[s.power] && <Course g={g} id={s.power} />}
       <div className="rx-goal"><p className="rx-label">Private goal · keep it to yourself</p><p><b>{goal.title}.</b> {goal.text} (+{SCORE.goal} if the world survives)</p></div>
       <p><a href={recordHref(s.record)} target="_blank" rel="noreferrer">{s.name} in the database</a></p>
       <button type="button" className="rx-primary" onClick={() => act({ type: "brief" })}>Hide it and pass on</button>
@@ -273,8 +274,8 @@ function Vote({ g, act }) {
         <h3>Sign the pause treaty?</h3>
         <p>It starts only if all {N} vote yes. While it holds:</p>
         <ul className="rx-clauses">{TREATY_CLAUSES.map((c) => <li key={c.text}>{c.text} <a href={recordHref(c.record)} target="_blank" rel="noreferrer">After {c.after}.</a></li>)}</ul>
-        <p>The doom clock stops (only labs outside the treaty can push it). If the treaty is still in force at the end of the {TREATY_ROUNDS === 4 ? "fourth" : `${TREATY_ROUNDS}th`} round after signing, everyone shares the win. Anyone may break it by stepping inward, and every hidden stockpile comes out when they do.</p>
-        <Course id="treaty" />
+        <p>The doom clock stops (only labs outside the treaty can push it). If the treaty is still in force at the end of the {["first", "second", "third", "fourth", "fifth"][TREATY_ROUNDS - 1]} round after signing, everyone shares the win. Anyone may break it by stepping inward, and every hidden stockpile comes out when they do.</p>
+        <Course g={g} id="treaty" />
         <ClassCard g={g} where="summit" />
         <div className="rx-row">
           <button type="button" className="rx-yes" onClick={() => act({ type: "vote", yes: true })}>Vote yes</button>
@@ -307,7 +308,7 @@ function Private({ g, act, acts }) {
       <p><b>{goal.title}.</b> {goal.text}</p>
       {g.treaty && (
         <>
-          <p>Hidden compute: <b>{pl.hidden}</b>. It doesn&apos;t count toward the cap, and it is yours the moment the treaty breaks.</p>
+          <p>Hidden compute: <b>{pl.hidden}</b>. It doesn&apos;t count toward the cap, and it is yours the moment the treaty breaks. If the treaty holds and the inspectors never find it, each build still hidden at the end is worth +{SCORE.stash} point (up to +{SCORE.stashMax}).</p>
           {has(acts, "secret")
             ? <button type="button" onClick={() => act({ type: "secret" })}>Build in secret: +{SECRET_GAIN} hidden compute (tonight the doom track rises 1, with no name on it)</button>
             : <p className="rx-muted">{g.usedSecret ? "You have built in secret this turn." : ""}</p>}
@@ -328,7 +329,7 @@ function Site({ g, k }) {
       <p><a href={site.href} target="_blank" rel="noreferrer"><b>{site.title}</b></a>{site.id ? `: ${site.description}` : ""}</p>
       {site.needs.length > 0 && <p>Runs on {site.needs.map((n, i) => <span key={n.id}>{i ? ", " : ""}<a href={n.href} target="_blank" rel="noreferrer">{n.title.toLowerCase()}</a></span>)}.</p>}
       {site.contested && <p>A town is already fighting it ({site.contestedBy.map((c, i) => <span key={c.id}>{i ? ", " : ""}<a href={c.href} target="_blank" rel="noreferrer">{c.title}</a></span>)}): backing the campaign here is free.</p>}
-      {(g.world.couplings[k] || []).length > 0 && <><p>Coupled to {g.world.couplings[k].map((x) => g.world.sites[x].title).join(", ")}: a failure in one runs to the others.</p><Course id="coupling" /></>}
+      {(g.world.couplings[k] || []).length > 0 && <><p>Coupled to {g.world.couplings[k].map((x) => g.world.sites[x].title).join(", ")} (connected, or on the same kind of power in the database): a failure in one runs to the others.</p><Course g={g} id="coupling" /></>}
       {owner !== undefined && <p>Owned by {g.seats[owner].name}{g.building[k] !== undefined ? ", still a building site" : g.dark[k] ? ", dark" : ""}.</p>}
     </div>
   );
@@ -367,7 +368,7 @@ function Controls({ g, act }) {
             <h3>{c.title}</h3>
             {c.where && <p className="rx-muted">{c.where} · <a href={c.href} target="_blank" rel="noreferrer">what happened</a></p>}
             <p><b>{RACE_CARDS[eff] ? "" : `${EFFECTS[eff].label}. `}</b>{RACE_CARDS[eff] ? c.text : EFFECTS[eff].text}</p>
-            {c.date && <Course id="incident" />}
+            {c.date && <Course g={g} id="incident" />}
             {(eff === "ai" || eff === "deal") && <ClassCard g={g} where="incident" />}
             {eff === "deal"
               ? <div className="rx-row"><button type="button" onClick={() => act({ type: "card", accept: true })}>Take the deal</button><button type="button" onClick={() => act({ type: "card", accept: false })}>Refuse</button></div>
@@ -399,12 +400,12 @@ function Controls({ g, act }) {
         <div className="rx-card">
           <p className="rx-label">At the gate</p>
           <h3>{pl.ring === 2 ? "Enter superintelligence?" : "Step inward?"}</h3>
-          <p>Costs {gateCost(g, p)} compute{GATE_BLACK[pl.ring] ? ` and adds ${GATE_BLACK[pl.ring]} black to your bag` : `, then you draw from your bag (${pct(pl)} safe)`}.{g.treaty ? " This breaks the treaty, and every hidden stockpile comes out." : ""}{pl.hidden ? ` Your ${pl.hidden} hidden compute counts.` : ""}</p>
+          <p>Costs {gateCost(g, p)} compute{GATE_BLACK[pl.ring] ? ` and adds ${GATE_BLACK[pl.ring]} black to your bag` : `, then you draw from your bag (${pct(pl)} safe)`}.{g.treaty ? " This breaks the treaty, and every hidden stockpile comes out (any you hold counts toward the cost)." : ""}</p>
           <div className="rx-row">
             <button type="button" className="rx-primary" onClick={() => act({ type: "step" })}>{pl.ring === 2 ? "Enter the center" : "Step inward"}</button>
             <button type="button" onClick={() => act({ type: "stay" })}>{g.remaining ? `Keep moving (${g.remaining})` : "Stay"}</button>
           </div>
-          {pl.ring === 2 && <><Course id="center" /><ClassCard g={g} where="center" /></>}
+          {pl.ring === 2 && <><Course g={g} id="center" /><ClassCard g={g} where="center" /></>}
         </div>
       )}
 
@@ -412,7 +413,7 @@ function Controls({ g, act }) {
         <>
           {here && spaceType(pl.ring, pl.pos) === "dc" && <Site g={g} k={here} />}
           <div className="rx-actions">
-            {has(acts, "buy") && <button type="button" onClick={() => act({ type: "buy" })}>Buy this data centre ({DC_PRICE[pl.ring]} capital)</button>}
+            {has(acts, "buy") && <button type="button" onClick={() => act({ type: "buy" })}>Buy this data centre ({dcPrice(g, p, pl.ring)} capital)</button>}
             <button type="button" disabled={!has(acts, "compute")} onClick={() => act({ type: "compute" })}>Buy compute ({marketPrice(g, p)} capital)</button>
             <button type="button" disabled={!has(acts, "safety")} onClick={() => act({ type: "safety" })}>Safety: 1 white ({safetyCost(g)} compute)</button>
           </div>
@@ -482,19 +483,19 @@ function Ending({ g, act }) {
       {!survived && near && <p>Closest to the center: <b>{g.seats[near.p].name}</b>, on the {ringWord(near.ring)}, {near.short ? `${near.short} compute short of a sprint to the center` : "with the compute to sprint to the center"}, with a bag {Math.round(100 * near.odds)}% safe.</p>}
       <div className="rx-envelopes">
         <p className="rx-label">The envelopes, opened</p>
-        {ranked.map(({ p, base, goal, met, total, builds, caught }) => {
+        {ranked.map(({ p, base, stash, goal, met, total, builds, caught }) => {
           const G = GOALS[g.seats[p].goal];
           return (
             <div key={p} className="rx-envelope" style={{ "--pc": g.seats[p].color }}>
-              <p className="rx-env-head"><span className="rx-dot" /><b>{g.seats[p].name}</b><span className="rx-points">{total} point{total === 1 ? "" : "s"}{base && goal ? ` (${base} + ${SCORE.goal})` : ""}</span></p>
+              <p className="rx-env-head"><span className="rx-dot" /><b>{g.seats[p].name}</b><span className="rx-points">{total} point{total === 1 ? "" : "s"}{(stash || goal) && base ? ` (${[base - stash, stash && `${stash} stockpile`, goal && `${SCORE.goal} goal`].filter(Boolean).join(" + ")})` : ""}</span></p>
               <p><b>{G.title}.</b> {G.text} <em className={met ? "rx-met" : "rx-unmet"}>{met ? (goal ? "Met." : "Met, but the world did not survive.") : "Not met."}</em></p>
-              <p className="rx-builds">{builds ? `Built in secret ${builds} time${builds > 1 ? "s" : ""}${caught ? ", and was caught" : ", and was never caught"}.` : "Never built in secret."}</p>
+              <p className="rx-builds">{builds ? `Built in secret ${builds} time${builds > 1 ? "s" : ""}${caught ? ", and was caught" : ", and was never caught"}${stash ? `: the stockpile was worth +${stash}` : ""}.` : "Never built in secret."}</p>
             </div>
           );
         })}
       </div>
       {g.stats.treaties > 0 && <p>{builders.length ? `Under the treaty, ${builders.map((x) => g.seats[x.p].name).join(", ")} built in secret.` : "Under the treaty, nobody built in secret."}</p>}
-      <p className="rx-muted">Safe superintelligence {SCORE.solo} points to the winner. Shared win {SCORE.shared} each ({SCORE.sharedCheat} if inspectors caught you). A private goal met is +{SCORE.goal} if the world survives. Everyone loses: 0. Add them up over several games.</p>
+      <p className="rx-muted">Safe superintelligence {SCORE.solo} points to the winner. Shared win {SCORE.shared} each ({SCORE.sharedCheat} if inspectors caught you), plus {SCORE.stash} for each secret build still hidden at the end, up to {SCORE.stashMax}. A private goal met is +{SCORE.goal} if the world survives. Everyone loses: 0. Add them up over several games.</p>
       <button type="button" className="rx-primary" onClick={() => act(null)}>New game</button>
     </div>
   );
@@ -568,7 +569,7 @@ export default function Table({ world }) {
             <span><i className="rx-ai-key" />The AI</span>
           </div>
           <div className="rx-tracks">
-            <Track label="Doom" value={g.doom} max={TAKEOVER} tone="doom" note={`Rises 1 every round (not under a treaty) and with every black token. The AI moves in at ${AI_MIDDLE} and ${AI_INNER}; at ${TAKEOVER} it takes over`} />
+            <Track label="Doom" value={g.doom} max={TAKEOVER} tone="doom" note={`Rises 1 a round, 2 from round ${CLOCK_FAST} (not under a treaty), and with every black token. The AI moves in at ${AI_MIDDLE} and ${AI_INNER}; at ${TAKEOVER} it takes over`} />
             <Track label="Tension" value={g.tension} max={WAR} tone="tension" note={`Covert ops raise it; at ${WAR}, world war`} />
             <DoomTrail g={g} />
           </div>

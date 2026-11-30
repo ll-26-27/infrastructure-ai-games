@@ -328,7 +328,9 @@ export default function Town3D({ s, setS, setLog, setPhase, tutorial, onTutorial
     }
 
     const stop = startLoop(stage, step, draw, hudTick);
-    stage.renderer.domElement.focus();
+    // The page can still be scrolled to where "Start" was pressed: bring the whole town into view, turn bar and meters included.
+    el.closest(".bd-inside")?.scrollIntoView({ block: "start" });
+    stage.renderer.domElement.focus({ preventScroll: true });
     return () => { stop(); stopKeys(); stage.dispose(); };
   }, []);
 

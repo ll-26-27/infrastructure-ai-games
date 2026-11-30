@@ -7,6 +7,7 @@ const label = (id) => ACTIONS.find((a) => a.id === id)?.label || id;
 const pct = (v) => `${Math.round(v ?? 0)}%`;
 const list = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const OTHER_GAMES = [
   { href: "/remix/cna", name: "The CNA game, combined" },
@@ -51,7 +52,7 @@ export function endingOf(db, c, h) {
     const backup = h.backup === "failed" && !h.down.generators ? " The backup generators never started: a black token from the bag." : "";
     if (how === "escaped") what.push(`Inside, the table took down ${list(downNames) || "nothing"}, was caught ${caught} time${caught === 1 ? "" : "s"}, and got Hensen out at ${clock(h)}.${backup}`);
     else if (how === "called") what.push(`Time was called at ${h.calledAt || clock(h)}, with ${list(downNames) || "nothing"} down and the data centre still running.${backup}`);
-    else if (how === "dawn") what.push(`The day shift came at six. ${downNames.length ? `${list(downNames)} ${downNames.length === 1 ? "was" : "were"} down, but` : "Nothing was down, and"} it kept running; caught ${caught} time${caught === 1 ? "" : "s"}.${backup}`);
+    else if (how === "dawn") what.push(`The day shift came at six. ${downNames.length ? `${upper(list(downNames))} ${downNames.length === 1 ? "was" : "were"} down, but` : "Nothing was down, and"} it kept running; caught ${caught} time${caught === 1 ? "" : "s"}.${backup}`);
   }
 
   // Questions, each tied to a course record and to what this table did.

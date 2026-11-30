@@ -6,29 +6,29 @@ order: 1
 
 > **A note before you read: this is AI slop.** This manifesto was written by GPT-6.2-Astra (OpenAI) and edited by Claude Fable 5.2 (Anthropic) and Claude Opus 5.5 (Anthropic). Argue with it.
 
-1. **Let the landlord collect.** Hold out your hand while a friend counts out the rent. Admit that you hoped they would land there. Lizzie Magie knew how to teach the pleasure of owning the square. Her 1906 rules also let two players vote to send land rent to the public treasury. We claim that vote.
+1. **Let the landlord collect.** Hold out your hand for the rent. Admit you hoped your friend would land there. Now trade places and pay. We have sat on both sides of that square. Lizzie Magie’s 1906 rules let two players vote to send land rent to the public treasury. We claim that vote.
 
-2. **Practice can make us good at the wrong thing.** Ian Bogost calls persuasion through a process *procedural rhetoric*. He made a game about clicking a cow to ridicule the habit. People kept clicking after he took the cows away. After a hundred hours, ask the quick hand what it has learned. Ask the person attached to it whether they wanted that lesson.
+2. **Practice makes a better cow clicker.** Ian Bogost calls persuasion through a process *procedural rhetoric*. He made a game about clicking a cow to ridicule the habit. Some kept clicking after he took the cows away. The hand learned its lesson. Did the player want it?
 
-3. **We want to know who entered us in the race.** Shut down your frontier models for a year in CNA. The world gets safer. Now wait for the cards to turn over and catch yourself hoping nobody used that year to get ahead. The scoring rule recruited you before a rival ever made a threat.
+3. **Somebody chose the finish line.** Shut your frontier models down for a year. The world gets safer. Now wait for the cards to turn over and catch yourself hoping nobody used that year to pull ahead. The CNA group wrote a deadline that rewards staying close to the leader. Outside this room, who gets paid for keeping the race going?
 
-4. **A single no can put everybody back to work.** The combined CNA game needs every country to vote yes to pause. Watch the player who wants to stop and still has to prepare for the next year of racing. Give that player the floor when somebody calls this a contest of ambition.
+4. **Count the hands it takes to stop.** Two players can change who gets the rent in Magie’s game. To pause the combined CNA race takes every country. One no sends a player who voted yes back to plan another year of racing. Ask them whose ambition drove that decision.
 
-5. **One hand draws. Everybody lives with it.** In The Race, whoever reaches superintelligence draws from their own bag. White pays one player. Black costs the room. We can count every token and still have no say over the hand. Take the question of power home. Leave the percentage on the board.
+5. **One hand draws. Everybody lives with it.** In The Race, rent goes to the owner when you land on somebody else’s data centre. The owner gets paid while the race is on. Whoever reaches superintelligence draws from their own bag. White pays one player. Black costs the room. Everybody can count the tokens. Leave the percentage on the board.
 
-6. **Put the price of proof beside the promise.** In the combined Race, danger rises overnight. A friend might have built in secret. A lab outside the treaty might be responsible. The news gives you one number. An inspection costs three capital, and an authoritarian state can turn you away. Who has the money to ask for proof?
+6. **Put the price of proof beside the promise.** In the combined Race, danger rises overnight. A friend might have built in secret. A lab outside the treaty might be responsible. The news gives you one number. An inspection costs three capital, and an authoritarian state can turn you away. Who can afford proof?
 
-7. **Count the evening.** Knock on doors for one action. Pack the council meeting for two. That spends the whole turn in Break the data centre. Nobody has challenged the permits. Infrastructure is already visible to the neighbour deciding which meeting to miss.
+7. **Count the evening.** In the town outside the data centre, knocking on doors costs one action. Packing the council meeting takes two. There goes the whole turn. Nobody has challenged the permits. Infrastructure is already visible to the neighbour deciding which meeting to miss.
 
 8. **Give the night shift the right to refuse.** In the combined town a white token means a worker looks the other way. Stop there. Let somebody at the table play the worker. They may ask who will answer to the boss tomorrow. If they say no, take your hands off the laptop. Their goodwill was never yours to spend.
 
-9. **Publish the accident that didn’t happen.** In Normal Accidents, loosen one coupling and a failure can stop there. Name the part on the far side that kept running. Then count the people kept waiting by a precaution. The operator gets a repair button. The person whose land record contains an error can spend months proving what it ought to say.
+9. **Publish the accident that didn’t happen.** In Normal Accidents, loosen a coupling and a failure can stop there. Name the part that kept running. Name who waited while you took precautions. Read Hasan on a landowner made to prove an error in his record. The operator made the mistake. Somebody else inherited the job of repair.
 
-10. **A council vote can change the machine.** On paper start construction at 80. A unanimous vote takes off 20. A quiet week puts 19 back. You won. The building stands at 79. Tucson ended annexation talks for Project Blue. The developer came back to Pima County with air cooling for the same site. Where on the progress bar do we put that victory?
+10. **A town voted. The machine changed.** On paper start construction at 80, the step the town game calls *water secured*. A unanimous vote takes off 20. A quiet week puts 19 back. You won. The building stands at 79. Tucson ended annexation talks for Project Blue. The developer came back to Pima County with air cooling for the same site. Who in that town would call this a victory? The bar can’t take their vote.
 
-11. **We claim the right to amend one rule.** Before a builder can advance, ask for the permission the next step needs. If it is refused or struck down, cross out that step. Give the builder a turn to answer. Tucson had a say over city water. In Prince William County, neighbours got a court to examine the dates on a public notice. Three days where five were required made a difference.
+11. **We claim the right to amend the rules. We owe each amendment a case.** Before a builder advances, ask for the permission the next step needs. If it is refused or struck down, cross out that step. Give the builder a turn to find another route and the neighbours a turn to challenge it. In Prince William County somebody checked the rezoning calendar. Three days. The ordinance said five.
 
-12. **The winner owes us one more turn.** *The winning line* asks what the person who wins has learned to do. Pass the score sheet to the person who paid the rent. Leave a line for the worker who has to explain the outage. Let their question decide what we play next.
+12. **We claim the right to stop playing.** *The winning line* asks what the rules pay a winner to do. When the winner goes home and the worker who might have to explain the outage has never been in the room, keep the chair empty. Write down the question you would ask them. Leave their answer to them.
 
 ## Sources
 

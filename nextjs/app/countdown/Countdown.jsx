@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 const units = [["days", 86400], ["hours", 3600], ["minutes", 60], ["seconds", 1]];
 
 // Until the target time this is a clock. After it, the clock gives way to the games.
-export default function Countdown({ target, games = [], note }) {
+export default function Countdown({ target, games = [], note, open = false }) {
   const end = new Date(target).getTime();
   const [now, setNow] = useState(null);
   useEffect(() => {
@@ -15,7 +15,7 @@ export default function Countdown({ target, games = [], note }) {
     return () => clearInterval(timer);
   }, []);
   const when = new Date(target).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
-  if (now !== null && now >= end) {
+  if (open || (now !== null && now >= end)) {
     return (
       <>
         <h1>{games.length ? "Your games are ready." : "It's ready."}</h1>

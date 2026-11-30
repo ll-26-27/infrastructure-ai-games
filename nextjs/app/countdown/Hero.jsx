@@ -13,14 +13,15 @@ const games = [
 ];
 const visual = sectionVisuals.countdown;
 
-export default function CountdownHero({ as: Tag = "section", ...rest }) {
+export default function CountdownHero({ as: Tag = "section", open = false, children, ...rest }) {
   return (
     <Tag className="cd" {...rest}>
       <div className="cd-media" aria-hidden="true">
         <img src={visual.image} alt="" decoding="async" fetchPriority="high" style={{ objectPosition: visual.focus }} />
       </div>
       <p className="cd-eyebrow">SOC-STD 98to</p>
-      <Countdown target={target} games={games} note="You made pieces of a game. Now AI is pulling them together into several versions of the game. Come back when the clock runs out and play." />
+      <Countdown target={target} games={games} note="You made pieces of a game. Now AI is pulling them together into several versions of the game. Come back when the clock runs out and play." open={open} />
+      {children}
     </Tag>
   );
 }

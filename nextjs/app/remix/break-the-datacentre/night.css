@@ -232,3 +232,15 @@ details.btd-rules[open] > summary { margin-bottom: 16px; }
 .btn-screen-wait .btd-small { font-size: 22px; max-width: 900px; margin: 0 auto; }
 .btn-screen-wait h1 { font-size: 56px; }
 .btn-screen-side .btn-watch { list-style: none; padding-left: 0; }
+
+/* The ending: Play again (and Go in anyway) stay at the bottom of the window while the table reads down. */
+.btn-ending > .btd-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 18px; padding: 12px 0 14px; border-top: 1px solid var(--line); background: var(--wash); }
+.btn-stage.is-covered .btn-overlay > .btn-panel.btn-ending { overflow: visible; }
+
+/* The night's top bar in a narrow window: two rows (the clock, suspicion and the keyboard; then the three needs in a line), and the map sized to what is left. */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .btn-hud:has(.btn-pillars) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 22px; }
+  .btn-hud:has(.btn-pillars) > .btn-hud-cell:has(.btn-pillars) { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .btn-hud:has(.btn-pillars) .btn-pillars { flex-wrap: nowrap; }
+  .btn-game.is-playing:has(.btn-pillars) .btn-stage:not(.is-covered) { height: calc(100vh - 180px); }
+}

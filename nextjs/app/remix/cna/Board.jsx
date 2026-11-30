@@ -393,8 +393,14 @@ export function Morning({ game, entry, onDone, course }) {
     const called = game.vote && !game.vote.result ? game.players.filter((p) => (game.vote.called || []).includes(p.id)) : [];
     if (game.vote && !game.vote.result) lines.push({ title: "A pause is called", body: `${called.length ? `${names(called)} ${called.length > 1 ? "call" : "calls"} for a pause.` : "A pause has been called."} ${game.year} opens with a vote, and the pause starts only if every country votes yes.`, tone: "reinforce" });
   }
+  // The page follows the story down: each line, the course note and the button come into view as they appear.
+  const follow = (e) => {
+    if (e.animationName !== "cx-appear") return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    e.target.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  };
   return (
-    <section className="cx-morning">
+    <section className="cx-morning" onAnimationStart={follow}>
       <div className="cx-sun" aria-hidden="true">☀️</div>
       <p className="eyebrow">Morning, {entry.year}</p>
       <h2>Everyone wakes up. The narrator tells what happened in the night.</h2>

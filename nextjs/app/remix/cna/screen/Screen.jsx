@@ -18,6 +18,10 @@ export default function Screen({ course }) {
     return () => { bc?.close(); window.removeEventListener("storage", onStorage); };
   }, []);
 
+  // Each new phase starts at the top of the screen (the morning scrolls down to follow its story).
+  const phase = state?.phase;
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [phase]);
+
   const game = state?.game;
   if (!game || state.phase === "setup") {
     return (

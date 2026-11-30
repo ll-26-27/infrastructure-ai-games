@@ -2,7 +2,7 @@
 // each tied to an idea from the course that the game acted out and to something this table did; and where to go next.
 // The laptop and the class screen both show it.
 
-import { odds } from "./engine.mjs";
+import { TENSION_COOLS, odds } from "./engine.mjs";
 
 const THE = new Set(["United States", "United Kingdom", "European Union", "UAE"]);
 // A country's name as a sentence says it: "the United States", or "The United States" at the start.
@@ -67,6 +67,7 @@ export function whatHappened(game) {
     const low = [...left].sort((a, b) => a.bars.econ - b.bars.econ)[0];
     lines.push(`The race costs every country 3 economy a year. By ${game.history.at(-1).year} the countries still standing averaged ${avg} economy, below the 15 that keeps the money coming, and they gave out together; ${the(low.name)} was lowest, at ${low.bars.econ}.`);
   }
+  if (e?.title === "World war.") lines.push(`World tension started at ${game.history[0].worldBefore.tension} and reached 100 in ${game.history.at(-1).year}: the moves the table made raised it faster than the ${TENSION_COOLS} it eases each year.`);
   const draw = decisive;
   if (draw) {
     const p = game.players.find((q) => q.id === draw.who);

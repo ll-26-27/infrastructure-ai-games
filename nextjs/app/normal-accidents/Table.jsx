@@ -282,6 +282,14 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
   const op = operatorOf(game);
   const p = game.proposal;
   const P = p && PROPOSALS[p.kind];
+  // Bring the proposal to the top of the side column (which scrolls on its own on a laptop), clear of the end bar.
+  const toProposal = () => {
+    const el = document.querySelector(".na-play .na-loop");
+    if (!el) return;
+    const side = el.closest(".na-side");
+    if (side && side.scrollHeight > side.clientHeight) side.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top - side.getBoundingClientRect().top + side.scrollTop - 8), behavior: "smooth" });
+    else el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const target = p?.target ? label(p.target) : "";
   const speed = speedOf(game);
   const demand = askedOf(game);
@@ -441,6 +449,13 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
               <div className="na-card na-end">
                 {has(game, "speed") && <p className={speed < demand ? "na-warn" : "na-meta"}>Speed {speed}, {demand} asked for.{speed < demand ? " You fall short: the system will grow." : ""}</p>}
                 <p className="na-meta">{game.actions} {game.actions === 1 ? "action" : "actions"} left.</p>
+                {/* The proposal sits far down the column in a busy round: say here that it is still waiting, and what happens if nobody decides. */}
+                {p?.status === "open" && (
+                  <p className="na-warn na-open-proposal">
+                    {p.fatigue ? "The agent's proposal goes through unless you stop it." : "The agent's proposal is waiting: if nobody approves it, it is stopped (−1 speed)."}{" "}
+                    <button type="button" className="na-link-button" onClick={toProposal}>To the proposal</button>
+                  </p>
+                )}
                 {summitDue ? (
                   <>
                     <p className="na-meta">This round ends with a summit: the table decides on a pause treaty before the accidents happen.</p>

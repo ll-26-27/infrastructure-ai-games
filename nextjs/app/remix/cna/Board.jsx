@@ -89,7 +89,7 @@ export function Topline({ game, year }) {
 function Meter({ label, hint, value, color, note }) {
   return (
     <div className={`cx-meter${value >= 75 ? " is-hot" : ""}`} title={hint}>
-      <span>{label} <b>{value}</b> <small>/ 100{note ? ` · ${note}` : ""}</small></span>
+      <span>{label} <b>{value}</b> <small>/ 100{note && <><i className="cx-dot"> · </i><span className="cx-note">{note}</span></>}</small></span>
       <div className="cx-track"><i style={{ width: `${value}%`, background: color }} /></div>
     </div>
   );

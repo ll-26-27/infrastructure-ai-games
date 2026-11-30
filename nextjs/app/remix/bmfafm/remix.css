@@ -294,3 +294,5 @@
 @media (min-width: 1600px) {
   .rx-screenview.rx-ended .rx-tracks, .rx-screenview.rx-ended .rx-screen-goals, .rx-screenview .rx-next, .rx-screenview .rx-next-label { display: none; }
 }
+/* The questions' "Read it" links are for the laptop; on the class screen they would be two stray words. */
+.rx-screenview .rx-questions a { display: none; }

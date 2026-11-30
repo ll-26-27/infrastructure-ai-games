@@ -21,7 +21,7 @@ const EMBEDS = {
   "cna-roll": { Part: AgiRoll, title: "The CNA game: the hidden roll", caption: "The rule that decides the ending in the CNA group's game. Move the safety bar and watch where the risk stops.", href: "/cna-game", play: "Play the CNA game" },
   "break-odds": { Part: BreakOdds, title: "Break the data centre: what support buys", caption: "Every action in part one, from the group's rules. Public support stops nothing by itself; move it and see what it changes.", href: "/break-the-datacentre", play: "Play Break the data centre" },
   "town-bag": { Part: TownBag, title: "Break the data centre, combined: the town's bag", caption: "The bag from the combined game, as it appears there. Set how part one went, then draw.", href: "/remix/break-the-datacentre", play: "Play the combined game" },
-  "na-approve": { Part: Approvals, title: "Normal Accidents: the agent's proposal", caption: "Approve, stop, or spend an action to look at the next marble first, as the operator can each round. Count how often approving is the wrong call, what looking costs, and what the game does on the fourth approval.", href: "/normal-accidents", play: "Play Normal Accidents" },
+  "na-approve": { Part: Approvals, title: "Normal Accidents: the agent's proposal", caption: "Approve, stop, or spend an action to look at the next marble first, as the operator can from the fourth round on. Count how often approving is the wrong call, what looking costs, and what the game does on the fourth approval.", href: "/normal-accidents", play: "Play Normal Accidents" },
 };
 
 // The H2s of the essay, as links above its text: the same slugs rehype-slug gives the headings.

@@ -25,6 +25,8 @@ The game comes in stages, so a new table learns it a piece at a time. Each piece
 
 You lose if the users go down, if four parts are down at once, or if public support runs out.
 
+The full game is 11 rounds, about 25 minutes. When time is short, the short game plays the 7 latest rounds, from November 12, 2026, in about 17 minutes, with the pieces arriving in the same order.
+
 ## Your three games, inside it
 
 - **The CNA game:** the front page after every round, as your game tells each year as a news report; and everyone choosing at once, thumbs up or down on three, as every country picks its card in secret.

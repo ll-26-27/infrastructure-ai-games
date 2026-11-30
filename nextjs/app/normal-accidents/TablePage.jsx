@@ -37,7 +37,7 @@ export default async function TablePage() {
         <Table parts={d.parts} events={d.events} lenses={d.lenses} proposals={d.proposals} intro={(
           <>
             <header className="home-heading na-heading">
-              <p className="eyebrow">The course&apos;s own game, with all three groups&apos; games inside it · cooperative · 3 to 5 players · about 20 minutes</p>
+              <p className="eyebrow">The course&apos;s own game, with all three groups&apos; games inside it · cooperative · 3 to 5 players · about 25 minutes, or 17 for the short game</p>
               <h1>Normal Accidents</h1>
               <p className="na-lede">You run the system that runs AI, from the gas plants to the users, through {d.events.length} real accidents from {dateRange(d.events)}, four a round. Charles Perrow&apos;s claim is that in a system like this, accidents are normal. Can you get it to today?</p>
             </header>

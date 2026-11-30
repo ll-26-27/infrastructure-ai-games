@@ -134,9 +134,9 @@ function rand(game) {
 const pick = (game, list) => list[Math.floor(rand(game) * list.length)];
 
 // The rounds: the accidents in date order, EVENTS_PER_ROUND at a time.
-export function roundsOf(events) {
+export function roundsOf(events, perRound = EVENTS_PER_ROUND) {
   const rounds = [];
-  for (let i = 0; i < events.length; i += EVENTS_PER_ROUND) rounds.push(events.slice(i, i + EVENTS_PER_ROUND));
+  for (let i = 0; i < events.length; i += perRound) rounds.push(events.slice(i, i + perRound));
   return rounds;
 }
 
@@ -170,16 +170,17 @@ export function supportOf(game) {
 }
 export const buildOf = (game) => Math.round((100 * game.grown) / GROWTH.length);
 
-export function newGame(events, { lenses = LENS_IDS, seed = 1 } = {}) {
+export function newGame(events, { lenses = LENS_IDS, seed = 1, perRound = EVENTS_PER_ROUND, actions = ACTIONS_PER_TURN } = {}) {
   const game = {
     seed,
     rng: seed >>> 0,
-    rounds: roundsOf(events),
+    rounds: roundsOf(events, perRound),
+    actionsPerRound: actions,
     round: 0,
     phase: "plan", // "plan": decide and act; "report": what happened; "over"
     lenses: lenses.filter((l) => LENS_IDS.includes(l)),
     lensUsed: {},
-    actions: ACTIONS_PER_TURN,
+    actions,
     health: Object.fromEntries(PART_IDS.map((id) => [id, MAX_HEALTH])),
     couplings: COUPLINGS.map((c) => ({ ...c, loose: false })),
     devices: {},
@@ -517,7 +518,7 @@ export function nextRound(game) {
   const g = clone(game);
   g.round += 1;
   g.phase = "plan";
-  g.actions = ACTIONS_PER_TURN;
+  g.actions = g.actionsPerRound || ACTIONS_PER_TURN;
   g.lensUsed = {};
   g.bonus = 0;
   g.lockdown = false;

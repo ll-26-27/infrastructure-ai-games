@@ -43,10 +43,15 @@ export async function loadGameData() {
     return { ...p, label: LABELS[p.id], title: r.title, description: r.description, href: worldHref(p.id) };
   });
 
+  // A few events have no place in the database: name the organisation they exposed, if any, or say so.
+  const placeOf = (e) => {
+    const org = (e.exposed || []).map((id) => records.get(id)).find((r) => r && ["labs", "governments", "compute", "datacentres"].includes(r.category) && !PARTS.some((p) => p.id === r.id));
+    return org ? org.title : "Place not recorded";
+  };
   const events = [...shelves.world.events]
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
     .map((e) => ({
-      id: e.id, date: e.date, title: e.title, where: e.where, kind: e.kind, trigger: e.trigger, exposed: e.exposed || [],
+      id: e.id, date: e.date, title: e.title, where: e.where || placeOf(e), kind: e.kind, trigger: e.trigger, exposed: e.exposed || [],
       exposedRecords: (e.exposed || []).filter((id) => records.has(id)).map((id) => ({ id, title: records.get(id).title, href: worldHref(id) })),
       becomes: e.becomes && records.has(e.becomes) ? { id: e.becomes, title: records.get(e.becomes).title, href: worldHref(e.becomes) } : null,
       sources: e.sources || [],

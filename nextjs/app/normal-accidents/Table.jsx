@@ -12,6 +12,7 @@ import {
 } from "./rules.mjs";
 
 export const CHANNEL = "normal-accidents";
+const SHORT_ROUNDS = 7; // the short game: the latest accidents, about 17 minutes
 
 // Tell the class screen (another window in the same browser) what is on the table.
 function broadcast(message) {
@@ -202,8 +203,8 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
   }, [game, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = (f) => setGame((g) => f(g));
-  const start = () => {
-    setGame(newGame(events, { lenses: lenses.map((l) => l.id).filter((id) => chosen.includes(id)), seed }));
+  const start = (ids = chosen, short = false) => {
+    setGame(newGame(short ? events.slice(-SHORT_ROUNDS * 4) : events, { lenses: lenses.map((l) => l.id).filter((id) => ids.includes(id)), seed }));
     setRules(false);
     setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 50);
   };
@@ -212,9 +213,14 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
     return (
       <>
         {intro}
-        <section className="na-setup" aria-label="Choose your lenses">
+        <div className="na-quick">
+          <button type="button" className="na-button na-start" onClick={() => start(lenses.map((l) => l.id))}>Start the game</button>
+          <button type="button" className="na-button na-start is-quiet" onClick={() => start(lenses.map((l) => l.id), true)}>Short game ({SHORT_ROUNDS} rounds)</button>
+          <span className="na-meta">The full game is {Math.ceil(events.length / 4)} rounds from {fmtDate(events[0].date)}, about 25 minutes; the short game starts at {fmtDate(events[events.length - SHORT_ROUNDS * 4].date)}, about 17. Five players, one lens each. Fewer of you? <a href="#na-lenses">Choose your lenses first</a>. For the projector, open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser.</span>
+        </div>
+        <section className="na-setup" id="na-lenses" aria-label="Choose your lenses">
           <h2>Who is at the table?</h2>
-          <p>Three to five of you. Each takes one <strong>lens</strong>: a pile the class sorted the course into on September 28, in the class&apos;s own words. Untick the ones nobody holds.</p>
+          <p>Three to five of you. Each takes one <strong>lens</strong>: a pile the class sorted the course into on September 28, in the class&apos;s own words. Untick the ones nobody holds, then start below.</p>
           <ul className="na-lenses">
             {lenses.map((l) => (
               <li key={l.id} className={chosen.includes(l.id) ? "is-on" : ""}>
@@ -228,9 +234,12 @@ export default function Table({ parts, events, lenses, proposals, intro, initial
               </li>
             ))}
           </ul>
-          <button type="button" className="na-button na-start" disabled={chosen.length < 3 || chosen.length > 5} onClick={start}>
-            {chosen.length < 3 ? "Choose at least three lenses" : chosen.length > 5 ? "Five at most" : `Start with ${chosen.length} players`}
-          </button>
+          <div className="na-row">
+            <button type="button" className="na-button na-start" disabled={chosen.length < 3 || chosen.length > 5} onClick={() => start()}>
+              {chosen.length < 3 ? "Choose at least three lenses" : chosen.length > 5 ? "Five at most" : `Start with ${chosen.length} players`}
+            </button>
+            <button type="button" className="na-button na-start is-quiet" disabled={chosen.length < 3 || chosen.length > 5} onClick={() => start(chosen, true)}>Short game ({SHORT_ROUNDS} rounds)</button>
+          </div>
           <p className="na-meta">For the projector: open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser before you start.</p>
         </section>
       </>

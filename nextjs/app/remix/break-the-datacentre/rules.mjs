@@ -512,7 +512,8 @@ export const DARK_AT = 2; // two of the three and the data centre goes dark
 
 function noise(h, x, y, radius, why) { h.noises.push({ x, y, radius, why, t: 0.6 }); }
 
-// One step of the night. input: { dx, dy, run, jump, act (held), actPressed, phone, call }. Returns events.
+// One step of the night. input: { dx, dy, run, jump, act (held: work a station), door (pressed: shut or open a fire
+// door), phone, call, ally: { dx, dy, run, act, door } }. Returns events.
 export function stepHeist(h, input, dt) {
   const ev = [];
   if (h.outcome) return ev;
@@ -614,15 +615,23 @@ function moveBody(h, b, inp, dt, ev) {
     const sp = (b.run ? RUN : SPEED) * dt;
     const mx = ((inp.dx || 0) / mag) * sp, my = ((inp.dy || 0) / mag) * sp;
     b.face = Math.atan2(my, mx);
-    if (canStand(h, b.x + mx, b.y, b)) b.x += mx;
-    if (canStand(h, b.x, b.y + my, b)) b.y += my;
+    // blocked at the edge of a doorway? slide towards the nearest opening ahead (this row or the next), so one-tile
+    // doors are easy to walk through
+    if (mx) {
+      if (canStand(h, b.x + mx, b.y, b)) b.x += mx;
+      else slide(h, b, "y", Math.floor(b.x + Math.sign(mx) * (R + 0.1)), sp);
+    }
+    if (my) {
+      if (canStand(h, b.x, b.y + my, b)) b.y += my;
+      else slide(h, b, "x", Math.floor(b.y + Math.sign(my) * (R + 0.1)), sp);
+    }
     if (b.run && Math.floor(h.t * 3) !== Math.floor((h.t - dt) * 3)) noise(h, b.x, b.y, 3.2, "running");
   }
   if (holding && !h.down[st.id]) {
     h.progress[st.id] = Math.min(1, (h.progress[st.id] || 0) + dt / holdFor(h, st));
     if (Math.floor(h.t) !== Math.floor(h.t - dt)) noise(h, b.x, b.y, quietAt(h, st) ? 1.2 : 2.6, "sabotage");
     if (h.progress[st.id] >= 1) stationDown(h, st, ev);
-  } else if (inp.actPressed) {
+  } else if (inp.door) {
     const d = nearDoor(h, b);
     if (d) {
       const k = `${d.x},${d.y}`;
@@ -630,6 +639,18 @@ function moveBody(h, b, inp, dt, ev) {
       if (!occupied) { h.doors[k] = { closed: !d.closed, opening: 0 }; ev.push({ type: d.closed ? "door-open" : "door-shut" }); }
     }
   }
+}
+
+function slide(h, b, axis, ahead, sp) {
+  const here = Math.floor(b[axis]);
+  const open = [here, here - 1, here + 1]
+    .filter((k) => (axis === "y" ? !solidFor(h, ahead, k, b) : !solidFor(h, k, ahead, b)))
+    .map((k) => k + 0.5)
+    .filter((c) => Math.abs(c - b[axis]) < 1.05)
+    .sort((m, n) => Math.abs(m - b[axis]) - Math.abs(n - b[axis]))[0];
+  if (open === undefined) return;
+  const d = clamp(open - b[axis], -sp, sp);
+  if (axis === "y" ? canStand(h, b.x, b.y + d, b) : canStand(h, b.x + d, b.y, b)) b[axis] += d;
 }
 
 function stationDown(h, st, ev) {

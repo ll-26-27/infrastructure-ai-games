@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/Chrome.jsx";
 import { loadDatabase } from "../../database/load.mjs";
 import BreakGame from "./BreakGame.jsx";
-import { ACTIONS, ARGUMENTS, PLACES, STATIONS, VOTE, WEEK_EVENTS } from "./rules.mjs";
+import { ACTIONS, ARGUMENTS, BOARD_WIN, LAST_WEEK, LATEST_WEEK, PLACES, STATIONS, VOTE, WEEK_EVENTS } from "./rules.mjs";
 import "./night.css";
 
 export const metadata = {
@@ -19,21 +19,21 @@ const MECHANICS = [
   ["Voting", "the community benefits agreement, decided by hands round the table"],
   ["Chit-Pull System", "the backup bag: when the main power is cut, a token decides whether the generators start"],
   ["Avoiding Unkillable Objects", "the night shift: you can't fight the guards, only keep out of their flashlights, distract them and shut doors on them"],
-  ["Deadline", "the developer finishes after ten weeks; the day shift comes at 6 am"],
+  ["Deadline", `the developer opens in week ${LAST_WEEK}, pushed back as far as week ${LATEST_WEEK} by slowing it; the day shift comes at 6 am`],
   ["Multiple Loss Conditions", "power, cooling and the connection to the world: knock out two and the data centre goes dark"],
-  ["Cooperative Play", "the whole table plays Hensen, passing the laptop"],
+  ["Cooperative Play", "the whole table plays Hensen, passing the laptop; inside, a second player is the ally and the rest watch the cameras"],
 ];
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
 
 const IDEA_CARDS = [
   ["star", "Susan Leigh Star", "Infrastructure becomes visible upon breakdown: the data centre is invisible until a station goes down, and every station that goes down shows a real case when it did."],
-  ["hasan", "Nafis Hasan", "Slow violence and citizenship: part one is the slow work of citizens against a project, a permit and a hearing at a time, while people tire every week."],
+  ["hasan", "Nafis Hasan", "Citizens doing the slow work of repair, using Rob Nixon's term slow violence: part one is the campaign against a project, a permit and a hearing at a time, while people tire every week."],
   ["perrow", "Charles Perrow", "Tight coupling: cut the main power and the chillers stop too, so one failure becomes two."],
   ["winner", "Langdon Winner", "Artifacts have politics: who decides where a data centre goes, and who lives next to it."],
   ["bogost", "Ian Bogost", "The game argues through what it makes you do: the tools you buy in part one are a bet that the campaign will fail."],
 ];
 
-const COURSE_IDEAS = ["visible-upon-breakdown", "invisible-work", "slow-violence", "vacant-citizenship", "poetics-of-infrastructure", "study-boring-things"];
+const COURSE_IDEAS = ["visible-upon-breakdown", "larkin-p-336", "invisible-work", "slow-violence", "vacant-citizenship", "poetics-of-infrastructure", "study-boring-things"];
 const STUDENT_CARDS = ["session-01-card-017", "session-01-card-018", "session-01-card-014", "session-02-card-003", "session-03-card-008", "session-02-card-041"];
 const EXTRA_RECORDS = ["hyperscale-data-centre", "building-a-data-centre", "closed-loop-liquid-cooling", "local-communities", "electricity-grid"];
 const EXTRA_EVENTS = ["2026-10-20-google-cloud-london-power", "2026-11-15-aws-us-east-1"];
@@ -94,25 +94,27 @@ export default async function BreakTheDataCentre() {
               <ul>
                 <li>One player has the keyboard each week; pass the laptop when the paper comes out.</li>
                 <li>Walk with <b>WASD</b> or the arrow keys; press <b>E</b> at a door (a purple dot). Each place has its own actions, costing 1 to 3 of your <b>3 action points</b> a week.</li>
-                <li>Every week the build goes up 12%, less for every rule that slows it, and support drops 2% as people tire. Something happens in the world, and the town&apos;s paper reports the week.</li>
+                <li>Every week the build goes up 12%, less for every rule that slows it, and support drops 2% as people tire. Something happens in the world, and the town&apos;s paper reports the week. The map in the corner shows where everything is.</li>
                 <li>Doing the same thing again gives less: walk round the town.</li>
                 <li>In week 4 the developer offers a community benefits agreement, and the table votes.</li>
-                <li><b>You win</b> when public support reaches 100%, or when the investors pull out in the boardroom (it opens at 40% support). <b>You fail</b> when the build reaches 100%, or after week 10.</li>
+                <li><b>The boardroom</b> in the investor tower opens at {BOARD_WIN.open}% support, for one meeting: pick an argument for each of the three investors. All three convinced, and they pull out ({BOARD_WIN.two}% support is enough with two).</li>
+                <li><b>You win</b> when public support reaches 100%, or in the boardroom. <b>You fail</b> when the build reaches 100%, or on opening day: week {LAST_WEEK}, pushed back a week for every two points of slowing and every week the site stood still, to week {LATEST_WEEK} at the latest. Win, and you can still go in anyway.</li>
               </ul>
             </div>
             <div>
               <h3>Part two: the data centre at night</h3>
               <ul>
-                <li>Five stations: the main power, the backup generators, the chillers, the cooling towers&apos; water and the fibre. Hold <b>E</b> at one until the ring fills. Sabotage by hand is slow and loud; a tool or an ally makes it quick and quiet.</li>
+                <li>Five stations: the main power, the backup generators, the chillers, the cooling towers&apos; water and the fibre. Step into a station&apos;s dotted ring and hold <b>E</b> until it fills. Sabotage by hand is slow and loud; a tool or an ally makes it quick and quiet. When a station goes down, the night stops: read what really happened when that broke, and pass the laptop.</li>
                 <li>When the main power goes, draw from the backup bag: do the generators start?</li>
                 <li>A data centre needs power, cooling and its connection to the world. Knock out <b>two of the three</b> and it goes dark. Then get out through the loading dock.</li>
-                <li>Guards walk their rounds. In a flashlight, suspicion rises; noise brings them to look. <b>Shift</b> runs (loud), <b>Space</b> jumps the cable trays, <b>E</b> shuts a fire door, <b>Q</b> throws a ringing phone, <b>C</b> calls in your ally.</li>
-                <li>Caught: you lose half an hour and the next player takes over. What you broke stays broken. <b>Dawn</b> at 6 am and you&apos;ve lost.</li>
+                <li>Guards walk their rounds. In a flashlight, suspicion rises; noise brings them to look. <b>Shift</b> runs (loud), <b>Space</b> jumps the cable trays, <b>F</b> shuts or opens a fire door, <b>Q</b> throws a ringing phone, <b>C</b> calls in your ally.</li>
+                <li><b>A second player</b> takes the arrow keys and plays the ally (hold <b>Enter</b> to work a station or shut a door). The van at the loading dock is safe: nobody can see you there.</li>
+                <li>Caught: you lose half an hour, the night shift gets warier, and the next player takes over. What you broke stays broken. <b>Dawn</b> at 6 am and you&apos;ve lost.</li>
               </ul>
             </div>
             <div>
               <h3>The class screen</h3>
-              <p>Open <Link href="/remix/break-the-datacentre/screen">the class screen</Link> in the same browser and put it on the projector: it shows the town or the data centre as it is played, the two bars, and the town&apos;s paper.</p>
+              <p>Open <Link href="/remix/break-the-datacentre/screen">the class screen</Link> in the same browser, drag it out into its own window and put it on the projector. In the town it shows the whole map, the two bars and the paper. Inside, it is the security cameras: every guard, even in the dark, so the players who aren&apos;t at the keyboard can call them out.</p>
             </div>
           </div>
         </section>
@@ -129,7 +131,7 @@ export default async function BreakTheDataCentre() {
                 <li><b>More ways to sabotage, and escalation:</b> a method that fits each station, tools you buy, people you bring in, and a night that gets harder as stations go down.</li>
                 <li><b>A boardroom</b> where Hensen can talk the investors into dismantling the data centre.</li>
                 <li><b>A bigger world</b> and a plainer look: a site plan seen from above.</li>
-                <li><b>Ways past the guards</b> that don&apos;t hurt anyone: distractions, doors shut behind you, a shift change.</li>
+                <li><b>Ways past the guards</b> that don&apos;t hurt anyone: distractions, doors shut behind you, a shift change, and an ally played by a second person.</li>
                 <li><b>His story:</b> Hensen Juang, the man who sells the chips.</li>
               </ul>
               <h3>From the <Link href="/cna-game">CNA game</Link></h3>

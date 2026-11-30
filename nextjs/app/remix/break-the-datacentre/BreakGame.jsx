@@ -20,7 +20,7 @@ function broadcast(message, persist = false) {
 // WASD is Hensen. The arrow keys are Hensen too in the town; inside the data centre they are the ally.
 const WASD = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-const GAME_KEYS = new Set([...Object.keys(WASD), ...Object.keys(ARROWS), "Space", "Enter"]);
+const GAME_KEYS = new Set([...Object.keys(WASD), ...Object.keys(ARROWS), "Space", "Enter", "KeyF"]);
 const sum = (k, map) => { let dx = 0, dy = 0; for (const [code, [x, y]] of Object.entries(map)) if (k[code]) { dx += x; dy += y; } return [dx, dy]; };
 
 // --- small pieces, shared with the class screen -------------------------------------------------------------------
@@ -255,9 +255,9 @@ export default function BreakGame({ db }) {
       } else if (H.current) {
         const h = H.current;
         const ev = stepHeist(h, {
-          dx, dy, run: k.ShiftLeft || (!ally && k.ShiftRight), jump: pressed.current.Space, act: k.KeyE, actPressed: pressed.current.KeyE,
+          dx, dy, run: k.ShiftLeft || (!ally && k.ShiftRight), jump: pressed.current.Space, act: k.KeyE, door: pressed.current.KeyF,
           phone: pressed.current.KeyQ, call: pressed.current.KeyC,
-          ally: ally ? { dx: ax, dy: ay, run: k.ShiftRight, act: k.Enter, actPressed: pressed.current.Enter } : null,
+          ally: ally ? { dx: ax, dy: ay, run: k.ShiftRight, act: k.Enter, door: pressed.current.Enter } : null,
         }, dt);
         const broke = [];
         for (const e of ev) {
@@ -465,7 +465,7 @@ export default function BreakGame({ db }) {
                     <h3>Keys</h3>
                     <ul className="btn-keys">
                       <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> run (noisy) · <kbd>Space</kbd> jump the yellow cable trays</li>
-                      <li>Hold <kbd>E</kbd> at a station to sabotage it · <kbd>E</kbd> at an orange fire door to shut it (a guard needs 4 seconds to open it)</li>
+                      <li>Hold <kbd>E</kbd> at a station to sabotage it · <kbd>F</kbd> at an orange fire door to shut or open it (a guard needs 4 seconds to open it)</li>
                       {h?.phones || c.tools.includes("phones") ? <li><kbd>Q</kbd> throw a ringing phone: the guards go to look</li> : null}
                       {(c.allies.includes("steward") || c.allies.includes("reporter")) && <li><kbd>C</kbd> call in your ally</li>}
                       {c.players >= 2 && <li><b>Second player:</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move {SIDEKICKS[sidekickOf(c.allies)].name.toLowerCase()} · hold <kbd>Enter</kbd> at a station (two at one station work twice as fast) · <kbd>Enter</kbd> at a fire door · right <kbd>Shift</kbd> run. The ally can&apos;t jump the trays.</li>}
@@ -585,21 +585,21 @@ function caseText(db, t) {
 }
 
 function HeistHint({ h }) {
-  const line = (b, key) => {
+  const line = (b, key, doorKey) => {
     const st = nearStation(h, b);
     if (st) {
       const hold = holdFor(h, st);
       return `Hold ${key}: ${st.fast && hold < st.hold ? st.fast.text : st.verb.toLowerCase()} (${hold} s${quietAt(h, st) ? ", quiet" : ", loud"})`;
     }
     const door = nearDoor(h, b);
-    if (door) return `${key} to ${door.closed ? "open" : "shut"} the fire door`;
+    if (door) return `${doorKey} to ${door.closed ? "open" : "shut"} the fire door`;
     const ahead = stationAhead(h, b);
     if (ahead) return `Closer to the ${ahead.s.name.toLowerCase()}: step into the dotted ring`;
     return null;
   };
   if (h.dark) return <div className="btn-hint">It&apos;s dark. Get Hensen out through the loading dock!</div>;
-  const mine = line(h.p, "E");
-  const theirs = h.a ? line(h.a, "Enter") : null;
+  const mine = line(h.p, "E", "F");
+  const theirs = h.a ? line(h.a, "Enter", "Enter") : null;
   return (
     <div className="btn-hint">
       <span>{mine ? `Hensen: ${mine}` : `Stations left: ${STATIONS.filter((s) => !h.down[s.id]).map((s) => s.name).join(", ")}`}</span>

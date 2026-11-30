@@ -222,3 +222,10 @@ body:has(.print-root) { background: #ffffff; color-scheme: light; }
 .tile-actions .tile-plan { margin-top: 0; }
 .tile-play { padding: 5px 14px; border-radius: 999px; background: var(--c, var(--accent)); color: #111; font-size: 13px; font-weight: 800; }
 .tile-plan { position: relative; z-index: 1; justify-self: start; margin-top: 4px; color: var(--c, var(--accent)); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* The warning a page gives about how it was written ("A note before you read: this is AI slop"): bright red, glowing. */
+.prose blockquote.slop-note { position: relative; margin: 8px 0 36px; padding: 18px 22px 18px 24px; border: 2px solid #ff2d3a; border-left-width: 8px; border-radius: 10px; background: rgba(255, 45, 58, .12); color: #ffe9ea; font-size: 1.06em; box-shadow: 0 0 0 1px rgba(255, 45, 58, .35), 0 0 22px rgba(255, 45, 58, .55), 0 0 60px rgba(255, 45, 58, .25); animation: slop-glow 2.4s ease-in-out infinite alternate; }
+.prose blockquote.slop-note strong { color: #ff5560; text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 0 10px rgba(255, 45, 58, .8); }
+@keyframes slop-glow { from { box-shadow: 0 0 0 1px rgba(255, 45, 58, .35), 0 0 16px rgba(255, 45, 58, .4), 0 0 40px rgba(255, 45, 58, .18); } to { box-shadow: 0 0 0 1px rgba(255, 45, 58, .5), 0 0 28px rgba(255, 45, 58, .7), 0 0 72px rgba(255, 45, 58, .32); } }
+@media (prefers-reduced-motion: reduce) { .prose blockquote.slop-note { animation: none; } }
+.print-root .prose blockquote.slop-note { color: #111; background: #fff; box-shadow: none; animation: none; }
+.print-root .prose blockquote.slop-note strong { color: #c0101d; text-shadow: none; }

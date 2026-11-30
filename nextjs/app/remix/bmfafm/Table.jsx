@@ -1,15 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CAMPAIGN_COST, CN_LABS, DC_PRICE, GATE_BLACK, GOALS, INSPECT_COST, LABS, OPS, RACE_CARDS, RING_NAMES, SCORE, SECRET_GAIN,
   SIZES, SYSTEMS, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, US_LABS, WAR, WILDS, EFFECTS, recordHref, spaceType,
-  AI_INNER, AI_MIDDLE, GATE_COST,
+  AI_INNER, AI_MIDDLE, COURSE,
 } from "./data.mjs";
 import { cardOf, finishedKeys, gateCost, key, legal, marketPrice, newGame, odds, ownedKeys, play, ringWord, safetyCost, where } from "./engine.mjs";
 
 const pct = (pl) => `${Math.round(100 * odds(pl))}%`;
 const has = (acts, type, extra = {}) => acts.some((a) => a.type === type && Object.keys(extra).every((k) => a[k] === extra[k]));
+
+// ---- The class screen: what everyone may see, sent to /remix/bmfafm/screen in another window of this browser -------
+
+export const CHANNEL = "race-world-stage";
+
+// Everything but the secrets: no private goals, no hidden stockpiles or secret builds, no autocracy's vote before the
+// reveal. When the game is over the envelopes are open, so the goals go up on the screen too.
+export function publicView(g) {
+  if (!g) return null;
+  const over = !!g.ended;
+  return {
+    ...g,
+    seats: g.seats.map((s) => (over ? s : { ...s, goal: null })),
+    players: g.players.map((pl) => ({ ...pl, hidden: 0, cheated: over ? pl.cheated : false, secretBuilds: over ? pl.secretBuilds : 0 })),
+    secretThisRound: 0, usedSecret: false,
+    vote: g.vote && { ...g.vote, votes: g.vote.done ? g.vote.votes : g.vote.votes.map((v, i) => (g.seats[i].system === "democratic" ? v : null)) },
+    brief: { ...g.brief, covered: true },
+  };
+}
+
+function publish(g) {
+  try {
+    const view = publicView(g);
+    localStorage.setItem(CHANNEL, JSON.stringify(view));
+    const bc = new BroadcastChannel(CHANNEL);
+    bc.postMessage(view);
+    bc.close();
+  } catch {}
+}
 
 // ---- How to play: above the setup, and behind a Rules button once the game is on ------------------------------
 
@@ -88,7 +117,7 @@ function Pawn({ x, y, color, active }) {
   );
 }
 
-function Board({ g }) {
+export function Board({ g }) {
   const pawnsAt = {};
   g.players.forEach((pl, p) => { if (pl.ring < 3) (pawnsAt[key(pl.ring, pl.pos)] ||= []).push(p); });
   const hot = g.tension / WAR;
@@ -150,7 +179,7 @@ function Board({ g }) {
   );
 }
 
-function DoomTrail({ g }) {
+export function DoomTrail({ g }) {
   if (!g.doomTrail.length) return null;
   return (
     <div className="rx-trail" aria-live="polite">
@@ -160,7 +189,7 @@ function DoomTrail({ g }) {
   );
 }
 
-function Track({ label, value, max, tone, note }) {
+export function Track({ label, value, max, tone, note }) {
   return (
     <div className={`rx-track rx-t-${tone}`}>
       <span className="rx-track-label">{label}</span>
@@ -177,6 +206,18 @@ function Bag({ white, black }) {
       {Array.from({ length: black }, (_, i) => <span key={`b${i}`} className="rx-tok rx-black" />)}
     </div>
   );
+}
+
+// A reading or idea from the course, where a move makes its point.
+function Course({ id }) {
+  const c = COURSE[id];
+  return <p className="rx-course"><span>From the course</span> {c.text} <a href={c.href} target="_blank" rel="noreferrer">{c.label}</a></p>;
+}
+
+// One of the class's own cards from September 28.
+function ClassCard({ g, where }) {
+  const text = g.world.classCards?.[where];
+  return text ? <p className="rx-classcard"><span>Your card</span> <a href="/database/card-index" target="_blank" rel="noreferrer">“{text}”</a></p> : null;
 }
 
 // ---- Screens that are passed round the table ----------------------------------------------------------------
@@ -202,6 +243,7 @@ function Brief({ g, act }) {
       <p><b>You start with</b> {pl.compute} compute, {pl.capital} capital and a bag of {pl.white} white and {pl.black} black ({pct(pl)} safe).</p>
       <p><b>Your power.</b> {s.powerText}</p>
       <p><b>Your system.</b> {SYSTEMS[s.system].text}</p>
+      {COURSE[s.power] && <Course id={s.power} />}
       <div className="rx-goal"><p className="rx-label">Private goal · keep it to yourself</p><p><b>{goal.title}.</b> {goal.text} (+{SCORE.goal} if the world survives)</p></div>
       <p><a href={recordHref(s.record)} target="_blank" rel="noreferrer">{s.name} in the database</a></p>
       <button type="button" className="rx-primary" onClick={() => act({ type: "brief" })}>Hide it and pass on</button>
@@ -232,6 +274,8 @@ function Vote({ g, act }) {
         <p>It starts only if all {N} vote yes. While it holds:</p>
         <ul className="rx-clauses">{TREATY_CLAUSES.map((c) => <li key={c.text}>{c.text} <a href={recordHref(c.record)} target="_blank" rel="noreferrer">After {c.after}.</a></li>)}</ul>
         <p>The doom clock stops (only labs outside the treaty can push it). If the treaty is still in force at the end of the {TREATY_ROUNDS === 4 ? "fourth" : `${TREATY_ROUNDS}th`} round after signing, everyone shares the win. Anyone may break it by stepping inward, and every hidden stockpile comes out when they do.</p>
+        <Course id="treaty" />
+        <ClassCard g={g} where="summit" />
         <div className="rx-row">
           <button type="button" className="rx-yes" onClick={() => act({ type: "vote", yes: true })}>Vote yes</button>
           <button type="button" onClick={() => act({ type: "vote", yes: false })}>Vote no</button>
@@ -284,7 +328,7 @@ function Site({ g, k }) {
       <p><a href={site.href} target="_blank" rel="noreferrer"><b>{site.title}</b></a>{site.id ? `: ${site.description}` : ""}</p>
       {site.needs.length > 0 && <p>Runs on {site.needs.map((n, i) => <span key={n.id}>{i ? ", " : ""}<a href={n.href} target="_blank" rel="noreferrer">{n.title.toLowerCase()}</a></span>)}.</p>}
       {site.contested && <p>A town is already fighting it ({site.contestedBy.map((c, i) => <span key={c.id}>{i ? ", " : ""}<a href={c.href} target="_blank" rel="noreferrer">{c.title}</a></span>)}): backing the campaign here is free.</p>}
-      {(g.world.couplings[k] || []).length > 0 && <p>Coupled to {g.world.couplings[k].map((x) => g.world.sites[x].title).join(", ")}: a failure in one runs to the others.</p>}
+      {(g.world.couplings[k] || []).length > 0 && <><p>Coupled to {g.world.couplings[k].map((x) => g.world.sites[x].title).join(", ")}: a failure in one runs to the others.</p><Course id="coupling" /></>}
       {owner !== undefined && <p>Owned by {g.seats[owner].name}{g.building[k] !== undefined ? ", still a building site" : g.dark[k] ? ", dark" : ""}.</p>}
     </div>
   );
@@ -323,6 +367,8 @@ function Controls({ g, act }) {
             <h3>{c.title}</h3>
             {c.where && <p className="rx-muted">{c.where} · <a href={c.href} target="_blank" rel="noreferrer">what happened</a></p>}
             <p><b>{RACE_CARDS[eff] ? "" : `${EFFECTS[eff].label}. `}</b>{RACE_CARDS[eff] ? c.text : EFFECTS[eff].text}</p>
+            {c.date && <Course id="incident" />}
+            {(eff === "ai" || eff === "deal") && <ClassCard g={g} where="incident" />}
             {eff === "deal"
               ? <div className="rx-row"><button type="button" onClick={() => act({ type: "card", accept: true })}>Take the deal</button><button type="button" onClick={() => act({ type: "card", accept: false })}>Refuse</button></div>
               : <button type="button" onClick={() => act({ type: "card", accept: false })}>OK</button>}
@@ -358,6 +404,7 @@ function Controls({ g, act }) {
             <button type="button" className="rx-primary" onClick={() => act({ type: "step" })}>{pl.ring === 2 ? "Enter the center" : "Step inward"}</button>
             <button type="button" onClick={() => act({ type: "stay" })}>{g.remaining ? `Keep moving (${g.remaining})` : "Stay"}</button>
           </div>
+          {pl.ring === 2 && <><Course id="center" /><ClassCard g={g} where="center" /></>}
         </div>
       )}
 
@@ -453,7 +500,7 @@ function Ending({ g, act }) {
   );
 }
 
-function PlayerScreen({ g, p }) {
+export function PlayerScreen({ g, p }) {
   const pl = g.players[p], s = g.seats[p];
   const flags = [
     pl.stunned && "Loses next turn",
@@ -482,7 +529,7 @@ function PlayerScreen({ g, p }) {
   );
 }
 
-function Paper({ paper }) {
+export function Paper({ paper }) {
   if (!paper) return null;
   const { lead, stories, brief } = paper;
   return (
@@ -502,10 +549,11 @@ export default function Table({ world }) {
   const [g, setG] = useState(null);
   const [rules, setRules] = useState(false);
   const act = (a) => { if (a === null) { setG(null); return; } setG((cur) => play(cur, a)); };
-  if (!g) return <><HowTo /><div className="rx"><Setup onStart={(setup) => { setRules(false); setG(newGame(setup, world)); }} /></div></>;
+  useEffect(() => { publish(g); }, [g]);
+  if (!g) return <><HowTo /><div className="rx"><Setup onStart={(setup) => { setRules(false); setG(newGame(setup, world)); setTimeout(() => document.querySelector(".rx-rulesbar")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }} /></div></>;
   return (
     <>
-    <div className="rx-rulesbar"><button type="button" onClick={() => setRules(!rules)} aria-expanded={rules}>{rules ? "Hide the rules" : "Rules"}</button></div>
+    <div className="rx-rulesbar"><a href="/remix/bmfafm/screen" target="_blank" rel="noreferrer">Class screen (for the projector)</a><button type="button" onClick={() => setRules(!rules)} aria-expanded={rules}>{rules ? "Hide the rules" : "Rules"}</button></div>
     {rules && <HowTo />}
     <div className="rx">
       <div className="rx-top">

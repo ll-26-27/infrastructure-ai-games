@@ -19,6 +19,7 @@ export const AI_MIDDLE = 5; // doom track: the AI moves to the middle ring
 export const AI_INNER = 10; // doom track: the AI moves to the inner ring
 export const TAKEOVER = 15; // doom track: the AI takes over and everyone loses
 export const CLOCK = 1; // the doom track rises this much at the end of every round: the AI grows whether anyone races or not
+export const CLOCK_FAST = 5; // from this round on, the clock rises 2 a round: the AI grows faster
 export const OUTSIDE = 5; // while a treaty holds, the clock stops, except that labs outside the treaty push it up 1 on a roll of this or more
 
 // The treaty. It is a dilemma: a reason to sign, a growing temptation to break it, not knowing whether the others are
@@ -216,3 +217,16 @@ export function spaceType(ring, i) {
 export const dcSpaces = (ring) => Array.from({ length: SIZES[ring] }, (_, i) => i).filter((i) => spaceType(ring, i) === "dc");
 
 export const recordHref = ([category, id]) => `/database/world/${category}${id ? `#${id}` : ""}`;
+
+// The course, met in the game: a reading or an idea from course.json where a move makes its point.
+export const COURSE = {
+  treaty: { text: "A treaty is words. The data centres it covers keep doing what they were built to do, whatever is signed: Easterling calls that an infrastructure's disposition.", href: "/database/course/ideas#disposition", label: "Disposition (Easterling, Extrastatecraft)" },
+  incident: { text: "Infrastructure becomes visible upon breakdown: you notice the grid, the cable, the cloud when it fails.", href: "/database/course/passages#star-p-382", label: "Star, p. 382" },
+  coupling: { text: "Tightly coupled systems leave no slack between one step and the next, so a small failure spreads before anyone can stop it.", href: "/database/course/ideas#complexity-and-coupling", label: "Complexity and coupling (Perrow)" },
+  export: { text: "Export controls build a politics into a chip: who may compute, and who may not.", href: "/database/course/ideas#artifacts-have-politics", label: "Artifacts have politics (Winner, as Star takes it up)" },
+  espionage: { text: "How China's AI is talked about, at home and abroad, is part of the race.", href: "/database/course/texts#cai-the-cultural-politics-of-artificial-intelligence-in-chin", label: "Cai, \"The Cultural Politics of Artificial Intelligence in China\"" },
+  center: { text: "Whoever gets here builds something that may no longer answer to them: technics out of control.", href: "/database/course/ideas#autonomous-technology", label: "Autonomous technology (Winner)" },
+};
+
+// The class's own cards (September 28, students.json) that turn up on the board, by what is written on them.
+export const CLASS_CARDS = { summit: "GOVT", incident: "alignment", center: "AI" };

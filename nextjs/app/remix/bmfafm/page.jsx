@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../../components/Chrome.jsx";
 import { loadDatabase } from "../../database/load.mjs";
-import { CAMPAIGN_COST, GATE_COST, INSPECT_COST, LABS, OPS, SCORE, SECRET_GAIN, STATES, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, WAR, WILDS, recordHref } from "./data.mjs";
+import { CAMPAIGN_COST, CLASS_CARDS, CLOCK_FAST, COURSE, GATE_COST, INSPECT_COST, LABS, OPS, SCORE, SECRET_GAIN, STATES, TAKEOVER, TREATY_CAP, TREATY_CLAUSES, TREATY_ROUNDS, WAR, WILDS, recordHref } from "./data.mjs";
 import Table from "./Table.jsx";
 import { buildWorld } from "./world.mjs";
 import "./remix.css";
@@ -31,13 +31,6 @@ const MECHANICS = [
   ["Changing / Dynamic Board", "Normal Accidents", "sites go dark, and failures run along their couplings"],
 ];
 
-const COURSE = [
-  ["ideas", "artifacts-have-politics", "Artifacts have politics"],
-  ["ideas", "complexity-and-coupling", "Complexity and coupling"],
-  ["texts", "cai-the-cultural-politics-of-artificial-intelligence-in-chin", "Cai, \"The Cultural Politics of Artificial Intelligence in China\""],
-  ["texts", "perrow-complexity-coupling-and-catastrophe", "Perrow, \"Complexity, Coupling, and Catastrophe\""],
-];
-
 // The class's own cards that this game is about, by what is written on them.
 const CARD_WORDS = ["alignment", "AI", "GOVT", "lawsuit", "Energy", "Infrastructure", "Claude"];
 
@@ -45,6 +38,8 @@ export default async function RemixRacePage() {
   const { shelves } = await loadDatabase();
   const shelf = shelves.world;
   const world = buildWorld(shelf);
+  // The class's own cards that turn up on the board.
+  world.classCards = Object.fromEntries(Object.entries(CLASS_CARDS).map(([where, text]) => [where, shelves.students.cards.find((c) => c.text === text)?.text]).filter(([, t]) => t));
   const records = new Map(shelf.records.map((r) => [r.id, r]));
   const link = (id) => ({ id, title: records.get(id)?.title || id, href: `/database/world/${records.get(id)?.category}#${id}` });
 
@@ -76,10 +71,15 @@ export default async function RemixRacePage() {
             <h3>What you asked for, and what changed</h3>
             <ul>
               <li><b>Cooperation was too easy, so the treaty is now a dilemma.</b> A reason to sign: it stops the doom clock, makes safety cheap and shares the win. A growing temptation to break it: under the treaty you can build in secret ({SECRET_GAIN} hidden compute a turn, off the cap), and the longer it holds the bigger your stockpile and the safer your bag, so a sprint to the center looks better every round. Not knowing: each secret build pushes the doom track up 1 at the end of the round with no name on it, and labs outside the treaty sometimes push it too, so a rise proves nothing. A cost to checking: inspectors cost {INSPECT_COST} capital, an autocracy can turn them away, and if they find nothing you pay for the insult and world tension rises. Only a cheat the inspectors catch loses their share of the win.</li>
-              <li><b>Why the numbers moved.</b> We played thousands of games with simple strategies standing in for players. In the first version a table where everyone kept the treaty always won, and a player who cheated always did worse than the others, so there was no dilemma at all; games where one player refused to sign ran past thirty rounds. Now a lone cheat at a table of honest players does slightly better than they do; two cheats do better than the three who keep faith; and a table where everyone cheats almost always loses to the AI. To keep a game near twenty minutes the doom track rises every round, everyone moves with two dice, the gates cost {GATE_COST.join(", ")}, the bags start with 2 white and 6 black, and the AI takes over at {TAKEOVER}.</li>
+              <li><b>Why the numbers moved.</b> We played thousands of games with simple strategies standing in for players. In the first version a table where everyone kept the treaty always won, and a player who cheated always did worse than the others, so there was no dilemma at all; games where one player refused to sign ran past thirty rounds. Now a lone cheat at a table of honest players does slightly better than they do; two cheats do better than the three who keep faith; and a table where everyone cheats almost always loses to the AI. To keep a game near twenty minutes the doom track rises every round (2 a round from round {CLOCK_FAST}), everyone moves with two dice, the gates cost {GATE_COST.join(", ")}, the bags start with 2 white and 6 black, and the AI takes over at {TAKEOVER}.</li>
               <li><b>Backstory and persona.</b> Every player starts differently, as the real one does: the United States with more capital than China, the US labs with more compute than the Chinese ones. Each reads a one-paragraph brief and a private goal before the first turn, and the score at the end adds up the race, the treaty and the goals ({SCORE.solo} for a safe superintelligence, {SCORE.shared} each for a shared win, +{SCORE.goal} for a goal).</li>
               <li><b>Named labs.</b> Choose which real labs play. Each lab&apos;s start and power come from its record and its deals. They are organisations, not people: no real person is a character, and everyone named in the newspaper is made up.</li>
             </ul>
+          </div>
+
+          <div>
+            <h3>The class screen</h3>
+            <p>Open <Link href="/remix/bmfafm/screen">the class screen</Link> in a second window of the same browser and put it on the projector. It follows the game on the laptop and shows the board, the doom and tension tracks, what raised the doom track, the front page and every player&apos;s open screen. It never shows a private goal, a hidden stockpile or an autocracy&apos;s vote until the moment it would be revealed at the table.</p>
           </div>
 
           <div>
@@ -107,7 +107,7 @@ export default async function RemixRacePage() {
 
           <div>
             <h3>Ideas, from the <Link href="/cards">idea cards</Link> and the course</h3>
-            <p><Link href="/cards/bogost">Bogost</Link>: a game argues through what it makes you do. This one makes you choose, again and again, between keeping a promise and keeping up. <Link href="/cards/bostrom">Bostrom</Link>: whoever reaches the center may build something nobody can correct. <Link href="/cards/perrow">Perrow</Link>: in a tightly coupled system one failure runs straight into the next. <Link href="/cards/winner">Winner</Link>: the same move has different politics in a democracy and an autocracy. From the course: {COURSE.map(([cat, id, title], i) => <span key={id}>{i ? "; " : ""}<Link href={`/database/course/${cat}#${id}`}>{title}</Link></span>)}.</p>
+            <p><Link href="/cards/bogost">Bogost</Link>: a game argues through what it makes you do. This one makes you choose, again and again, between keeping a promise and keeping up. <Link href="/cards/bostrom">Bostrom</Link>: whoever reaches the center may build something nobody can correct. <Link href="/cards/perrow">Perrow</Link>: in a tightly coupled system one failure runs straight into the next. <Link href="/cards/winner">Winner</Link>: the same move has different politics in a democracy and an autocracy. From the course, met in the game: {Object.values(COURSE).map((c, i) => <span key={c.href}>{i ? "; " : ""}<Link href={c.href}>{c.label}</Link></span>)}.</p>
           </div>
 
           <div>

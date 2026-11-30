@@ -20,13 +20,21 @@ We played thousands of games with no screen, with simple strategies standing in 
 
 - In the first version a table of cooperators always won, and a traitor always scored less than the cooperators beside them, so there was nothing to decide. Games with one holdout ran past thirty rounds.
 - Now (five players): a table of cooperators shares the win almost every time; one traitor among four cooperators scores slightly more than they do; two traitors among three cooperators do better than the cooperators; and a table of traitors loses to the AI almost every game, because every secret build feeds the doom track. Cheating pays for one player and ruins everyone when everybody does it.
-- To keep a game near twenty minutes: the doom track rises 1 every round on its own (the AI grows whether anyone races or not); players move with two dice; the gates cost 3, 5 and 6 compute; bags start with 2 white and 6 black; everyone collects 1 compute at the gate as well as capital; the AI takes over at 15.
+- To keep a game near twenty minutes: the doom track rises 1 every round on its own, and 2 a round from round 5 (the AI grows whether anyone races or not, and faster as time goes on); a game runs about six rounds and never more than twelve; players move with two dice; the gates cost 3, 5 and 6 compute; bags start with 2 white and 6 black; everyone collects 1 compute at the gate as well as capital; the AI takes over at 15.
 
 ## From the other games
 
 - **The CNA game:** world tension and world war; covert ops (hack, spies, a military strike, lethal autonomous weapons); political systems (democracies have a free press and public votes; autocracies roll higher, vote in secret and can turn inspectors away); face-down wildcards; the secret summit vote; and The Daily Compute, the front page after every round.
 - **Break the data centre:** the land pushes back. A data centre you buy is a building site until your next turn, and a rival who stops there can back the town's campaign and stop it. Where the database already records a fight (Colossus 1, Meta Hyperion, Data Center Alley), backing the campaign is free.
 - **Normal Accidents:** failures run along couplings. When a site goes dark (a grid failure, a power failure, a strike), the sites coupled to it in the database go dark too, whoever owns them.
+
+## The course, the class's cards, and the class screen
+
+- **The course, where a move makes its point.** The treaty vote quotes Easterling's idea of disposition (a treaty is words; the data centres keep doing what they were built to do). A real breakdown cites Star: infrastructure becomes visible when it breaks. A coupled site cites Perrow on complexity and coupling. The United States' export controls cite Winner's artifacts that have politics, and China's brief points to Cai on the cultural politics of AI in China. The last gate before the center cites Winner's autonomous technology. Each links to its record in the course database.
+- **Your cards.** Three of the cards the class wrote on September 28 turn up on the board: "GOVT" at the summit, "alignment" on the AI's incidents, "AI" at the gate to the center.
+- **The class screen** at `/remix/bmfafm/screen`, for the projector, follows the game on the laptop in another window of the same browser: the board, the tracks, what raised the doom track, the front page and every player's open screen. It never shows a private goal, a hidden stockpile or an autocracy's vote before the reveal.
+- **What the screen and the paper say about doom.** Every rise of the doom track is recorded with its cause (the clock, a step inward, the AI's deal, an AI incident, secret builds with no names, a lab outside the treaty), listed under the tracks and printed in The Daily Compute.
+- **The end opens the envelopes:** every private goal and whether it was met, how often each player built in secret and whether they were caught, and on a loss, who was closest to the center.
 
 ## The database
 
@@ -36,5 +44,5 @@ The game reads `public/database/world.json` when the page loads. The 21 data-cen
 
 - `data.mjs`: every number, player, goal and card.
 - `engine.mjs`: the rules, with no screen; `world.mjs` reads the database; `news.mjs` writes the front page.
-- `Table.jsx`: the board and the screens; `page.jsx`: the page, with "Built from".
+- `Table.jsx`: the board and the screens; `page.jsx`: the page, with "Built from"; `screen/`: the class screen.
 - `sim.mjs`: plays thousands of games with no screen. Run `node sim.mjs` in this folder.

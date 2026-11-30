@@ -217,3 +217,21 @@
 .rx-met { color: #3f7a2a; font-style: normal; font-weight: 700; }
 .rx-unmet { color: #8a3a1c; font-style: normal; }
 .rx-builds { color: #6b5235; font-size: 13px !important; }
+
+/* The course and the class's own cards, where a move makes their point. */
+.rx-course, .rx-classcard { margin: 0; padding: 6px 9px; border-radius: 6px; font-size: 13px !important; line-height: 1.45; background: rgba(111,154,72,.12); border-left: 3px solid #6f9a48; }
+.rx-classcard { background: rgba(168,120,12,.1); border-left-color: var(--k-wild); }
+.rx-course span, .rx-classcard span { margin-right: 4px; font-family: var(--font-sans, sans-serif); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #4a6d2c; }
+.rx-classcard span { color: #8a6a10; }
+
+/* The class screen, for the projector. */
+.rx-rulesbar { align-items: center; gap: 14px; }
+.rx-rulesbar a { color: var(--accent); font-size: 14px; }
+.rx-screenpage { width: min(100%, 1600px); padding-top: 16px; }
+.rx-screenview .rx-top { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); }
+.rx-screenview .rx-side { align-content: start; }
+.rx-screen-status { margin: 0; font-size: clamp(24px, 3vw, 40px); color: var(--pc); }
+.rx-screen-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+.rx-screen-goals li { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.rx-waiting { color: #f3e3bd; text-align: center; padding: 60px 20px; }
+.rx-waiting h1 { margin: 0 0 12px; font-size: 40px; }

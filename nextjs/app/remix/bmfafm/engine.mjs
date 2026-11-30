@@ -3,7 +3,7 @@
 // state. Nothing here touches the screen, so a game can be played to the end with no browser at all.
 
 import {
-  AI_INNER, AI_MIDDLE, BASE_COMPUTE, CAMPAIGN_COST, CLOCK, DICE, OUTSIDE, CLOSED_DOORS, DC_PRICE, EVENTS_PER_DECK, FALSE_ALARM, GATE_BLACK, GATE_COST,
+  AI_INNER, AI_MIDDLE, BASE_COMPUTE, CAMPAIGN_COST, CLOCK, CLOCK_FAST, DICE, OUTSIDE, CLOSED_DOORS, DC_PRICE, EVENTS_PER_DECK, FALSE_ALARM, GATE_BLACK, GATE_COST,
   GOALS, INSPECT_COST, INSPECT_FINE, LABS, MARKET_PRICE, OPS, OP_SUCCESS, RACE_CARDS, RACE_DECK, RENT, RING_NAMES,
   ROUND_CALM, SAFETY_COST, SCORE, SEATS_FOR, SECRET_GAIN, SIZES, SPY_BONUS, STATES, TAKEOVER, TREATY_CALM, TREATY_CAP,
   TREATY_ROUNDS, TREATY_SAFETY, WAR, WILDS, WILD_HAND, spaceType,
@@ -467,7 +467,7 @@ function roundEnd(g) {
     if (g.ended) return;
   }
   // The clock: the AI grows on its own. A treaty stops it, all but the labs outside the treaty.
-  if (!g.treaty) { say(g, `The AI grows on its own: the doom track rises ${CLOCK}.`); addDoom(g, CLOCK, "the AI grew on its own"); }
+  if (!g.treaty) { const tick = CLOCK + (g.round >= CLOCK_FAST ? 1 : 0); say(g, `The AI grows on its own${tick > CLOCK ? ", faster now" : ""}: the doom track rises ${tick}.`); addDoom(g, tick, tick > CLOCK ? "the AI grew on its own, faster now" : "the AI grew on its own"); }
   else if (die(g.rng) >= OUTSIDE) { say(g, "A lab outside the treaty releases a stronger model: the doom track rises 1."); ev(g, { type: "outside" }); addDoom(g, 1, "a lab outside the treaty"); }
   if (g.ended) return;
   g.round += 1;

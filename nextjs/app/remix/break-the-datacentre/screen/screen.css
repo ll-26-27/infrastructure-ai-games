@@ -1,0 +1,32 @@
+/* The class screen for Break the data centre, combined (prefix bdx-sc-). */
+.bdx-sc-shell { padding: 20px clamp(16px, 2vw, 32px) 40px; }
+.bdx-sc { display: grid; gap: 20px; max-width: 1600px; margin: 0 auto; }
+.bdx-sc-note { margin: 0; color: var(--muted); font-size: clamp(15px, 1.2vw, 22px); line-height: 1.5; }
+.bdx-sc-note b { color: var(--ink); }
+.bdx-sc-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: end; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--wash); }
+@media (max-width: 800px) { .bdx-sc-top { grid-template-columns: 1fr; } }
+.bdx-sc-top .bdx-meter-top { font-size: clamp(14px, 1.1vw, 20px); }
+.bdx-sc-top .bdx-bar { height: 16px; }
+.bdx-sc-part .eyebrow { margin: 0 0 6px; color: var(--cyan); }
+.bdx-sc-turn { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; margin: 0; color: var(--muted); font-size: clamp(16px, 1.3vw, 24px); }
+.bdx-sc-turn strong { color: var(--ink); font-size: 1.5em; }
+.bdx-sc-turn span strong { font-size: 1.1em; }
+.bdx-sc-last, .bdx-sc-bag, .bdx-sc-ending { padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--wash); }
+.bdx-sc-last .eyebrow, .bdx-sc-bag .eyebrow { margin: 0; color: var(--pink); }
+.bdx-sc-last h3 { margin: 6px 0; font-size: clamp(20px, 1.8vw, 32px); }
+.bdx-sc-last p, .bdx-sc-bag p, .bdx-sc-bag li { color: var(--muted); font-size: clamp(16px, 1.2vw, 22px); line-height: 1.5; }
+.bdx-sc-tokens { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bdx-sc-tokens i { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); }
+.bdx-sc-tokens i.is-white { background: #f4efe2; }
+.bdx-sc-tokens i.is-black { background: #0a0a0a; border-color: #777; }
+.bdx-sc-tokens span { margin-left: 8px; }
+.bdx-sc-ending { border-top: 4px solid var(--tone, var(--accent)); }
+.bdx-sc-ending.is-ok { --tone: var(--ok); } .bdx-sc-ending.is-error { --tone: var(--error); }
+.bdx-sc-ending .eyebrow { margin: 0; color: var(--tone); }
+.bdx-sc-ending h2 { margin: 6px 0 16px; font-size: clamp(32px, 3.4vw, 64px); }
+.bdx-sc .bdx-paper h3 { margin: 10px 0 6px; color: #1d1a14; font-size: clamp(26px, 2.4vw, 44px); line-height: 1.15; }
+.bdx-sc .bdx-paper { font-size: clamp(15px, 1.1vw, 20px); }
+.bdx-sc-wait { display: grid; place-content: center; min-height: 80vh; max-width: 1100px; margin: 0 auto; text-align: center; }
+.bdx-sc-wait h1 { font-size: clamp(40px, 6vw, 110px); line-height: 1; letter-spacing: -0.04em; }
+.bdx-sc-wait p { font-size: clamp(16px, 1.3vw, 24px); }
+.bdx-muted { color: var(--muted); }

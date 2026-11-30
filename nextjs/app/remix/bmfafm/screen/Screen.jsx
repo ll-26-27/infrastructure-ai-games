@@ -22,7 +22,7 @@ export default function Screen() {
     return (
       <div className="rx rx-screenview rx-waiting">
         <h1>The Race on the world stage</h1>
-        <p>Class screen for the projector. The game is played on the laptop, at <b>/remix/bmfafm</b> in another window of this browser: deal the briefs there, and this screen follows the board, the doom track and the news, but never a private goal or a secret move.</p>
+        <p>Class screen for the projector: put this window full screen there, so the board and the tracks fit on one screen. The game is played on the laptop, at <b>/remix/bmfafm</b> in another window of this browser: deal the briefs there, and this screen follows the board, the doom track and the news, but never a private goal or a secret move.</p>
       </div>
     );
   }

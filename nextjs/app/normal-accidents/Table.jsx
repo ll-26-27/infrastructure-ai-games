@@ -15,7 +15,7 @@ import { NEXT_GAMES, piecesOf, questionsOf, storyOf } from "./debrief.mjs";
 
 export const CHANNEL = "normal-accidents";
 const SAVED = "normal-accidents-saved"; // the game in progress, kept in this browser so a refresh doesn't lose it
-const SHORT_ROUNDS = 7; // the short game: the latest accidents, 20 to 30 minutes when played by hand
+const SHORT_ROUNDS = 7; // the short game: the latest accidents, about 20 to 30 minutes
 
 // Tell the class screen (another window in the same browser) what is on the table.
 function broadcast(message) {
@@ -255,7 +255,7 @@ export default function Table({ parts, events, lenses, proposals, links = {}, in
         <div className="na-quick">
           <button type="button" className="na-button na-start" onClick={() => start(true)}>Start the game</button>
           <button type="button" className="na-button na-start is-quiet" onClick={() => start(false)}>The full game ({Math.ceil(events.length / 4)} rounds)</button>
-          <span className="na-meta">{SHORT_ROUNDS} rounds from {fmtDate(events[events.length - SHORT_ROUNDS * 4].date)}: 20 to 30 minutes in play-tests (the full game, from {fmtDate(events[0].date)}: 30 to 45). Out of time? &quot;Last round&quot; ends it. Projector: open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser.</span>
+          <span className="na-meta">{SHORT_ROUNDS} rounds from {fmtDate(events[events.length - SHORT_ROUNDS * 4].date)}: about 20 to 30 minutes; longer if the table talks (the full game, from {fmtDate(events[0].date)}: about 30 to 45). Out of time? &quot;Last round&quot; ends it. Projector: open <Link href="/normal-accidents/screen" target="_blank">the class screen</Link> in another window of this browser.</span>
         </div>
         <section className="na-setup" id="na-lenses" aria-label="Your lenses">
           <h2>Your lenses</h2>

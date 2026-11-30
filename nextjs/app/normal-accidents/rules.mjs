@@ -113,6 +113,12 @@ export const SUPPORT_PER_HARM = 1; // public support lost for each point of slow
 export const SUPPORT_PER_BLAME = 8; // for each operator blamed on the front page
 export const SUPPORT_PER_DOWN = 6; // and for each part seen to be down at the end of a round
 export const isSummit = (round) => (round + 1) % GROWTH_EVERY === 0;
+
+// The game arrives in stages, so a new table learns it a piece at a time. Each piece starts in the round given here
+// (0 is the first round). Until then it is not in play: no move, and no effect.
+export const UNLOCK = { repair: 0, slack: 1, devices: 1, inspect: 1, lenses: 1, speed: 1, stance: 2, agent: 2, summit: 2, lockdown: 3, support: 3 };
+export const has = (game, piece) => game.round >= (UNLOCK[piece] ?? 0);
+export const newPieces = (round) => Object.keys(UNLOCK).filter((k) => UNLOCK[k] === round);
 export const demandFor = (round) => 3 + Math.floor(round / 4);
 
 export const key = (c) => `${c.from}>${c.to}`;
@@ -152,14 +158,15 @@ export const roundEvents = (game) => game.rounds[game.round] || [];
 
 // Speed: what the system delivers this round. Slack, lockdowns, refusals and broken parts all slow it down.
 export function speedOf(game) {
+  if (!has(game, "speed")) return BASE_SPEED;
   return BASE_SPEED - (game.stance === "improvise" ? IMPROVISE_SPEED : 0) - looseCount(game) - (game.lockdown ? LOCKDOWN_SPEED : 0) - (game.proposal?.status === "stopped" ? 1 : 0) - downParts(game).length - (game.treaty ? TREATY_SPEED : 0) + game.bonus;
 }
 
 // Public support for the system, from 100: it falls with the slow harm users bear and with every operator blamed in
 // the news. At 0 the public has turned against the system, and the build stops.
+// It counts only from the round public support comes into play.
 export function supportOf(game) {
-  const blamed = Object.values(game.blame).reduce((a, b) => a + b, 0);
-  return Math.max(0, 100 - game.harm * SUPPORT_PER_HARM - blamed * SUPPORT_PER_BLAME - (game.seenDown || 0) * SUPPORT_PER_DOWN);
+  return Math.max(0, 100 - (game.supportLost || 0));
 }
 export const buildOf = (game) => Math.round((100 * game.grown) / GROWTH.length);
 
@@ -179,7 +186,9 @@ export function newGame(events, { lenses = LENS_IDS, seed = 1 } = {}) {
     bag: { ...BAG_START },
     peek: null, // "clear" or "fault": the next token, when someone has looked
     grown: 0,
-    stance: "centralise",
+    stance: null, // "centralise" or "improvise", once it is in play
+    supportLost: 0,
+    roundStart: { harm: 0, wrong: 0 },
     lockdown: false,
     bonus: 0,
     proposal: null,
@@ -193,7 +202,7 @@ export function newGame(events, { lenses = LENS_IDS, seed = 1 } = {}) {
     over: null, // null, "won" or "lost"
     reason: "",
   };
-  game.proposal = proposalFor(game);
+  game.proposal = has(game, "agent") ? proposalFor(game) : null;
   return game;
 }
 
@@ -229,12 +238,12 @@ function heal(g, id, n = 1) {
 // ── The players' moves (plan phase) ──
 
 export function setStance(game, stance) {
-  if (!canAct(game) || !["centralise", "improvise"].includes(stance)) return game;
+  if (!canAct(game) || !has(game, "stance") || !["centralise", "improvise"].includes(stance)) return game;
   return { ...game, stance };
 }
 
 export function setLockdown(game, on) {
-  if (!canAct(game)) return game;
+  if (!canAct(game) || !has(game, "lockdown")) return game;
   return { ...game, lockdown: !!on };
 }
 
@@ -243,7 +252,7 @@ export function repair(game, id, { lens = null } = {}) {
   const down = game.health[id] <= 0;
   if (game.health[id] >= MAX_HEALTH) return game;
   if (lens === "materiality") {
-    if (!game.lenses.includes("materiality") || game.lensUsed.materiality || !PARTS.find((p) => p.id === id).physical) return game;
+    if (!has(game, "lenses") || !game.lenses.includes("materiality") || game.lensUsed.materiality || !PARTS.find((p) => p.id === id).physical) return game;
     const g = clone(game); heal(g, id); g.lensUsed.materiality = true; return g;
   }
   const cost = down ? RESTART_COST : REPAIR_COST;
@@ -253,7 +262,7 @@ export function repair(game, id, { lens = null } = {}) {
 
 // Loosen a tight coupling (2 actions, or free with the Institution lens), or tighten a loose one again (free).
 export function toggleSlack(game, k, { lens = null } = {}) {
-  if (!canAct(game)) return game;
+  if (!canAct(game) || !has(game, "slack")) return game;
   const c = game.couplings.find((x) => key(x) === k);
   if (!c) return game;
   const g = clone(game);
@@ -261,7 +270,7 @@ export function toggleSlack(game, k, { lens = null } = {}) {
   if (c.loose) { gc.loose = false; return g; }
   if (looseCount(game) >= MAX_SLACK) return game;
   if (lens === "institution") {
-    if (!game.lenses.includes("institution") || game.lensUsed.institution) return game;
+    if (!has(game, "lenses") || !game.lenses.includes("institution") || game.lensUsed.institution) return game;
     g.lensUsed.institution = true;
   } else {
     if (game.actions < SLACK_COST) return game;
@@ -274,7 +283,7 @@ export function toggleSlack(game, k, { lens = null } = {}) {
 // A safety device absorbs the first hit on its part each round. But it is a new part too: installing one puts a
 // fault in the bag, and when a fault lands on a device, the device fails and its part takes the hit.
 export function installDevice(game, id) {
-  if (!canAct(game) || !PART_IDS.includes(id) || game.devices[id] || deviceCount(game) >= MAX_DEVICES || game.actions < DEVICE_COST) return game;
+  if (!canAct(game) || !has(game, "devices") || !PART_IDS.includes(id) || game.devices[id] || deviceCount(game) >= MAX_DEVICES || game.actions < DEVICE_COST) return game;
   const g = clone(game);
   g.devices[id] = true;
   g.actions -= DEVICE_COST;
@@ -286,8 +295,8 @@ export function installDevice(game, id) {
 // Turn over the next token in the bag. A fault is found and fixed (taken out of the bag); a clear token stays on top,
 // known. With the Method lens it is free once a round.
 export function inspect(game, { lens = null } = {}) {
-  if (!canAct(game)) return game;
-  if (lens === "method") { if (!game.lenses.includes("method") || game.lensUsed.method) return game; }
+  if (!canAct(game) || !has(game, "inspect")) return game;
+  if (lens === "method") { if (!has(game, "lenses") || !game.lenses.includes("method") || game.lensUsed.method) return game; }
   else if (game.actions < INSPECT_COST) return game;
   const g = clone(game);
   if (lens === "method") g.lensUsed.method = true; else g.actions -= INSPECT_COST;
@@ -298,7 +307,7 @@ export function inspect(game, { lens = null } = {}) {
 }
 
 export function useLens(game, lens) {
-  if (!canAct(game) || !game.lenses.includes(lens) || game.lensUsed[lens]) return game;
+  if (!canAct(game) || !has(game, "lenses") || !game.lenses.includes(lens) || game.lensUsed[lens]) return game;
   if (lens === "representation") { const g = clone(game); g.lensUsed.representation = true; g.bonus += 1; return g; }
   if (lens === "theory") { const g = clone(game); g.lensUsed.theory = true; return g; }
   return game;
@@ -423,9 +432,9 @@ export function endRound(game) {
     // coupling (twice while the security teams are down; not at all if the agent has the night watch).
     let spread = 0;
     if (attack) {
-      g.stats.attacks += 1;
+      if (has(g, "lockdown")) g.stats.attacks += 1; // counted once lockdown is in play
       if (g.lockdown) g.stats.attacksGuessed += 1;
-      spread = g.lockdown || shield ? 0 : securityDown ? 2 : 1;
+      spread = !has(g, "lockdown") || g.lockdown || shield ? 0 : securityDown ? 2 : 1; // attackers move sideways once lockdown is in play
       for (let i = 0; i < spread; i += 1) {
         const out = g.couplings.filter((c) => parts.includes(c.from) && !c.loose);
         if (!out.length) break;
@@ -475,7 +484,7 @@ export function endRound(game) {
 
   // The system grows on its own schedule, and faster when it falls short.
   const growth = [];
-  const short = speed < demand;
+  const short = has(g, "speed") && speed < demand;
   if (isSummit(g.round)) {
     if (g.treaty) growth.push({ paused: true });
     else grow(g, growth, "schedule");
@@ -484,6 +493,7 @@ export function endRound(game) {
 
   const down = downParts(g);
   g.seenDown = (g.seenDown || 0) + down.length;
+  if (has(g, "support")) g.supportLost += (g.harm - g.roundStart.harm) * SUPPORT_PER_HARM + (g.stats.wentWrong - g.roundStart.wrong) * SUPPORT_PER_BLAME + down.length * SUPPORT_PER_DOWN;
   const report = {
     round: g.round, operator: operatorOf(g), stance: g.stance, lockdown: g.lockdown, treaty: g.treaty, speed, demand, short, named: !!g.lensUsed.theory && short,
     proposal: g.proposal, cards, unexpected, growth, down, harm: g.harm,
@@ -515,7 +525,9 @@ export function nextRound(game) {
   g.vote = null;
   g.lastInspect = null;
   g.report = null;
-  g.proposal = proposalFor(g);
+  g.roundStart = { harm: g.harm, wrong: g.stats.wentWrong };
+  if (has(g, "stance") && !g.stance) g.stance = "centralise";
+  g.proposal = has(g, "agent") ? proposalFor(g) : null;
   return g;
 }
 
@@ -538,7 +550,7 @@ export function frontPage(g, r) {
 // The summit, every GROWTH_EVERY rounds (from The Race): everyone votes on a pause treaty. If everyone signs, the
 // system does not grow this round, and the treaty caps its speed.
 export function vote(game, signed) {
-  if (!canAct(game) || !isSummit(game.round) || game.vote) return game;
+  if (!canAct(game) || !has(game, "summit") || !isSummit(game.round) || game.vote) return game;
   return { ...game, vote: signed ? "signed" : "failed", treaty: !!signed };
 }
 

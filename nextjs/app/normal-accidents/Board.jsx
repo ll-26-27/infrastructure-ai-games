@@ -1,6 +1,6 @@
 "use client";
 
-import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, buildOf, demandFor, downParts, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
+import { DOWN_TO_LOSE, GROWTH, MAX_HEALTH, buildOf, demandFor, downParts, has, hitsOf, key, looseCount, roundEvents, speedOf, supportOf } from "./rules.mjs";
 
 const R = 46; // a part's radius on the board
 
@@ -14,29 +14,25 @@ function curve(a, b) {
   return `M${sx},${sy} Q${mx},${my} ${ex},${ey}`;
 }
 
-export const dateRange = (events) => {
-  if (!events.length) return "";
-  const f = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const a = f(events[0].date), b = f(events[events.length - 1].date);
-  return a === b ? a : `${a} – ${b}`;
-};
+export { dateRange, fmtDate } from "./dates.mjs";
 
 // The numbers along the top: round, actions, speed against what is asked, slack, the bag, slow harm.
+// The numbers along the top, each appearing when its piece comes into play.
 export function Status({ game, total }) {
   const speed = speedOf(game);
   const demand = demandFor(game.round);
   const down = downParts(game).length;
+  const support = supportOf(game);
   return (
     <div className="na-status">
-      <span>Round <strong>{Math.min(game.round + 1, total)}</strong> of {total}</span>
       {game.phase === "plan" && <span>Actions <strong>{game.actions}</strong></span>}
-      <span className={speed < demand ? "na-warn" : ""} title="Fall short of the speed asked for and the system grows a new tight coupling.">Speed <strong>{speed}</strong> / {demand} asked</span>
-      <span title="Each loose coupling costs 1 speed.">Slack <strong>{looseCount(game)}</strong></span>
-      <span title="The bag (from The Race): each accident that touches the system draws a marble, and a black one is a hidden fault.">Bag <strong className="na-clear">{game.bag.clear}</strong> white · <strong className="na-fault">{game.bag.fault}</strong> black</span>
       <span className={down ? "na-warn" : ""}>Down <strong>{down}</strong> of {DOWN_TO_LOSE}</span>
-      <span title="What the users bore: every accident that reached them, and every lockdown.">Slow harm <strong>{game.harm}</strong></span>
-      <span title="The build (from Break the data centre): how much of the new wiring has gone in.">Build <strong>{buildOf(game)}%</strong></span>
-      <span className={supportOf(game) <= 30 ? "na-warn" : ""} title="Public support (from Break the data centre): it falls with slow harm, blamed operators, and parts seen to be down. At 0 you lose.">Public support <strong>{supportOf(game)}%</strong></span>
+      {has(game, "speed") && <span className={speed < demand ? "na-warn" : ""} title="Fall short of the speed asked for and the system grows a new tight coupling.">Speed <strong>{speed}</strong> / {demand} asked</span>}
+      {has(game, "slack") && <span title="Each loose coupling costs 1 speed.">Slack <strong>{looseCount(game)}</strong></span>}
+      {has(game, "inspect") && <span title="The bag (from The Race): a black marble is a hidden fault.">Bag <strong className="na-clear">{game.bag.clear}</strong> white · <strong className="na-fault">{game.bag.fault}</strong> black</span>}
+      {has(game, "support") && <span title="What the users bore: every accident that reached them, and every lockdown.">Slow harm <strong>{game.harm}</strong></span>}
+      {has(game, "support") && <span title="The build (from Break the data centre): how much of the new wiring has gone in.">Build <strong>{buildOf(game)}%</strong></span>}
+      {has(game, "support") && <span className={support <= 30 ? "na-warn" : ""} title="Public support (from Break the data centre). At 0 you lose.">Public support <strong>{support}%</strong></span>}
     </div>
   );
 }

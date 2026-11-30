@@ -1,5 +1,5 @@
 import { loadGameData } from "../data.mjs";
-import Screen from "./Screen.jsx";
+import Screen from "./ClassScreen.jsx";
 import "../normal-accidents.css";
 
 export const metadata = { title: "Normal Accidents: class screen" };

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../components/Chrome.jsx";
 import { LABELS, loadGameData } from "./data.mjs";
-import Play from "./Play.jsx";
+import Table from "./Table.jsx";
+import { dateRange } from "./dates.mjs";
 import { ACTIONS_PER_TURN, BASE_SPEED, CENTRAL_CUTS, COUPLINGS, DOWN_TO_LOSE, EVENTS_PER_ROUND, GROWTH, GROWTH_EVERY, IMPROVISE_SPEED, BAG_START, SUPPORT_PER_BLAME, SUPPORT_PER_DOWN, SUPPORT_PER_HARM, TREATY_SPEED } from "./rules.mjs";
 import "./normal-accidents.css";
 
@@ -24,10 +25,8 @@ const MECHANICS = [
   ["Deadline", "you win by getting the system to today"],
 ];
 
-export default async function NormalAccidentsPage() {
+export default async function TablePage() {
   const d = await loadGameData();
-  const first = d.events[0].date;
-  const last = d.events[d.events.length - 1].date;
   const rounds = Math.ceil(d.events.length / EVENTS_PER_ROUND);
 
   return (
@@ -35,36 +34,33 @@ export default async function NormalAccidentsPage() {
       <SiteHeader current="normal-accidents" />
       <main id="main" className="home-shell na-shell">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span>Normal Accidents</span></nav>
-        <header className="home-heading na-heading">
-          <p className="eyebrow">The course&apos;s own game, with all three groups&apos; games inside it · cooperative · 3 to 5 players · about 20 minutes</p>
-          <h1>Normal Accidents</h1>
-          <p className="na-lede">You run the system that runs AI, from the gas plants to the users, through {d.events.length} real accidents from {first} to {last}, four a round. You can&apos;t stop the accidents. You can repair, add slack, add safety devices, and decide whether to trust the agent. Charles Perrow&apos;s claim is that in a system like this, accidents are normal. Can you get it to today?</p>
-          <p className="na-lede na-three">Inside it are all three of your games: <strong>the CNA game</strong>&apos;s front page and secret simultaneous choice, <strong>The Race</strong>&apos;s bag of white and black marbles, its summits and its last draw, and <strong>Break the data centre</strong>&apos;s build against public support, and its sabotage that looks like an accident. <a href="#from-your-games">Which piece came from which game</a>.</p>
-        </header>
-
-        <section className="na-how" aria-label="How to play">
-          <h2>How to play, in a minute</h2>
-          <ol>
-            <li><strong>Read the alerts.</strong> Four things are wrong somewhere. Some are accidents and some are attacks, and you can&apos;t tell which. <strong>Lock down</strong> if you think they are attacks (an attacker can&apos;t move sideways), at a cost in speed.</li>
-            <li><strong>Choose who runs the system:</strong> central control cuts hits that travel along a coupling; improvising operators catch the one nobody planned for. Not both.</li>
-            <li><strong>The agent proposes something.</strong> Thumbs up or down on three, then the operator (it moves round the table) approves, checks or stops it. If it goes wrong, the operator takes the blame.</li>
-            <li><strong>Spend {ACTIONS_PER_TURN} actions</strong> on the board, and each lens&apos;s free move. Watch <strong>speed</strong>: slack and lockdowns slow the system, and when it falls short of what is asked, it grows a new tight coupling.</li>
-            <li><strong>Every third round, a summit:</strong> if everyone signs a pause treaty, the system doesn&apos;t grow that round.</li>
-            <li><strong>The accidents happen.</strong> You find out what they were, then marbles from the bag decide what nobody saw coming. Read the front page, and go again. Keep <strong>public support</strong> above 0.</li>
-            <li><strong>Reach today,</strong> and draw one last marble. White, you win.</li>
-          </ol>
-        </section>
-
-        <Play parts={d.parts} events={d.events} lenses={d.lenses} proposals={d.proposals} />
+        <Table parts={d.parts} events={d.events} lenses={d.lenses} proposals={d.proposals} intro={(
+          <>
+            <header className="home-heading na-heading">
+              <p className="eyebrow">The course&apos;s own game, with all three groups&apos; games inside it · cooperative · 3 to 5 players · about 20 minutes</p>
+              <h1>Normal Accidents</h1>
+              <p className="na-lede">You run the system that runs AI, from the gas plants to the users, through {d.events.length} real accidents from {dateRange(d.events)}, four a round. Charles Perrow&apos;s claim is that in a system like this, accidents are normal. Can you get it to today?</p>
+            </header>
+            <section className="na-how" aria-label="How to play">
+              <h2>How to play</h2>
+              <ol>
+                <li>Each round, four real alerts come in. Repair the parts they touch, then let the accidents happen.</li>
+                <li>A new piece arrives in each of the first rounds, from the course or from one of your three games: <strong>the CNA game</strong>, <strong>The Race</strong> and <strong>Break the data centre</strong>. <a href="#from-your-games">Which piece came from which game</a>.</li>
+                <li>Get the system to today, then draw one last marble. White, you win.</li>
+              </ol>
+            </section>
+          </>
+        )} />
 
         <section className="na-about">
           <h2>The rules in full</h2>
+          <p>The pieces arrive in stages. Round 1: repair. Round 2: slack, safety devices, the bag, speed and your lenses. Round 3: who runs the system, the agent, and the first summit. Round 4: attackers start to move sideways, so lockdown comes in, with the build and public support.</p>
           <ul>
             <li><strong>Parts.</strong> Each of the ten parts has 4 points. A part at 0 is down: it passes a hit along every tight coupling out of it, and so on down the line. Repair a part for 1 action; restart a part that is down for 2 (it comes back with 1 point).</li>
-            <li><strong>Accidents.</strong> Each accident hits every part it touched for 1. Users are not broken by an accident: they wait, and the waiting counts as <strong>slow harm</strong>. An attack also moves sideways along one tight coupling out of a part it hit (twice, while the security teams are down), unless you locked down.</li>
+            <li><strong>Accidents.</strong> Each accident hits every part it touched for 1. Users are not broken by an accident: they wait, and the waiting counts as <strong>slow harm</strong>. From round 4, an attack also moves sideways along one tight coupling out of a part it hit (twice, while the security teams are down), unless you locked down.</li>
             <li><strong>The bag.</strong> It starts with {BAG_START.clear} white marbles and {BAG_START.fault} black ones. After the accidents, one marble is drawn for each accident that touched the system. A black marble is a hidden fault: it travels along a coupling out of a part the accidents touched (a loose coupling absorbs it) or lands on a safety device, which fails. Every safety device and every new coupling adds a black marble. Inspecting the bag (1 action) turns over the next marble: a black one is a fault found and fixed, and taken out.</li>
             <li><strong>Slack.</strong> Loosen a coupling for 2 actions; it costs 1 speed a round while it is loose. Three at most. Tighten it again for free.</li>
-            <li><strong>Safety devices.</strong> 2 actions. A device absorbs the first hit on its part each round. It also puts a fault in the bag, and when a fault lands on it, it fails and its part takes the hit.</li>
+            <li><strong>Safety devices.</strong> 2 actions. A device absorbs the first hit on its part each round. It also puts a black marble in the bag, and when a black marble lands on it, it fails and its part takes the hit.</li>
             <li><strong>Central control or improvising.</strong> Central control cuts the first {CENTRAL_CUTS} hits a round that travel along a coupling from a part that failed or an attacker moving sideways. Improvising catches the first unexpected hit from the bag, and costs {IMPROVISE_SPEED} speed.</li>
             <li><strong>Speed.</strong> The system makes {BASE_SPEED}, minus 1 for each loose coupling, each part that is down, a stopped proposal and improvising, and minus 2 for a lockdown. It is asked for 3, then more as the weeks go on. If it falls short, the system grows. It also grows every {GROWTH_EVERY} rounds, whatever you do.</li>
             <li><strong>The human in the loop.</strong> Each round the agent proposes one thing. Approving draws the next marble from the bag; a black one means its risk happens as well as its benefit, and the operator is blamed. Checking first costs 1 action and shows you that marble. Stopping it costs 1 speed.</li>

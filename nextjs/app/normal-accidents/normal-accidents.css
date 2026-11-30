@@ -142,3 +142,61 @@
 .na-summit { border-top-color: var(--ok); }
 .na-final { border-top-color: var(--yellow); margin-top: 12px; }
 @media (min-width: 901px) { .na-game > .na-board-wrap { position: sticky; top: 12px; } }
+
+/* The table: once a game starts, the board and the round panel fill one screen */
+.na-table { margin: 8px 0 48px; scroll-margin-top: 8px; }
+.na-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 6px 0 10px; }
+.na-bar-title { color: var(--pink); font-size: 1.15rem; }
+.na-bar-buttons { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.na-bar-buttons button, .na-bar-buttons a { font: inherit; font-size: 0.9rem; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+.na-bar-buttons button.is-on { border-color: var(--yellow); }
+.na-rules-panel { max-width: 76ch; padding-bottom: 24px; }
+.na-play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 390px); gap: 20px; align-items: start; }
+.na-play[hidden] { display: none; }
+@media (min-width: 901px) {
+  .na-play { height: calc(100vh - 70px); min-height: 520px; }
+  .na-play > .na-board-wrap { position: static; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+  .na-play .na-board { flex: 1 1 auto; min-height: 0; max-height: calc(100vh - 190px); }
+  .na-play > .na-side { height: 100%; overflow-y: auto; padding-right: 6px; align-content: start; }
+}
+@media (max-width: 900px) { .na-play { grid-template-columns: 1fr; } }
+.na-side h2 { font-size: 1.05rem; margin: 2px 0 6px; }
+.na-new { border-top-color: var(--yellow); }
+.na-new p { margin: 6px 0; font-size: 0.92rem; line-height: 1.45; }
+.na-from { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cyan); }
+.na-front-credit { font-size: 0.78rem; color: var(--muted); margin: 8px 0 0; }
+.na-front.is-big h2 { font-size: 2.6rem; }
+.na-front.is-big ul { font-size: 1.15rem; }
+.na-side .na-accs { grid-template-columns: 1fr; gap: 8px; }
+.na-side .na-acc { padding: 10px 12px; }
+
+/* Marbles */
+.na-marble { display: inline-block; width: 26px; height: 26px; border-radius: 50%; margin: 3px; vertical-align: middle; }
+.na-marble.is-hidden { background: radial-gradient(circle at 35% 35%, #6a6f68, #333631); }
+.na-marble.is-white { background: radial-gradient(circle at 35% 35%, #ffffff, #c9cdc6); animation: na-drop 0.5s ease-out; }
+.na-marble.is-black { background: radial-gradient(circle at 35% 35%, #5a5a5a, #000); box-shadow: 0 0 0 2px var(--pink); animation: na-drop 0.5s ease-out; }
+.na-marble.is-big { width: 84px; height: 84px; }
+@keyframes na-drop { 0% { transform: translateY(-28px) scale(0.6); opacity: 0; } 70% { transform: translateY(4px) scale(1.05); opacity: 1; } 100% { transform: none; } }
+.na-draws { margin: 8px 0; }
+.na-draw-lines { padding-left: 1.3em; font-size: 0.9rem; display: grid; gap: 4px; }
+.na-draw-lines p { margin: 2px 0; }
+.na-final-marble { text-align: center; margin: 8px 0; }
+.na-bag { display: flex; flex-wrap: wrap; justify-content: center; max-width: 360px; margin: 16px auto; padding: 14px; border: 2px solid var(--line); border-radius: 40% 40% 24px 24px; background: var(--wash); }
+.na-bag .na-marble { animation: none; }
+.na-bag.is-shaking { animation: na-shake 0.25s linear infinite; }
+@keyframes na-shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
+
+/* Moments that stop the table: the summit and the last draw */
+.na-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.72); }
+.na-modal-box { width: min(560px, 100%); max-height: 92vh; overflow-y: auto; border: 1px solid var(--line); border-top: 6px solid var(--ok); border-radius: 14px; padding: 22px 24px; background: var(--paper); }
+.na-last-box { border-top-color: var(--yellow); text-align: center; }
+.na-modal-box h2 { font-size: 1.6rem; margin: 6px 0 10px; }
+.na-seats { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+.na-seats li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.na-seats button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.na-seats button.is-on { border-color: var(--ok); background: var(--hover); }
+.na-seats button.is-on.is-no { border-color: var(--error); }
+.na-start { max-width: 360px; }
+.na-over.is-big { font-size: 1.25rem; }
+.na-over.is-big h2 { font-size: 2.4rem; }
+@media (min-width: 901px) { .na-play > .na-side > .na-end { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -10px 18px var(--paper); } }
